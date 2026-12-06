@@ -3,8 +3,12 @@ const {
     createPayment,
     updatePaymentById,
     deletePaymentById,
+    createOnlinePaymentOrderForMonths,
+    verifyOnlinePayment,
 } = require('../../src/services/payment.service');
-const { determineInvoiceStatus } = require('../../src/services/invoice.service');
+const invoiceService = require('../../src/services/invoice.service');
+const { determineInvoiceStatus } = invoiceService;
+const razorpayService = require('../../src/services/razorpay.service');
 const { getBillingPeriod } = require('../../src/utils/helpers/date.helper');
 const Payment = require('../../src/models/Payment.model');
 const User = require('../../src/models/User.model');
@@ -41,6 +45,71 @@ beforeEach(() => {
     User.updateMany.mockResolvedValue({ matchedCount: 1 });
 });
 afterEach(() => jest.restoreAllMocks());
+
+describe('fee-inclusive Razorpay checkout', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        User.exists.mockResolvedValue({ _id: 'user1' });
+        Payment.exists.mockResolvedValue(null);
+        jest.spyOn(invoiceService, 'getInvoiceForMonth').mockResolvedValue({
+            totalPayable: 200, paidAmount: 100, totalDue: 125, lateFee: 25,
+        });
+        jest.spyOn(razorpayService, 'createOrder').mockResolvedValue({ id: 'order_fee' });
+        Payment.create.mockImplementation(async (records) => records);
+    });
+
+    it('charges the server total after a partial payment and records the fee separately', async () => {
+        const result = await createOnlinePaymentOrderForMonths('user1', ['March 2027', 'March 2027'], 'mess_bill', 125);
+        expect(razorpayService.createOrder).toHaveBeenCalledWith(12795);
+        expect(result.payments).toEqual([expect.objectContaining({ amount: 125, lateFeePortion: 25 })]);
+    });
+
+    it('settles the invoice on principal and retains the collected late fee on the payment', async () => {
+        const record = { _id: 'payment1', user: 'user1', month: 'March 2027', type: 'mess_bill', amount: 125, lateFeePortion: 25 };
+        const invoice = { paidAmount: 100, totalPayable: 200, status: 'partially_paid', save: jest.fn() };
+        jest.spyOn(razorpayService, 'verifyPaymentSignature').mockReturnValue(true);
+        Payment.find.mockResolvedValueOnce([record]).mockResolvedValueOnce([{ amount: 100 }, record]);
+        Payment.findOneAndUpdate.mockResolvedValue({ ...record, status: 'completed' });
+        Payment.findOne.mockResolvedValue(null);
+        Invoice.findOne.mockResolvedValue(invoice);
+        User.findById.mockImplementation(mockQueryChain(null));
+
+        const settled = await verifyOnlinePayment({ userId: 'user1', orderId: 'order_fee', paymentId: 'pay_fee', signature: 'signed' });
+        expect(settled).toMatchObject({ amount: 125, lateFeePortion: 25 });
+        expect(invoice).toMatchObject({ paidAmount: 200, status: 'paid' });
+        expect(invoice.save).toHaveBeenCalledWith({ session: paymentSession });
+    });
+
+    it('rejects a stale quote before creating a provider order', async () => {
+        await expect(createOnlinePaymentOrderForMonths('user1', ['March 2027'], 'mess_bill', 100)).rejects.toMatchObject({ statusCode: 409 });
+        expect(razorpayService.createOrder).not.toHaveBeenCalled();
+        expect(Payment.create).not.toHaveBeenCalled();
+    });
+});
+
+describe('manual UPI invoice quote', () => {
+    it('records the fee-inclusive transfer for verification', async () => {
+        jest.clearAllMocks();
+        const { submitUpiManualPayment } = require('../../src/api/v1/controllers/payment.controller');
+        const notificationService = require('../../src/services/notification.service');
+        jest.spyOn(notificationService, 'sendToAdmins').mockResolvedValue();
+        jest.spyOn(invoiceService, 'getInvoiceForMonth').mockResolvedValue({ totalDue: 125, lateFee: 25 });
+        User.findById.mockImplementation(mockQueryChain({ name: 'Member' }));
+        Payment.exists.mockReturnValueOnce(Promise.resolve(null)).mockReturnValueOnce({ session: async () => null });
+        Payment.create.mockImplementationOnce(async (records) => records.map((record) => ({ ...record, _id: 'manual1' })));
+        const req = { user: { id: 'user1' }, body: { type: 'mess_bill', months: ['March 2027'], transactionId: '123456789012', amount: 125 } };
+        const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+        const next = jest.fn();
+
+        submitUpiManualPayment(req, res, next);
+        await new Promise((resolve) => setImmediate(resolve));
+        expect(next).not.toHaveBeenCalled();
+        expect(res.status).toHaveBeenCalledWith(201);
+        expect(Payment.create).toHaveBeenCalledWith([
+            expect.objectContaining({ amount: 125, lateFeePortion: 25, status: 'pending_verification' }),
+        ], { session: paymentSession, ordered: true });
+    });
+});
 
 describe('verifyUpiManualPaymentService', () => {
     beforeEach(() => {

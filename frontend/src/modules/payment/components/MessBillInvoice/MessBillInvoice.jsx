@@ -363,7 +363,7 @@ const MessBillInvoice = ({
           Read-only for members: rate/waiver are admin-only and enforced by
           authorize('admin') on every backend write path. ── */
     const penaltyData = data?.penalty ?? null;
-    const penaltyRows = (penaltyData && penaltyData.isOverdue)
+    const penaltyRows = (penaltyData && (penaltyData.isOverdue || data?.lateFeePaid > 0))
         ? [
             { label: 'Due date', value: (penaltyData.dueDate && istFull(new Date(penaltyData.dueDate))) || '\u2014' },
             { label: 'Days overdue', value: `${fmt(penaltyData.daysOverdue)}` },
@@ -372,7 +372,7 @@ const MessBillInvoice = ({
             ...(Number(penaltyData.waivedAmount) > 0
                 ? [{ label: 'Waived by admin', value: money(penaltyData.waivedAmount) }]
                 : []),
-            { label: 'Net penalty due', value: money(penaltyData.netPenaltyAmount) },
+            { label: isPaid ? (data?.lateFeePaid > 0 ? 'Late fee paid' : 'Late fee accrued') : 'Net penalty due', value: money(data?.lateFee ?? penaltyData.netPenaltyAmount) },
         ]
         : [];
 
@@ -525,12 +525,12 @@ const MessBillInvoice = ({
                             <div className="w-full min-w-[150px] space-y-1">
                                 <div className="flex items-baseline justify-between gap-3">
                                     <span className="text-[11px] text-muted-foreground">Paid</span>
-                                    <span className="text-[11px] font-semibold text-foreground tabular-nums">{money(paidAmount)}</span>
+                                    <span className="text-[11px] font-semibold text-foreground tabular-nums">{money(paidAmount + (data?.lateFeePaid ?? 0))}</span>
                                 </div>
                                 <div className="flex items-baseline justify-between gap-3">
                                     <span className="text-[11px] text-muted-foreground">Balance due</span>
                                     <span className="text-[11px] font-semibold text-foreground tabular-nums">
-                                        {isRefund ? '\u2014' : money(Math.max(0, totalPayable - paidAmount))}
+                                        {isRefund ? '\u2014' : money(data?.totalDue ?? Math.max(0, totalPayable - paidAmount))}
                                     </span>
                                 </div>
                             </div>
@@ -792,12 +792,12 @@ const MessBillInvoice = ({
                     <div className="w-full min-w-[160px] space-y-1">
                         <div className="flex items-baseline justify-between gap-3">
                             <span className="text-[11px] text-muted-foreground">Paid</span>
-                            <span className="text-[11px] font-semibold text-foreground tabular-nums">{money(paidAmount)}</span>
+                            <span className="text-[11px] font-semibold text-foreground tabular-nums">{money(paidAmount + (data?.lateFeePaid ?? 0))}</span>
                         </div>
                         <div className="flex items-baseline justify-between gap-3">
                             <span className="text-[11px] text-muted-foreground">Balance due</span>
                             <span className="text-[11px] font-semibold text-foreground tabular-nums">
-                                {isRefund ? '\u2014' : money(Math.max(0, totalPayable - paidAmount))}
+                                {isRefund ? '\u2014' : money(data?.totalDue ?? Math.max(0, totalPayable - paidAmount))}
                             </span>
                         </div>
                     </div>

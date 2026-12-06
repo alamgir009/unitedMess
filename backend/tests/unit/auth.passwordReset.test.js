@@ -46,6 +46,34 @@ function stubUser(overrides = {}) {
     return user;
 }
 
+describe('authService.forgotPassword mail failures', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        User.updateOne.mockResolvedValue({ modifiedCount: 1 });
+    });
+
+    it('accepts the request and clears only the token whose mail was rejected', async () => {
+        const user = stubUser({ passwordResetExpires: undefined });
+        User.findOne.mockReturnValue({ select: () => ({ collation: async () => user }) });
+        emailService.sendPasswordResetEmail.mockRejectedValueOnce({ deliveryUncertain: false });
+
+        await expect(authService.forgotPassword(user.email)).resolves.toBeUndefined();
+        expect(User.updateOne).toHaveBeenCalledWith(
+            { _id: user._id, passwordResetToken: user.passwordResetToken },
+            { $unset: { passwordResetToken: '', passwordResetExpires: '' } }
+        );
+    });
+
+    it('keeps the token valid if the relay may have accepted the email', async () => {
+        const user = stubUser({ passwordResetExpires: undefined });
+        User.findOne.mockReturnValue({ select: () => ({ collation: async () => user }) });
+        emailService.sendPasswordResetEmail.mockRejectedValueOnce({ deliveryUncertain: true });
+
+        await expect(authService.forgotPassword(user.email)).resolves.toBeUndefined();
+        expect(User.updateOne).not.toHaveBeenCalled();
+    });
+});
+
 describe('authService.resetPassword', () => {
     beforeEach(() => {
         jest.clearAllMocks();

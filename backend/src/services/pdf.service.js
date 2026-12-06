@@ -672,7 +672,8 @@ const generateInvoicePDF = (invoiceData, user) => {
             const pbH = blockRows(payRows);
             const rbH = blockRows(refRows);
 
-            const totalBoxH = 76;
+            const lateFee = invoiceData.lateFee ?? 0;
+            const totalBoxH = lateFee > 0 ? 92 : 76;
             ensureSpace(totalBoxH + 12 + (pbH ? pbH + 12 : 0) + (rbH ? rbH + 12 : 0) + FOOTER_H);
 
             /* ── Total box — neutral container; status colour lives only in
@@ -701,8 +702,9 @@ const generateInvoicePDF = (invoiceData, user) => {
                 doc.font('Inter-SemiBold').fontSize(9).fillColor(C.textPrimary);
                 doc.text(value, MARGIN + CONTENT_W - 108, y + dy, { width: 92, align: 'right' });
             };
-            kvRow('Paid',        money(paidAmount), 40);
-            kvRow('Balance due', isRefund ? '\u2014' : money(Math.max(0, finalPayable - paidAmount)), 56);
+            kvRow('Paid',        money(paidAmount + (invoiceData.lateFeePaid ?? 0)), 40);
+            if (lateFee > 0) kvRow(isPaid ? (invoiceData.lateFeePaid > 0 ? 'Late fee paid' : 'Late fee accrued') : 'Late fee', money(lateFee), 56);
+            kvRow('Balance due', isRefund ? '\u2014' : money(invoiceData.totalDue ?? Math.max(0, finalPayable - paidAmount)), lateFee > 0 ? 72 : 56);
 
             y += totalBoxH + 12;
 

@@ -31,6 +31,16 @@ const generate = (name) =>
 const raw = (buf) => buf.toString('latin1');
 const hasFont = (buf, marker) => raw(buf).includes(marker);
 
+it('prints the late fee and backend balance for a partially paid invoice', async () => {
+    const text = jest.spyOn(require('pdfkit').prototype, 'text');
+    try {
+        await generateInvoicePDF({ ...baseInvoice, status: 'partially_paid', paidAmount: 2000, lateFee: 10.25, totalDue: 460.25 }, { name: 'Member' });
+        expect(text.mock.calls.map(([value]) => value)).toEqual(expect.arrayContaining(['Late fee', '₹10.25', 'Balance due', '₹460.25']));
+    } finally {
+        text.mockRestore();
+    }
+});
+
 describe('generateInvoicePDF — Unicode script fallback', () => {
     it('Latin-only names embed NO fallback fonts (existing output unchanged)', async () => {
         const buf = await generate('John Doe');

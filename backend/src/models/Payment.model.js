@@ -7,6 +7,7 @@ const paymentSchema = new mongoose.Schema(
             ref: 'User',
             required: true,
         },
+        lateFeePortion: { type: Number, default: 0, min: 0 },
         amount: {
             type: Number,
             required: true,

@@ -64,7 +64,7 @@ const getSettlement = (inv) => {
     const isRefundDue = isRefundRow && refundRemaining > 0;
     const isRefundSettled = isRefundRow && !isRefundDue;
     const actionable = isRefundDue || (!isRefundRow && outstanding > 0);
-    const dueAmount = isRefundRow ? Math.max(0, refundRemaining) : Math.max(0, outstanding);
+    const dueAmount = isRefundRow ? Math.max(0, refundRemaining) : (inv.totalDue ?? Math.max(0, outstanding));
     return { outstanding, refundCredit, refundRemaining, isRefundRow, isRefundDue, isRefundSettled, actionable, dueAmount };
 };
 
@@ -135,7 +135,7 @@ OverduePill.displayName = 'OverduePill';
 const ResolveModal = React.memo(({ invoice, onClose, onResolve, isSaving }) => {
     const { totalPayable, paidAmount } = invoice;
     const settlement = getSettlement(invoice);
-    const outstanding = settlement.outstanding;
+    const outstanding = settlement.isRefundRow ? settlement.outstanding : settlement.dueAmount;
     const isRefundMode = settlement.isRefundDue || outstanding < 0;
     const isSettled = !isRefundMode && outstanding === 0;
 
@@ -172,7 +172,7 @@ const ResolveModal = React.memo(({ invoice, onClose, onResolve, isSaving }) => {
         if (safeVal !== raw) {
             toast(`Amount capped to ₹ ${fmt(maxRefund)} — maximum refundable`, { icon: 'ℹ️' });
         }
-        onResolve(invoice._id, newPaidAmount, delta);
+        onResolve(invoice._id, newPaidAmount, delta, isRefundMode ? undefined : invoice.lateFee);
     };
 
     return (
@@ -335,7 +335,7 @@ const InvoiceRow = React.memo(({ invoice, onResolve, isSaving, onPenalty, isPena
                     </p>
                     {overdue && (
                         <p className="text-[10px] font-bold tabular-nums text-danger-text mt-0.5" title="Overdue penalty (see Penalty controls)">
-                            +₹{fmt(penalty.netPenaltyAmount)} penalty
+                            +₹{fmt(invoice.lateFee ?? penalty.netPenaltyAmount)} penalty
                         </p>
                     )}
                 </div>
@@ -415,7 +415,7 @@ const InvoiceRow = React.memo(({ invoice, onResolve, isSaving, onPenalty, isPena
                         </span>
                         {overdue && (
                             <span className="text-[9.5px] font-bold tabular-nums text-danger-text">
-                                +₹{fmt(penalty.netPenaltyAmount)} penalty
+                                +₹{fmt(invoice.lateFee ?? penalty.netPenaltyAmount)} penalty
                             </span>
                         )}
                     </div>
@@ -492,11 +492,11 @@ const AdminUnpaidPanel = React.memo(() => {
     }, []);
 
     const handleMonthChange = (e) => setSelectedIdx(parseInt(e.target.value, 10));
-    const handleResolve = useCallback(async (invoiceId, paidAmount, delta) => {
+    const handleResolve = useCallback(async (invoiceId, paidAmount, delta, expectedLateFee) => {
         setSavingId(invoiceId);
         try {
             const isRefund = delta !== undefined && delta < 0;
-            await dispatch(resolveInvoicePayment({ invoiceId, paidAmount, delta })).unwrap();
+            await dispatch(resolveInvoicePayment({ invoiceId, paidAmount, delta, expectedLateFee })).unwrap();
             toast.success(isRefund ? 'Refund recorded successfully' : 'Payment recorded successfully');
             dispatch(fetchAdminUnpaidInvoices({ month: selected.month, year: selected.year }));
         } catch (err) {
@@ -530,7 +530,7 @@ const AdminUnpaidPanel = React.memo(() => {
         setPenaltySavingId(invoiceId);
         try {
             await dispatch(setInvoicePenaltyRate({ invoiceId, payload })).unwrap();
-            toast.success('Penalty rate overridden for this bill');
+            toast.success(payload.fixedAmount === 0 ? 'Late fee removed' : 'Late fee updated');
             if (selected.month && selected.year) {
                 dispatch(fetchAdminUnpaidInvoices({ month: selected.month, year: selected.year }));
             }
@@ -558,7 +558,7 @@ const AdminUnpaidPanel = React.memo(() => {
             else debt += Math.max(0, s.outstanding);
             // Overdue penalty travels alongside the principal (flat ₹/day,
             // computed server-side) — sum the NET due after waivers.
-            if (inv.penalty?.isOverdue) penaltyDue += Math.max(0, Number(inv.penalty.netPenaltyAmount) || 0);
+            if (inv.penalty?.isOverdue) penaltyDue += Math.max(0, Number(inv.lateFee ?? inv.penalty.netPenaltyAmount) || 0);
         }
         return { totalOutstanding: debt, totalRefundable: refundable, totalPenalty: penaltyDue };
     }, [unpaidInvoices]);

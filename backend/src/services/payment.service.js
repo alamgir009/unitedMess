@@ -11,6 +11,7 @@ const config = require('../config');
 const { getBillingPeriod } = require('../utils/helpers/date.helper');
 const { emitToUser } = require('../sockets');
 const { determineInvoiceStatus, SETTLEMENT_TOLERANCE, buildInvoicePdfAttachment } = require('./invoice.service');
+const { getCollectableLateFee, annotatePenalties } = require('./penalty.service');
 
 // ─────────────────────────────────────────────────────────────
 // Constants
@@ -208,9 +209,9 @@ const recalcUserPayable = (userId) => {
  * Parse month string like "May 2026" to { month: 5, year: 2026 }
  */
 const parseMonthString = (monthStr) => {
-    if (!monthStr) return null;
+    if (typeof monthStr !== 'string') return null;
     const parts = monthStr.split(' ');
-    if (parts.length === 2) {
+    if (parts.length === 2 && /^\d{4}$/.test(parts[1]) && Number(parts[1]) >= 2000 && Number(parts[1]) <= 2100) {
         const monthNames = [
             'January', 'February', 'March', 'April', 'May', 'June',
             'July', 'August', 'September', 'October', 'November', 'December'
@@ -242,7 +243,7 @@ const syncInvoiceAfterPayment = async (userId, monthStr, session) => {
             status: 'completed',
             type: 'mess_bill'
         }, ...options);
-        const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0);
+        const totalPaid = payments.reduce((sum, p) => sum + (p.amount - (p.lateFeePortion || 0)), 0);
 
         // Find and update invoice
         const invoice = await Invoice.findOne({ user: userId, month: parsed.month, year: parsed.year }, ...options);
@@ -297,12 +298,12 @@ const syncInvoiceAfterPayment = async (userId, monthStr, session) => {
  *   amount is not counted twice against the cap.
  * @throws {AppError} 409 when the payment would duplicate or exceed the payable
  */
-const assertWithinPayableLimit = async ({ userId, month, type, amount = 0, excludePaymentId = null, session }) => {
+const assertWithinPayableLimit = async ({ userId, month, type, amount = 0, excludePaymentId = null, feePortion, session }) => {
     const filter = { user: userId, month, type, status: 'completed' };
     if (excludePaymentId) filter._id = { $ne: excludePaymentId };
 
     const completed = await Payment.find(filter, null, { session });
-    if (!completed || completed.length === 0) return;
+    const hasCompleted = completed?.length > 0;
 
     const label = (type || 'payment').replace('_', ' ');
     const duplicateError = new AppError(
@@ -310,23 +311,32 @@ const assertWithinPayableLimit = async ({ userId, month, type, amount = 0, exclu
         409
     );
 
-    if (type !== 'mess_bill') throw duplicateError;
+    if (type !== 'mess_bill') {
+        if (hasCompleted) throw duplicateError;
+        return 0;
+    }
+    if (!hasCompleted && feePortion === 0) return 0;
 
     const parsed = parseMonthString(month);
     const invoice = parsed
         ? await Invoice.findOne({ user: userId, month: parsed.month, year: parsed.year }, null, { session })
         : null;
-    if (!invoice) throw duplicateError;
+    if (!invoice) {
+        if (hasCompleted) throw duplicateError;
+        return 0;
+    }
 
-    const alreadyPaid = completed.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-    const proposed = alreadyPaid + (Number(amount) || 0);
+    const lateFeePortion = feePortion ?? Math.min(Number(amount) || 0, await getCollectableLateFee(invoice, session));
+    const alreadyPaid = (completed || []).reduce((sum, p) => sum + (Number(p.amount) || 0) - (p.lateFeePortion || 0), 0);
+    const proposed = alreadyPaid + (Number(amount) || 0) - lateFeePortion;
     if (proposed > invoice.totalPayable + SETTLEMENT_TOLERANCE) {
-        const remaining = Math.max(0, invoice.totalPayable - alreadyPaid);
+        const remaining = Math.max(0, invoice.totalPayable - alreadyPaid) + lateFeePortion;
         throw new AppError(
             `₹${Number(amount).toFixed(2)} exceeds the remaining payable of ₹${remaining.toFixed(2)} for ${month}.`,
             409
         );
     }
+    return lateFeePortion;
 };
 
 const withPaymentWrite = (userIds, write) => mongoose.connection.transaction(async (session) => {
@@ -360,6 +370,7 @@ const createPayment = async (paymentBody) => {
     const actorId = createdBy || student._id;
     const paymentData = {
         ...paymentBody,
+        lateFeePortion: 0,
         type,
         user: student._id,
         createdBy: actorId,
@@ -371,7 +382,7 @@ const createPayment = async (paymentBody) => {
     const completed = status === 'completed';
     const payment = completed
         ? await withPaymentWrite([student._id], async (session) => {
-            await assertWithinPayableLimit({
+            paymentData.lateFeePortion = await assertWithinPayableLimit({
                 userId: student._id, month: paymentData.month, type, amount: paymentData.amount, session,
             });
             const [created] = await Payment.create([paymentData], { session });
@@ -406,6 +417,10 @@ const createPayment = async (paymentBody) => {
  * No user status sync here — payment is still pending
  */
 const createOnlinePaymentOrder = async (userId, amount, type) => {
+    if (type === 'mess_bill') {
+        const result = await createOnlinePaymentOrderForMonths(userId, [getBillingPeriod().monthName], type, amount);
+        return { order: result.order, payment: result.payments[0] };
+    }
     await verifyUserExists(userId);
 
     // Server-side amount validation for gas_bill:
@@ -474,8 +489,9 @@ const createOnlinePaymentOrder = async (userId, amount, type) => {
 /**
  * Create Razorpay order + pending payment records for multiple months
  */
-const createOnlinePaymentOrderForMonths = async (userId, months, type) => {
+const createOnlinePaymentOrderForMonths = async (userId, months, type, quotedAmount) => {
     await verifyUserExists(userId);
+    if (type !== 'mess_bill') throw new AppError('Select mess bill for a monthly invoice payment', 400);
 
     if (!months || !Array.isArray(months) || months.length === 0) {
         throw new AppError('At least one month must be selected', 400);
@@ -485,36 +501,32 @@ const createOnlinePaymentOrderForMonths = async (userId, months, type) => {
     const monthDetails = [];
 
     // Parse each month, check if it's already paid, and sum remainingAmount
-    for (const monthStr of months) {
+    for (const monthStr of new Set(months)) {
         const parsed = parseMonthString(monthStr);
         if (!parsed) {
             throw new AppError(`Invalid month format: ${monthStr}`, 400);
         }
 
         const invoiceService = require('./invoice.service');
-        const invoice = await invoiceService.getInvoice(userId, parsed.month, parsed.year);
+        const invoice = await invoiceService.getInvoiceForMonth(userId, parsed.year, parsed.month);
         
-        const remaining = Math.max(0, invoice.totalPayable - invoice.paidAmount);
+        const remaining = invoice.totalDue;
         if (remaining <= 0) {
             throw new AppError(`Invoice for ${monthStr} is already fully paid`, 400);
         }
 
-        // Check if duplicate completed payment exists
-        const duplicate = await Payment.exists({
-            user: userId,
-            type,
-            month: monthStr,
-            status: 'completed'
+        const underReview = await Payment.exists({
+            user: userId, type, month: monthStr, status: 'pending_verification',
         });
-        if (duplicate) {
-            const label = type === 'gas_bill' ? 'Gas bill' : 'Payment';
-            throw new AppError(`${monthStr} ${label.toLowerCase()} is already paid.`, 409);
-        }
+        if (underReview) throw new AppError(`A payment for ${monthStr} is already under review.`, 409);
 
         totalAmount += remaining;
-        monthDetails.push({ monthStr, amount: remaining });
+        monthDetails.push({ monthStr, amount: remaining, lateFeePortion: invoice.lateFee });
     }
 
+    if (quotedAmount != null && Math.round(Number(quotedAmount) * 100) !== Math.round(totalAmount * 100)) {
+        throw new AppError('The invoice balance changed. Reopen checkout to review the new total.', 409);
+    }
     const baseAmount = totalAmount;
     const gatewayFee = Math.round(baseAmount * 0.02 * 100) / 100;
     const gstOnFee = Math.round(gatewayFee * 0.18 * 100) / 100;
@@ -526,25 +538,21 @@ const createOnlinePaymentOrderForMonths = async (userId, months, type) => {
     const order = await razorpayService.createOrder(amountInPaise);
 
     // Create pending payment record for each month, linking them to the order.id as transactionId
-    const createdPayments = [];
-    for (const item of monthDetails) {
-        const itemGatewayFee = Math.round(item.amount * 0.02 * 100) / 100;
-        const itemGstOnFee = Math.round(itemGatewayFee * 0.18 * 100) / 100;
-        const payment = await Payment.create({
-            user: userId,
-            amount: item.amount,
-            gatewayFee: itemGatewayFee,
-            paymentDate: new Date(),
-            month: item.monthStr,
-            type,
-            status: 'pending',
-            paymentMethod: 'razorpay',
-            transactionId: order.id,
-            createdBy: userId,
-        });
-        createdPayments.push(payment);
-    }
+    const documents = monthDetails.map((item) => ({
+        user: userId,
+        amount: item.amount,
+        lateFeePortion: item.lateFeePortion,
+        gatewayFee: Math.round(item.amount * 0.02 * 100) / 100,
+        paymentDate: new Date(),
+        month: item.monthStr,
+        type,
+        status: 'pending',
+        paymentMethod: 'razorpay',
+        transactionId: order.id,
+        createdBy: userId,
+    }));
 
+    const createdPayments = await withPaymentWrite([userId], (session) => Payment.create(documents, { session, ordered: true }));
     return {
         order,
         payments: createdPayments,
@@ -558,50 +566,37 @@ const createOnlinePaymentOrderForMonths = async (userId, months, type) => {
 
 /**
  * Verify Razorpay signature → atomically mark completed → sync user status
- * findOneAndUpdate with status:'pending' filter makes this race-condition safe —
- * only one concurrent request can win the atomic update
+ * The order's records and principal balances settle in one transaction.
  */
 const verifyOnlinePayment = async ({ userId, orderId, paymentId, signature }) => {
     const isValid = razorpayService.verifyPaymentSignature(orderId, paymentId, signature);
     if (!isValid) throw new AppError('Invalid payment signature', 400);
 
-    // Find all pending payments for this order
-    const pendingPayments = await Payment.find({ user: userId, paymentMethod: 'razorpay', transactionId: orderId, status: 'pending' });
-    const completedFilter = { user: userId, paymentMethod: 'razorpay', transactionId: paymentId, status: 'completed' };
-    if (pendingPayments.length === 0) {
-        // Check if already completed
-        const completedCount = await Payment.countDocuments(completedFilter);
-        if (completedCount > 0) {
-            throw new AppError('Payment already verified', 409);
-        }
-        throw new AppError('Payment record not found for this order', 404);
-    }
-
-    // Atomically update each payment with findOneAndUpdate to prevent race conditions
-    // Each update filters on status:'pending' so only one concurrent request can win
-    const updatedPayments = [];
-    for (const p of pendingPayments) {
-        const updated = await Payment.findOneAndUpdate(
-            { _id: p._id, status: 'pending' },
-            {
-                $set: {
-                    status: 'completed',
-                    transactionId: paymentId,
-                    paymentDate: new Date(),
-                },
-            },
-            { new: true }
+    const updatedPayments = await withPaymentWrite([userId], async (session) => {
+        const pendingPayments = await Payment.find(
+            { user: userId, paymentMethod: 'razorpay', transactionId: orderId, status: 'pending' }, null, { session }
         );
-        if (updated) updatedPayments.push(updated);
-    }
-
-    if (updatedPayments.length === 0) {
-        const completedCount = await Payment.countDocuments(completedFilter);
-        if (completedCount > 0) {
-            throw new AppError('Payment already verified', 409);
+        if (pendingPayments.length === 0) {
+            const completed = await Payment.exists({
+                user: userId, paymentMethod: 'razorpay', transactionId: paymentId, status: 'completed',
+            }).session(session);
+            if (completed) throw new AppError('Payment already verified', 409);
+            throw new AppError('Payment record not found for this order', 404);
         }
-        throw new AppError('Payment record not found for this order', 404);
-    }
+
+        const updated = [];
+        for (const payment of pendingPayments) {
+            const record = await Payment.findOneAndUpdate(
+                { _id: payment._id, status: 'pending' },
+                { $set: { status: 'completed', transactionId: paymentId, paymentDate: new Date() } },
+                { new: true, session }
+            );
+            if (!record) throw new AppError('Payment changed during verification', 409);
+            await syncInvoiceAfterPayment(record.user, record.month, session);
+            updated.push(record);
+        }
+        return updated;
+    });
 
     // Fetch user once — shared by sync and email
     const user = await User.findById(updatedPayments[0].user)
@@ -610,7 +605,6 @@ const verifyOnlinePayment = async ({ userId, orderId, paymentId, signature }) =>
 
     for (const p of updatedPayments) {
         await syncUserPaymentStatus(p.user, p.type, p.status, p.month);
-        await syncInvoiceAfterPayment(p.user, p.month);
         if (user) {
             sendPaymentConfirmationWithInvoice(user, p, 'completed').catch(err => {
                 console.error(`[Email Error] Failed to send payment confirmation for payment ${p._id}:`, err.message);
@@ -743,6 +737,10 @@ const updatePaymentById = async (paymentId, updateBody, actor) => {
         throw new AppError('Amount must be greater than 0 with at most 2 decimal places.', 400);
     }
 
+    if (payment.lateFeePortion > 0 && ('amount' in safeUpdate || 'month' in safeUpdate || 'type' in safeUpdate)) {
+        throw new AppError('The amount and period of a payment with an allocated late fee cannot be edited', 409);
+    }
+
     const oldStatus = payment.status;
     const oldMonth = payment.month;
     if (payment.amount < 0 && safeUpdate.status && safeUpdate.status !== 'refunded' && !('amount' in safeUpdate)) {
@@ -778,8 +776,9 @@ const updatePaymentById = async (paymentId, updateBody, actor) => {
     const monthChanged = safeUpdate.month && safeUpdate.month !== oldMonth;
     const savePayment = async (session) => {
         if (session) {
-            await assertWithinPayableLimit({
+            payment.lateFeePortion = await assertWithinPayableLimit({
                 userId: payment.user, month: payment.month, type: payment.type, amount: payment.amount,
+                feePortion: oldStatus === 'completed' || payment.lateFeePortion > 0 ? (payment.lateFeePortion || 0) : undefined,
                 excludePaymentId: payment._id, session,
             });
         }
@@ -906,6 +905,13 @@ const createBulkPayments = async (body) => {
             status: 'completed',
         }, null, { session }).populate('user', 'name').lean();
 
+        const parsed = type === 'mess_bill' && parseMonthString(paymentData.month);
+        const invoices = parsed
+            ? await Invoice.find({ user: { $in: userIds }, month: parsed.month, year: parsed.year }, null, { session }).lean()
+            : [];
+        await annotatePenalties(invoices, { session });
+        const invoiceByUser = new Map(invoices.map(inv => [String(inv.user), inv]));
+
         if (duplicates.length > 0) {
             const label = type.replace('_', ' ');
             const nameOf = (d) => (typeof d.user === 'object' ? d.user?.name : 'Unknown');
@@ -918,15 +924,10 @@ const createBulkPayments = async (body) => {
                 );
             }
 
-            const parsed = parseMonthString(paymentData.month);
-            const invoices = parsed
-                ? await Invoice.find({ user: { $in: userIds }, month: parsed.month, year: parsed.year }, null, { session }).lean()
-                : [];
-            const invoiceByUser = new Map(invoices.map(inv => [String(inv.user), inv]));
             const paidByUser = new Map();
             duplicates.forEach(d => {
                 const key = String(d.user?._id || d.user);
-                paidByUser.set(key, (paidByUser.get(key) || 0) + (Number(d.amount) || 0));
+                paidByUser.set(key, (paidByUser.get(key) || 0) + (Number(d.amount) || 0) - (d.lateFeePortion || 0));
             });
 
             // Only users that already have a completed record can exceed the
@@ -934,7 +935,7 @@ const createBulkPayments = async (body) => {
             const overLimit = new Set();
             for (const [key, alreadyPaid] of paidByUser) {
                 const inv = invoiceByUser.get(key);
-                const proposed = alreadyPaid + (Number(paymentData.amount) || 0);
+                const proposed = alreadyPaid + (Number(paymentData.amount) || 0) - Math.min(Number(paymentData.amount) || 0, inv?.totalDue > 0 ? inv.lateFee : 0);
                 if (!inv || proposed > inv.totalPayable + SETTLEMENT_TOLERANCE) overLimit.add(key);
             }
 
@@ -946,6 +947,14 @@ const createBulkPayments = async (body) => {
                     `Recorded amount exceeds the remaining payable for: ${blockedNames.join(', ')}`,
                     409
                 );
+            }
+        }
+        for (const doc of docs) {
+            const invoice = invoiceByUser.get(String(doc.user));
+            if (!invoice) continue;
+            doc.lateFeePortion = Math.min(doc.amount, invoice.totalDue > 0 ? invoice.lateFee : 0);
+            if (doc.amount - doc.lateFeePortion > Math.max(0, invoice.totalPayable - invoice.paidAmount) + SETTLEMENT_TOLERANCE) {
+                throw new AppError('Recorded amount exceeds the remaining payable', 409);
             }
         }
     };
@@ -1028,8 +1037,7 @@ const verifyUpiManualPaymentService = async (paymentId, { status, adminRemarks, 
         updateFields.transactionId = `UM${Date.now().toString(36).toUpperCase()}-${paymentId.slice(-6).toUpperCase()}`;
     }
 
-    // Atomic update: only succeed if the payment is still in pending_verification
-    const payment = await Payment.findOneAndUpdate(
+    const updatePending = (session) => Payment.findOneAndUpdate(
         {
             _id: paymentId,
             paymentMethod: 'upi_manual',
@@ -1039,8 +1047,22 @@ const verifyUpiManualPaymentService = async (paymentId, { status, adminRemarks, 
             $set: updateFields,
             $push: { statusHistory: historyEntry },
         },
-        { new: true }
+        { new: true, ...(session && { session }) }
     );
+
+    const candidate = status === 'completed' ? await Payment.findById(paymentId) : null;
+    const feeBearing = candidate?.status === 'pending_verification' && candidate.lateFeePortion > 0;
+    const payment = feeBearing ? await withPaymentWrite([candidate.user], async (session) => {
+        const record = await updatePending(session);
+        if (record) {
+            await assertWithinPayableLimit({
+                userId: record.user, month: record.month, type: record.type, amount: record.amount,
+                feePortion: record.lateFeePortion, excludePaymentId: record._id, session,
+            });
+            await syncInvoiceAfterPayment(record.user, record.month, session);
+        }
+        return record;
+    }) : await updatePending();
 
     if (!payment) {
         // Check if payment exists at all to give a precise error
@@ -1059,7 +1081,7 @@ const verifyUpiManualPaymentService = async (paymentId, { status, adminRemarks, 
 
     await Promise.all([
         syncUserPaymentStatus(payment.user, payment.type, status, payment.month),
-        syncInvoiceAfterPayment(payment.user, payment.month),
+        feeBearing ? undefined : syncInvoiceAfterPayment(payment.user, payment.month),
     ]);
 
     // Send email (non-blocking) — approvals/rejections share one code path,

@@ -156,8 +156,8 @@ const MemberRow = React.memo(({ user, index, isLast, isAdmin }) => {
             {/* ── Collapsible invoice panel ── */}
             <div
                 className={[
-                    'overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                    isExpanded ? 'max-h-[1600px] opacity-100' : 'max-h-0 opacity-0',
+                    'overflow-hidden transition-opacity duration-300',
+                    isExpanded ? 'opacity-100' : 'max-h-0 opacity-0',
                 ].join(' ')}
                 aria-hidden={!isExpanded}
             >

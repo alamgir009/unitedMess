@@ -68,8 +68,8 @@ const getAdminUnpaidInvoices = async (month, year) => {
  * @param {number} paidAmount - new total paid amount
  * @param {number} [delta] - the actual amount entered (negative = refund)
  */
-const updateInvoicePayment = async (invoiceId, paidAmount, delta) => {
-    const payload = delta !== undefined ? { paidAmount, delta } : { paidAmount };
+const updateInvoicePayment = async (invoiceId, paidAmount, delta, expectedLateFee) => {
+    const payload = { paidAmount, delta, expectedLateFee };
     const response = await apiClient.patch(`${INVOICE_URL}/${invoiceId}/payment`, payload);
     return response.data;
 };

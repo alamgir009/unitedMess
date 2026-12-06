@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
+
+import MemberRow from '@/modules/members/components/MemberRow';
 
 import MembersTable from '@/modules/dashboard/components/MembersTable/MembersTable';
 
@@ -35,6 +37,31 @@ const renderTable = (users) =>
             <MembersTable users={users} isLoading={false} />
         </Provider>
     );
+
+it('hides late fee amounts in collapsed rows', () => {
+    renderTable([{ ...baseUser, lateFee: 12.5, totalDue: 92.5 }]);
+    expect(screen.queryByText(/Late fee ₹/)).toBeNull();
+});
+
+it('shows the late fee card and fee-inclusive payable amount when expanded', () => {
+    render(<MemberRow user={{ ...baseUser, principalDue: 1036.42, lateFee: 100, totalDue: 1136.42 }} index={0} />);
+    expect(screen.queryByText('Late Fee', { exact: true })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { expanded: false }));
+    expect(screen.getByText('Late Fee', { exact: true })).toBeInTheDocument();
+    expect(screen.getByText('₹100')).toBeInTheDocument();
+    expect(screen.getByText(/₹\s*1,136\.42/)).toBeInTheDocument();
+    expect(screen.getByText('₹1,036.42 bill balance + ₹100 late fee')).toBeInTheDocument();
+    expect(screen.queryByText('Outstanding mess bills')).toBeNull();
+    expect(screen.queryByText(/You have to pay/)).toBeNull();
+});
+
+it('keeps the original payment summary for a member with no late fee due', () => {
+    render(<MemberRow user={{ ...baseUser, payment: 'success', principalDue: 0, lateFee: 0, totalDue: 0 }} index={0} />);
+    fireEvent.click(screen.getByRole('button', { expanded: false }));
+    expect(screen.queryByText('Late Fee', { exact: true })).toBeNull();
+    expect(screen.getByText('Payable Meal Amount')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: /payment status/i })).toBeInTheDocument();
+});
 
 describe('MembersTable — Exempt badge', () => {
     it('renders when the server reports isExempt', () => {

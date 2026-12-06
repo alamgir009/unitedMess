@@ -21,6 +21,7 @@ jest.mock('../../src/models/User.model');
 jest.mock('../../src/services/email.service');
 jest.mock('../../src/services/pdf.service');
 jest.mock('../../src/services/payment.service');
+jest.mock('../../src/services/penalty.service');
 jest.mock('../../src/services/notification.service');
 jest.mock('../../src/sockets');
 
@@ -28,6 +29,7 @@ const Invoice = require('../../src/models/Invoice.model');
 const Payment = require('../../src/models/Payment.model');
 const User = require('../../src/models/User.model');
 const paymentService = require('../../src/services/payment.service');
+const penaltyService = require('../../src/services/penalty.service');
 const notificationService = require('../../src/services/notification.service');
 const { updateInvoicePayment } = require('../../src/api/v1/controllers/invoice.controller');
 
@@ -62,6 +64,7 @@ function stubPaymentFind(guardRows, annotateRows) {
 }
 
 function stubCommon() {
+    penaltyService.getCollectableLateFee.mockResolvedValue(0);
     Payment.create.mockImplementation(async ([record]) => [{ ...record, _id: 'pay1' }]);
     paymentService.withPaymentWrite.mockImplementation((_, write) => write({}));
     User.findById.mockReturnValue({
@@ -254,10 +257,11 @@ describe('updateInvoicePayment — payment path creates ground-truth record', ()
         Invoice.findById.mockResolvedValue(invoice);
         stubCommon();
         stubAnnotateFind(); // no refunded rows recorded — full credit remaining is irrelevant for a debt
+        penaltyService.getCollectableLateFee.mockResolvedValueOnce(25);
 
         const req = {
             params: { id: 'inv1' },
-            body: { paidAmount: 1453.87, delta: 1453.87 },
+            body: { paidAmount: 1478.87, delta: 1478.87 },
             user: { id: 'admin1' },
         };
         const res = makeRes();
@@ -269,7 +273,8 @@ describe('updateInvoicePayment — payment path creates ground-truth record', ()
         expect(next).not.toHaveBeenCalled();
         expect(Payment.create).toHaveBeenCalledTimes(1);
         expect(Payment.create.mock.calls[0][0][0]).toMatchObject({
-            amount: 1453.87,
+            amount: 1478.87,
+            lateFeePortion: 25,
             month: 'September 2026',
             type: 'mess_bill',
             status: 'completed',

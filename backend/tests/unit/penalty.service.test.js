@@ -13,12 +13,17 @@ const {
     setPerBillRate,
     resolveActiveUntil,
     resolvePaidAtFromPayments,
+    annotatePenalties,
+    annotateMemberPenalties,
+    updateGlobalRate,
 } = require('../../src/services/penalty.service');
 const AppError = require('../../src/utils/errors/AppError');
 const { freezeClock } = require('../helpers/freezeClock');
 
 const Invoice = require('../../src/models/Invoice.model');
 const PenaltyConfig = require('../../src/models/PenaltyConfig.model');
+const User = require('../../src/models/User.model');
+const Payment = require('../../src/models/Payment.model');
 
 /* ── IST timestamp helper: "Apr 6 2027 10:00 IST" →
       ist(2027, 4, 6, 10) — Asia/Kolkata is UTC+5:30 with NO DST ── */
@@ -28,6 +33,8 @@ const ist = (y, m, d, h = 0, mi = 0, s = 0, ms = 0) =>
 
 jest.mock('../../src/models/Invoice.model');
 jest.mock('../../src/models/PenaltyConfig.model');
+jest.mock('../../src/models/User.model');
+jest.mock('../../src/models/Payment.model');
 jest.mock('../../src/utils/logger');
 
 /* The admin-mutation services read the clock via `new Date()` — pin it to a
@@ -54,6 +61,11 @@ describe('getDueDate', () => {
     it('lands on Feb 5 in a leap year', () => {
         expect(getDueDate(1, 2028).toISOString()).toBe('2028-02-05T18:29:59.999Z');
     });
+
+    it('rejects invalid and missing billing periods', () => {
+        expect(getDueDate(13, 2027)).toBeNull();
+        expect(getDueDate(3, null)).toBeNull();
+    });
 });
 
 /* ─────────────────────────────────────────────
@@ -75,12 +87,28 @@ describe('istDayIndex', () => {
    computePenalty — pure function
 ───────────────────────────────────────────── */
 describe('computePenalty', () => {
+    it('charges the flat rate only while a principal balance remains', () => {
+        const input = { ...RATE_100, now: ist(2027, 4, 6), remainingBalance: 0.01 };
+        expect(computePenalty(input).netPenaltyAmount).toBe(100);
+        expect(computePenalty({ ...input, remainingBalance: 0 }).netPenaltyAmount).toBe(0);
+    });
+
+    it('rounds the daily rate and waiver to paise before applying them', () => {
+        const result = computePenalty({ ...RATE_100, now: ist(2027, 4, 7), rateSnapshot: 1.005, waivedAmount: 0.015 });
+        expect(result).toMatchObject({ dailyRate: 1.01, accruedAmount: 2.02, waivedAmount: 0.02, netPenaltyAmount: 2 });
+    });
+
+    it.each([-50, null, undefined, Infinity])('rejects an invalid rate %s without producing a negative or non-finite fee', (rateSnapshot) => {
+        const result = computePenalty({ ...RATE_100, now: ist(2027, 4, 6), rateSnapshot });
+        expect(result).toMatchObject({ accruedAmount: 0, waivedAmount: 0, netPenaltyAmount: 0 });
+    });
     it('returns zero when there is no dueDate', () => {
         const p = computePenalty({ now: ist(2027, 5, 1), rateSnapshot: 100 });
         expect(p).toEqual({
             isOverdue: false, daysOverdue: 0, dailyRate: 0,
             accruedAmount: 0, waivedAmount: 0, netPenaltyAmount: 0,
         });
+        expect(computePenalty(null)).toEqual(p);
     });
 
     it('payment exactly ON the 5th (23:59:59.999 IST) → 0 days (inclusive due date)', () => {
@@ -224,13 +252,13 @@ describe('resolveActiveUntil', () => {
 });
 
 describe('resolvePaidAtFromPayments', () => {
-    it('returns the LATEST completed payment instant', () => {
+    it('uses the first completed principal settlement and ignores later top-ups', () => {
         const rows = [
-            { paymentDate: ist(2027, 4, 6) },
-            { paymentDate: ist(2027, 4, 10) },
-            { paymentDate: ist(2027, 4, 8) },
+            { paymentDate: ist(2027, 4, 6), amount: 500 },
+            { paymentDate: ist(2027, 4, 10), amount: 100 },
+            { paymentDate: ist(2027, 4, 8), amount: 499 },
         ];
-        expect(resolvePaidAtFromPayments(rows)).toEqual(ist(2027, 4, 10));
+        expect(resolvePaidAtFromPayments(rows, 1000)).toEqual(ist(2027, 4, 8));
     });
 
     it('returns null when there are no rows / no dates', () => {
@@ -244,6 +272,7 @@ describe('resolvePaidAtFromPayments', () => {
 ───────────────────────────────────────────── */
 const OVERDUE_INVOICE = {
     _id: '64b000000000000000000001',
+    user: '64b000000000000000000002',
     month: 3,
     year: 2027,
     monthName: 'March 2027',
@@ -257,8 +286,118 @@ const OVERDUE_INVOICE = {
     penaltyAuditLog: [],
 };
 
+const member = { _id: OVERDUE_INVOICE.user, isActive: true };
+const usersById = new Map([[member._id, member]]);
+const query = (rows) => ({ select() { return this; }, lean: async () => rows });
+
+describe('penalty invoice and member totals', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        Payment.find.mockReturnValue(query([]));
+    });
+
+    it('deducts partial payments and does not increment the fee or snapshot on repeat reads', async () => {
+        const stored = { ...OVERDUE_INVOICE, totalPayable: 110, paidAmount: 29.99, penaltyRateSnapshot: null };
+        const read = async () => {
+            const invoice = { ...stored };
+            await annotatePenalties([invoice], { usersById, rate: 1.005 });
+            return invoice;
+        };
+        Invoice.bulkWrite.mockImplementation(async ([{ updateOne }]) => {
+            expect(updateOne.filter).toEqual({ _id: stored._id, penaltyRateSnapshot: null });
+            if (stored.penaltyRateSnapshot == null) stored.penaltyRateSnapshot = updateOne.update.$set.penaltyRateSnapshot;
+        });
+
+        expect(await read()).toMatchObject({ lateFee: 10.1, totalDue: 90.11 });
+        expect(await read()).toMatchObject({ lateFee: 10.1, totalDue: 90.11 });
+        expect(Invoice.bulkWrite).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the frozen historical fee of a paid-late invoice without reopening the balance', async () => {
+        const invoice = { ...OVERDUE_INVOICE, status: 'paid', paidAmount: 1011 };
+        Payment.find.mockReturnValue(query([
+            { user: member._id, month: invoice.monthName, amount: 1011, paymentDate: ist(2027, 4, 6) },
+            { user: member._id, month: invoice.monthName, amount: 20, paymentDate: ist(2027, 4, 9) },
+        ]));
+        await annotatePenalties([invoice], { usersById });
+        expect(invoice).toMatchObject({ lateFee: 100, totalDue: 0 });
+
+        Payment.find.mockReturnValue(query([]));
+        await annotatePenalties([invoice], { usersById });
+        expect(invoice).toMatchObject({ lateFee: 0, totalDue: 0 });
+    });
+
+    it('deducts a collected fee from an open bill and preserves it on the paid invoice', async () => {
+        const invoice = { ...OVERDUE_INVOICE, paidAmount: 500, penaltyAmountOverride: 80 };
+        const row = { user: member._id, month: invoice.monthName, amount: 520, lateFeePortion: 20, paymentDate: ist(2027, 4, 6) };
+        Payment.find.mockReturnValue(query([row]));
+        await annotatePenalties([invoice], { usersById });
+        expect(invoice).toMatchObject({ lateFee: 60, lateFeePaid: 20, totalDue: 571 });
+
+        Payment.find.mockReturnValue(query([row, { ...row, amount: 571, lateFeePortion: 60 }]));
+        await annotatePenalties([Object.assign(invoice, { paidAmount: 1011, status: 'paid' })], { usersById });
+        expect(invoice).toMatchObject({ lateFee: 80, lateFeePaid: 80, totalDue: 0 });
+    });
+
+    it('keeps an audited zero-fee override at zero across future days', async () => {
+        const invoice = { ...OVERDUE_INVOICE, penaltyAmountOverride: 0 };
+        Invoice.findById.mockReturnValue(query(OVERDUE_INVOICE));
+        Invoice.findOneAndUpdate.mockReturnValue(query(invoice));
+        await setPerBillRate(invoice._id, undefined, { fixedAmount: 0, reason: 'Admin decision' });
+        expect(Invoice.findOneAndUpdate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+            $set: { penaltyAmountOverride: 0 },
+            $push: { penaltyAuditLog: expect.objectContaining({ action: 'amount_override', newValue: 0 }) },
+        }), expect.anything());
+        await annotatePenalties([invoice], { usersById, now: ist(2027, 5, 1) });
+        expect(invoice).toMatchObject({ lateFee: 0, totalDue: 1011 });
+    });
+
+    it('does not accrue on orphaned invoices or invalid periods', async () => {
+        const orphaned = { ...OVERDUE_INVOICE, user: null };
+        const invalidPeriod = { ...OVERDUE_INVOICE, dueDate: null, month: -1 };
+        const legacyRefund = { ...OVERDUE_INVOICE, paidAmount: -5 };
+        await annotatePenalties([orphaned, invalidPeriod, legacyRefund], { usersById });
+        expect(orphaned.lateFee).toBe(0);
+        expect(invalidPeriod.lateFee).toBe(0);
+        expect(legacyRefund).toMatchObject({ lateFee: 0, totalDue: 0 });
+        expect(Invoice.bulkWrite).not.toHaveBeenCalled();
+    });
+
+    it('uses only the selected billing month and year for each member row', async () => {
+        const user = { ...member };
+        const paidMember = { _id: '64b000000000000000000003' };
+        const records = [
+            { ...OVERDUE_INVOICE, totalPayable: 10, paidAmount: 2, penaltyRateSnapshot: 0.01 },
+            { ...OVERDUE_INVOICE, month: 2, dueDate: null },
+            { ...OVERDUE_INVOICE, year: 2026, dueDate: null },
+            { ...OVERDUE_INVOICE, user: paidMember._id, status: 'paid', paidAmount: OVERDUE_INVOICE.totalPayable },
+            { ...OVERDUE_INVOICE, user: paidMember._id, year: 2026, dueDate: null },
+        ];
+        Invoice.find.mockImplementation(({ month, year, status }) => query(records.filter(
+            (invoice) => invoice.month === month && invoice.year === year && !status.$nin.includes(invoice.status)
+        )));
+        await annotateMemberPenalties([user, paidMember], { month: 3, year: 2027 });
+        expect(user).toMatchObject({ principalDue: 8, lateFee: 0.1, totalDue: 8.1 });
+        expect(paidMember).toMatchObject({ principalDue: 0, lateFee: 0, totalDue: 0 });
+    });
+
+    it('snapshots an outgoing zero rate before a global change', async () => {
+        PenaltyConfig.findOne.mockReturnValue(query({ dailyRate: 0 }));
+        PenaltyConfig.findOneAndUpdate.mockReturnValue(query({ dailyRate: 5 }));
+        User.find.mockReturnValue(query([member]));
+        Invoice.find.mockReturnValue(query([{ ...OVERDUE_INVOICE, penaltyRateSnapshot: null }]));
+        Invoice.bulkWrite.mockResolvedValue({ modifiedCount: 1 });
+        await updateGlobalRate(5);
+        expect(Invoice.bulkWrite.mock.calls[0][0][0].updateOne.update.$set).toEqual({ penaltyRateSnapshot: 0 });
+        expect(Invoice.bulkWrite.mock.invocationCallOrder[0]).toBeLessThan(PenaltyConfig.findOneAndUpdate.mock.invocationCallOrder[0]);
+    });
+});
+
 describe('waivePenalty (admin-only by route middleware)', () => {
-    beforeEach(() => jest.clearAllMocks());
+    beforeEach(() => {
+        jest.clearAllMocks();
+        User.find.mockReturnValue(query([member]));
+    });
 
     const mockFindById = (invoice) => {
         Invoice.findById.mockReturnValue({
@@ -281,7 +420,7 @@ describe('waivePenalty (admin-only by route middleware)', () => {
         mockFindById(OVERDUE_INVOICE);
         // Frozen clock (Apr 15 2027) → 10 overdue days → accrued ₹1000
         await expect(
-            waivePenalty(OVERDUE_INVOICE._id, { amount: 999999, reason: 'goodwill gesture', adminId: 'admin1' })
+            waivePenalty(OVERDUE_INVOICE._id, { amount: 1000.01, reason: 'goodwill gesture', adminId: 'admin1' })
         ).rejects.toThrow(/exceeds the accrued penalty/);
     });
 
@@ -378,7 +517,7 @@ describe('setPerBillRate (admin-only by route middleware)', () => {
         expect(Invoice.findOneAndUpdate).toHaveBeenCalledWith(
             expect.objectContaining({ penaltyRateSnapshot: 100 }), // version check
             expect.objectContaining({
-                $set: { penaltyRateSnapshot: 250 },
+                $set: { penaltyRateSnapshot: 250, penaltyAmountOverride: null },
             }),
             expect.anything()
         );

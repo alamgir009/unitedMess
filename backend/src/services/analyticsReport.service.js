@@ -78,6 +78,7 @@ async function deliverJob(id) {
         const { generateAnalyticsPDF } = require('./analyticsReportPdf.service');
         const { sendAnalyticsReportEmail } = require('./email.service');
         const pending = job.deliveries.filter((entry) => entry.status === 'pending');
+        let interrupted = false;
         for (let index = 0; index < pending.length; index += 5) {
             const results = await Promise.allSettled(pending.slice(index, index + 5).map(async (entry) => {
                 let status = 'failed';
@@ -90,7 +91,14 @@ async function deliverJob(id) {
                         await sendAnalyticsReportEmail(entry.email, report, pdf);
                         status = 'sent';
                     }
-                } catch (_) { /* Only recipient status is exposed. SMTP retries are owned by the mailer. */ }
+                } catch (error) {
+                    if (error.deliveryUncertain) {
+                        interrupted = true;
+                        return;
+                    }
+                    // The existing retry action only requeues failed recipients.
+                    if (error.smtpCode >= 500) status = 'skipped';
+                }
                 await Job.updateOne({ _id: id, 'deliveries.recipientId': entry.recipientId }, { $set: { 'deliveries.$.status': status } });
             }));
             if (results.some((result) => result.status === 'rejected')) {
@@ -98,7 +106,7 @@ async function deliverJob(id) {
                 return;
             }
         }
-        await Job.updateOne({ _id: id }, { $set: { state: 'complete' } });
+        await Job.updateOne({ _id: id }, { $set: { state: interrupted ? 'interrupted' : 'complete' } });
     } catch (_) {
         // Never replay an uncertain SMTP delivery automatically.
         if (job) await Job.updateOne({ _id: id }, { $set: { state: 'interrupted' } }).catch(() => {});

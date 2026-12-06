@@ -110,7 +110,7 @@ test('idempotent duplicate and concurrent requests return one job and send once;
 });
 
 test('retries send failed recipients only and concurrent retry requests do not requeue sent recipients', async () => {
-    sendAnalyticsReportEmail.mockRejectedValueOnce(new Error('SMTP failure'));
+    sendAnalyticsReportEmail.mockRejectedValueOnce(Object.assign(new Error('SMTP failure'), { smtpCode: 452 }));
     const job = await reports.startJob({ type: 'both', recipients: [admin.email] }, admin, 'retry-failed-key');
     await reports.deliverJob(job.jobId);
     expect(store.get(job.jobId).deliveries.filter((entry) => entry.status === 'failed')).toHaveLength(1);
@@ -118,6 +118,21 @@ test('retries send failed recipients only and concurrent retry requests do not r
     await Promise.all([reports.retryJob(job.jobId, admin), reports.retryJob(job.jobId, admin)]);
     await reports.deliverJob(job.jobId);
     expect(sendAnalyticsReportEmail.mock.calls.length).toBe(sentBefore + 1);
+});
+
+test.each([
+    [{ smtpCode: 550 }, 'complete', 'skipped'],
+    [{ deliveryUncertain: true }, 'interrupted', 'pending'],
+])('continues the batch without replaying terminal or uncertain mail failures', async (failure, state, status) => {
+    sendAnalyticsReportEmail.mockRejectedValueOnce(Object.assign(new Error('SMTP failure'), failure));
+    const job = await reports.startJob({ type: 'both' }, admin, `terminal-${state}`);
+    await reports.deliverJob(job.jobId);
+    expect(store.get(job.jobId)).toMatchObject({ state });
+    expect(store.get(job.jobId).deliveries[0].status).toBe(status);
+    expect(sendAnalyticsReportEmail).toHaveBeenCalledTimes(4);
+    await reports.retryJob(job.jobId, admin);
+    await reports.deliverJob(job.jobId);
+    expect(sendAnalyticsReportEmail).toHaveBeenCalledTimes(4);
 });
 
 test('a bulk job limits concurrent PDF/email work to five recipients', async () => {

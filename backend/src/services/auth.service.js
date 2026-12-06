@@ -60,11 +60,11 @@ async function register(userData) {
     await user.save();
 
     // Send verification email
-    await emailService.sendVerificationEmail(
+    emailService.sendVerificationEmail(
         user.email,
         verificationToken,
         user.name
-    );
+    ).catch(() => {});
 
     return { user };
 }
@@ -183,16 +183,13 @@ async function forgotPassword(email) {
     const resetToken = createPasswordResetToken(user);
     await user.save({ validateBeforeSave: false });
 
-    // Send reset email
-    try {
-        await emailService.sendPasswordResetEmail(user.email, resetToken, user.name);
-    } catch (error) {
-        // Rollback token generation if email fails
-        user.passwordResetToken = undefined;
-        user.passwordResetExpires = undefined;
-        await user.save({ validateBeforeSave: false });
-        throw new AppError('Error sending password reset email', 500);
-    }
+    const storedToken = user.passwordResetToken;
+    emailService.sendPasswordResetEmail(user.email, resetToken, user.name).catch(async (error) => {
+        if (error.deliveryUncertain) return;
+        await User.updateOne({ _id: user._id, passwordResetToken: storedToken }, {
+            $unset: { passwordResetToken: '', passwordResetExpires: '' },
+        });
+    }).catch(() => console.error('[Auth] Failed to clear undelivered password reset token'));
 }
 
 /**
@@ -249,11 +246,7 @@ async function resetPassword(token, newPassword) {
     // Confirmation email is best-effort: the password is already changed and the
     // reset token is single-use, so a mail failure must not report failure to the
     // client (which would prompt a retry against an already-consumed token).
-    try {
-        await emailService.sendPasswordResetConfirmation(user.email);
-    } catch (error) {
-        console.error('[Auth] Failed to send password reset confirmation:', error.message);
-    }
+    emailService.sendPasswordResetConfirmation(user.email).catch(() => {});
 }
 
 /**
@@ -281,12 +274,7 @@ async function verifyEmail(token) {
     await user.save();
 
     // Send welcome email to user
-    try {
-        await emailService.sendWelcomeEmail(user.email, user.name);
-    } catch (emailError) {
-        // Log the error but don't fail the verification since DB is already updated
-        console.error('Failed to send welcome email:', emailError);
-    }
+    emailService.sendWelcomeEmail(user.email, user.name).catch(() => {});
 
     // Notify Admins
     try {
@@ -294,7 +282,7 @@ async function verifyEmail(token) {
         if (admins && admins.length > 0) {
             const adminEmails = admins.map(a => a.email);
             // We pass the user object for details in the email
-            await emailService.sendNewUserAlertToAdmin(adminEmails, user);
+            emailService.sendNewUserAlertToAdmin(adminEmails, user).catch(() => {});
         }
     } catch (adminNotifyError) {
         console.error('Failed to notify admins about new verified user:', adminNotifyError);
@@ -341,11 +329,7 @@ async function changePassword(userId, currentPassword, newPassword) {
     await user.save({ validateBeforeSave: false });
 
     // Send notification email (best-effort — password is already updated)
-    try {
-        await emailService.sendPasswordChangeNotification(user.email, user.name);
-    } catch (error) {
-        console.error('[Auth] Failed to send password change notification:', error.message);
-    }
+    emailService.sendPasswordChangeNotification(user.email, user.name).catch(() => {});
 
     // Revoke all existing tokens (force re-login)
     await tokenService.revokeAllUserTokens(userId);
@@ -370,7 +354,7 @@ async function resendVerificationEmail(userId) {
     await user.save({ validateBeforeSave: false });
 
     // Send verification email
-    await emailService.sendVerificationEmail(user.email, verificationToken);
+    emailService.sendVerificationEmail(user.email, verificationToken, user.name).catch(() => {});
 }
 
 /**
@@ -393,7 +377,7 @@ async function resendVerificationEmailByEmail(email) {
     await user.save({ validateBeforeSave: false });
 
     // Send verification email
-    await emailService.sendVerificationEmail(user.email, verificationToken, user.name);
+    emailService.sendVerificationEmail(user.email, verificationToken, user.name).catch(() => {});
 }
 
 // ==================== PRIVATE HELPER FUNCTIONS ====================
@@ -458,7 +442,6 @@ function createPasswordResetToken(user) {
 
 /**
  * Create email verification token
- * @private
  */
 function createEmailVerificationToken(user) {
     const verificationToken = crypto.randomBytes(32).toString('hex');
@@ -514,4 +497,5 @@ module.exports = {
     changePassword,
     resendVerificationEmail,
     resendVerificationEmailByEmail,
+    createEmailVerificationToken,
 };

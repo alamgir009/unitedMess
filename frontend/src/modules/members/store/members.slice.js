@@ -148,9 +148,9 @@ export const fetchAdminUnpaidInvoices = createAsyncThunk(
 // ── Admin: update a specific invoice's paid amount (or process a refund) ─────
 export const resolveInvoicePayment = createAsyncThunk(
     'members/resolveInvoicePayment',
-    async ({ invoiceId, paidAmount, delta }, thunkAPI) => {
+    async ({ invoiceId, paidAmount, delta, expectedLateFee }, thunkAPI) => {
         try {
-            const response = await membersService.updateInvoicePayment(invoiceId, paidAmount, delta);
+            const response = await membersService.updateInvoicePayment(invoiceId, paidAmount, delta, expectedLateFee);
             return response?.data ?? response;
         } catch (error) {
             const message = (error.response?.data?.message) || error.message;

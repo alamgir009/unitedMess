@@ -148,7 +148,7 @@ const updateInvoicePayment = asyncHandler(async (req, res) => {
     const existing = await Invoice.findById(invoiceId);
     if (!existing) throw new AppError('Invoice not found', 404);
 
-    const { paidAmount, delta } = req.body;
+    const { paidAmount, delta, expectedLateFee } = req.body;
     if (paidAmount == null || !Number.isFinite(Number(paidAmount))) {
         throw new AppError('Valid paidAmount is required', 400);
     }
@@ -159,7 +159,7 @@ const updateInvoicePayment = asyncHandler(async (req, res) => {
         const invoice = await Invoice.findById(invoiceId, null, { session });
         if (!invoice) throw new AppError('Invoice not found', 404);
         const originalPaidAmount = Number(invoice.paidAmount) || 0;
-        const nextPaidAmount = Math.max(0, Number(paidAmount));
+        let nextPaidAmount = Math.max(0, Number(paidAmount));
         let payment = null;
 
         if (refundDelta < 0) {
@@ -204,8 +204,14 @@ const updateInvoicePayment = asyncHandler(async (req, res) => {
             }
             if (amount > 0) {
                 const collected = refundDelta || amount;
+                const lateFee = await penaltyService.getCollectableLateFee(invoice, session);
+                if (expectedLateFee !== undefined && Math.round(expectedLateFee * 100) !== Math.round(lateFee * 100)) {
+                    throw new AppError('The late fee changed. Refresh the invoice before recording payment.', 409);
+                }
+                const lateFeePortion = Math.min(collected, lateFee);
+                nextPaidAmount = Math.round((nextPaidAmount - lateFeePortion) * 100) / 100;
                 [payment] = await Payment.create([{
-                    user: invoice.user, amount: collected, month: invoice.monthName, type: 'mess_bill', status: 'completed',
+                    user: invoice.user, amount: collected, lateFeePortion, month: invoice.monthName, type: 'mess_bill', status: 'completed',
                     paymentMethod: 'cash', createdBy: req.user.id,
                     remarks: `Payment of ₹ ${collected.toLocaleString('en-IN', { maximumFractionDigits: 2 })} recorded by admin`,
                 }], { session });
@@ -245,6 +251,7 @@ const updateInvoicePayment = asyncHandler(async (req, res) => {
     // credit fully recorded → informational "Refunded"; partial → remaining.
     const payload = invoice.toObject();
     await invoiceService.annotateRefundSettlement([payload]);
+    await penaltyService.annotatePenalties([payload]);
 
     sendSuccessResponse(res, 200, 'Invoice payment updated', payload);
 });
@@ -302,7 +309,7 @@ const getPenaltyRate = asyncHandler(async (req, res) => {
  */
 const updatePenaltyRate = asyncHandler(async (req, res) => {
     const { dailyRate } = req.body || {};
-    const config = await penaltyService.updateGlobalRate(Number(dailyRate), req.user.id);
+    const config = await penaltyService.updateGlobalRate(dailyRate, req.user.id);
     sendSuccessResponse(res, 200, 'Penalty rate updated', config);
 });
 
@@ -312,12 +319,14 @@ const updatePenaltyRate = asyncHandler(async (req, res) => {
  * Body: { dailyRate: number ≥ 0, reason?: string }
  */
 const setInvoicePenaltyRate = asyncHandler(async (req, res) => {
-    const { dailyRate, reason } = req.body || {};
-    const invoice = await penaltyService.setPerBillRate(req.params.id, Number(dailyRate), {
+    const { dailyRate, reason, fixedAmount } = req.body || {};
+    const invoice = await penaltyService.setPerBillRate(req.params.id, dailyRate, {
         adminId: req.user.id,
         reason,
+        fixedAmount,
     });
-    sendSuccessResponse(res, 200, 'Penalty rate overridden for this bill', invoice);
+    await penaltyService.annotatePenalties([invoice]);
+    sendSuccessResponse(res, 200, fixedAmount === undefined ? 'Penalty rate overridden for this bill' : 'Late fee updated for this bill', invoice);
 });
 
 /**
@@ -332,17 +341,18 @@ const updatePenaltyWaiver = asyncHandler(async (req, res) => {
     if (action !== 'waive' && action !== 'unwaive') {
         throw new AppError("action must be 'waive' or 'unwaive'", 400);
     }
-    if (amount !== undefined && (isNaN(Number(amount)) || Number(amount) < 0)) {
+    if (amount !== undefined && (!Number.isFinite(amount) || amount < 0)) {
         throw new AppError('amount must be a non-negative number', 400);
     }
 
     const invoice = action === 'waive'
         ? await penaltyService.waivePenalty(req.params.id, {
-            amount: amount === undefined ? null : Number(amount),
+            amount,
             reason,
             adminId: req.user.id,
         })
         : await penaltyService.unwaivePenalty(req.params.id, { reason, adminId: req.user.id });
+    await penaltyService.annotatePenalties([invoice]);
 
     sendSuccessResponse(res, 200,
         action === 'waive' ? 'Penalty waived' : 'Waiver reversed',
@@ -427,17 +437,14 @@ const sendInvoiceEmailServer = asyncHandler(async (req, res) => {
     }).format(new Date(Date.UTC(y, m - 1, 1)));
 
     invoiceService.buildInvoiceForPdf(targetUserId, y, m)
-        .then(({ invoice }) =>
-            pdfService.generateInvoicePDF(invoice, user)
-        )
-        .then((pdfBuffer) => {
+        .then(async ({ invoice, user }) => {
+            const pdfBuffer = await pdfService.generateInvoicePDF(invoice, user);
             const fileName = `UnitedMess_Invoice_${safeMonthName.replace(/\s+/g, '_')}.pdf`;
-            return emailService.sendInvoiceEmail(user.email, user.name, safeMonthName, pdfBuffer, fileName);
+            return emailService.sendInvoiceEmail(user.email, user.name, safeMonthName, pdfBuffer, fileName, invoice);
         })
         .catch((err) => {
             logger.error('[Invoice Email] Background send failed', {
                 userId: targetUserId,
-                email: user.email,
                 year: y,
                 month: m,
                 error: err.message,

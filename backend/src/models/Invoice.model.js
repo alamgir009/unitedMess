@@ -106,6 +106,7 @@ const invoiceSchema = new mongoose.Schema(
             min: [0, 'Penalty rate cannot be negative'],
             comment: "₹/day frozen when this bill first became overdue (global rate at that moment, or an admin override)",
         },
+        penaltyAmountOverride: { type: Number, min: 0, default: null },
         penaltyWaivedAmount: {
             type: Number,
             default: 0,
@@ -130,7 +131,7 @@ const invoiceSchema = new mongoose.Schema(
             type: [{
                 action: {
                     type: String,
-                    enum: ['snapshot', 'rate_override', 'waive', 'unwaive'],
+                    enum: ['snapshot', 'rate_override', 'amount_override', 'waive', 'unwaive'],
                     required: true,
                 },
                 actor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

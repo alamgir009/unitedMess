@@ -513,7 +513,7 @@ const calculatePaidAmount = async (userId, month, year) => {
         status: 'completed',
         type: 'mess_bill'
     });
-    return payments.reduce((sum, p) => sum + p.amount, 0);
+    return payments.reduce((sum, p) => sum + (p.amount - (p.lateFeePortion || 0)), 0);
 };
 
 /**
@@ -521,7 +521,9 @@ const calculatePaidAmount = async (userId, month, year) => {
  */
 const getActiveInvoice = async (userId) => {
     const { month, year } = getBillingPeriod();
-    return getInvoice(userId, month, year);
+    const invoice = await getInvoice(userId, month, year);
+    await penaltyService.annotatePenalties([invoice]);
+    return invoice;
 };
 
 /**
@@ -532,7 +534,9 @@ const getInvoiceForMonth = async (userId, year, month) => {
     const m = parseInt(month, 10);
     const y = parseInt(year, 10);
     if (!m || m < 1 || m > 12 || !y) throw new AppError('Invalid month or year', 400);
-    return getInvoice(userId, m, y);
+    const invoice = await getInvoice(userId, m, y);
+    await penaltyService.annotatePenalties([invoice]);
+    return invoice;
 };
 
 /**
@@ -548,11 +552,9 @@ const getUserInvoiceHistory = async (userId) => {
     const user = await User.findById(userId)
         .select('isActive deactivatedAt updatedAt')
         .lean();
-    if (user) {
-        await penaltyService.annotatePenalties(invoices, {
-            usersById: new Map([[String(user._id), user]]),
-        });
-    }
+    await penaltyService.annotatePenalties(invoices, {
+        usersById: new Map([[String(userId), user]]),
+    });
     return invoices;
 };
 
@@ -1055,6 +1057,10 @@ const emailAllInvoices = async (month, year) => {
            the pre-existing safety net for exempt/edge paths (same single query). */
         await _attachLatestPayment(invoice, user._id);
 
+        await penaltyService.annotatePenalties([invoice], {
+            usersById: new Map([[String(user._id), user]]),
+        });
+
         /* Generate per-member PDF */
         const pdfBuffer = await pdfService.generateInvoicePDF(invoice, user);
         const fileName  = `UnitedMess_Invoice_${monthName.replace(/\s+/g, '_')}_${(user.name || 'Member').replace(/\s+/g, '_')}.pdf`;
@@ -1065,7 +1071,8 @@ const emailAllInvoices = async (month, year) => {
             user.name,
             monthName,
             pdfBuffer,
-            fileName
+            fileName,
+            invoice
         );
     };
 

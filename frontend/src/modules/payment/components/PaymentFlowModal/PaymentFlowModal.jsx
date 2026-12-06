@@ -178,6 +178,7 @@ const BillRow = memo(({ month }) => {
           {isPartial
             ? `₹${fmt(month.remainingAmount)} remaining`
             : `₹${fmt(month.remainingAmount)} payable`}
+          {month.lateFee > 0 && ` · includes ₹${fmt(month.lateFee)} late fee`}
         </p>
       </div>
       <Badge variant={isPartial ? 'info' : 'default'} size="sm">
@@ -582,6 +583,7 @@ const PaymentFlowModal = ({ isOpen, onClose, isAdmin, activeInvoiceMonth, onRazo
     try {
       const res = await paymentService.submitUpiManual({
         months,
+        amount: selectedTotalPayable,
         transactionId: trimmed,
         remarks: `Manual UPI transfer for ${months.join(', ')}`,
         type: paymentType,
@@ -599,7 +601,7 @@ const PaymentFlowModal = ({ isOpen, onClose, isAdmin, activeInvoiceMonth, onRazo
     } finally {
       setSubmittingUpi(false);
     }
-  }, [utr, selectedMonths, onSuccess, paymentType, isGasBill, activeInvoiceMonth, getDraftKey]);
+  }, [utr, selectedMonths, selectedTotalPayable, onSuccess, paymentType, isGasBill, activeInvoiceMonth, getDraftKey]);
 
   const handleUpdateUpiConfig = useCallback(
     async (e) => {

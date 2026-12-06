@@ -131,6 +131,8 @@ SectionHeading.displayName = 'SectionHeading';
    MemberInvoiceDetails — root component
 ───────────────────────────────────────────── */
 const MemberInvoiceDetails = React.memo(({ user }) => {
+    const hasLateFees = user?.lateFee > 0;
+    const billBalance = user?.principalDue ?? (hasLateFees ? user.totalDue - user.lateFee : 0);
     const formattedMeals = useMemo(() => fmt((user?.totalMeal ?? 0) - (user?.guestMeal ?? 0)), [user?.totalMeal, user?.guestMeal]);
     const formattedGuest = useMemo(() => fmt(user?.guestMeal ?? 0), [user?.guestMeal]);
     const formattedCooking = useMemo(() => fmt(user?.cookingCharge ?? 0), [user?.cookingCharge]);
@@ -186,16 +188,21 @@ const MemberInvoiceDetails = React.memo(({ user }) => {
                         value={`₹\u202F${formattedPlatform}`}
                         subtext="fixed service fee"
                     />
+                    {hasLateFees && (
+                        <MiniMetric icon={Clock} label="Late Fee" value={`₹${fmt(user.lateFee)}`} />
+                    )}
                 </div>
 
                 {/* ── Grand total cards ── */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <InvoiceCard
                         icon={Banknote}
-                        label="Payable Meal Amount"
-                        amount={user?.paybleAmountforMeal ?? 0}
+                        label={hasLateFees ? 'Payable Amount' : 'Payable Meal Amount'}
+                        amount={hasLateFees ? user.totalDue : (user?.paybleAmountforMeal ?? 0)}
                         accent="amber"
-                        subtext="Based on meal count × monthly rate"
+                        subtext={hasLateFees
+                            ? `₹${fmt(billBalance)} bill balance + ₹${fmt(user.lateFee)} late fee`
+                            : 'Based on meal count × monthly rate'}
                     />
                     <InvoiceCard
                         icon={ReceiptIndianRupee}
@@ -207,7 +214,7 @@ const MemberInvoiceDetails = React.memo(({ user }) => {
                 </div>
 
                 {/* ── Net position summary bar ── */}
-                <PaymentStatusBanner user={user} />
+                {!hasLateFees && <PaymentStatusBanner user={user} />}
 
             </div>
 

@@ -147,7 +147,7 @@ const MonthlyInvoiceModal = ({
     const isPartiallyPaid  = invoiceStatus === 'partially_paid';
     const paidAmount       = monthlyInvoice?.paidAmount    ?? 0;
     const totalPayable     = monthlyInvoice?.totalPayable  ?? 0;
-    const remainingAmount  = monthlyInvoice?.remainingAmount
+    const remainingAmount  = monthlyInvoice?.totalDue ?? monthlyInvoice?.remainingAmount
         ?? Math.max(0, totalPayable - paidAmount);
 
     const invoicePaymentRecord = {

@@ -651,15 +651,21 @@ const InvoicePreview = ({
                             <div className="flex items-baseline justify-between gap-3">
                                 <span className="text-[11px] text-muted-foreground">Paid</span>
                                 <span className="text-[11px] font-semibold text-foreground tabular-nums">
-                                    {money(amounts.paidAmount)}
+                                    {money(amounts.paidAmount + (invoice?.lateFeePaid ?? 0))}
                                 </span>
                             </div>
+                            {invoice?.lateFee > 0 && (
+                                <div className="flex items-baseline justify-between gap-3">
+                                    <span className="text-[11px] text-muted-foreground">{status.isPaid ? (invoice.lateFeePaid > 0 ? 'Late fee paid' : 'Late fee accrued') : 'Late fee'}</span>
+                                    <span className="text-[11px] font-semibold text-foreground tabular-nums">{money(invoice.lateFee)}</span>
+                                </div>
+                            )}
                             <div className="flex items-baseline justify-between gap-3">
                                 <span className="text-[11px] text-muted-foreground">Balance due</span>
                                 <span className="text-[11px] font-semibold text-foreground tabular-nums">
                                     {amounts.isRefund
                                         ? '\u2014'
-                                        : money(Math.max(0, amounts.finalPayable - amounts.paidAmount))}
+                                        : money(invoice?.totalDue ?? Math.max(0, amounts.finalPayable - amounts.paidAmount))}
                                 </span>
                             </div>
                         </div>

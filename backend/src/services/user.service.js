@@ -11,6 +11,7 @@ const { getBillingPeriod } = require('../utils/helpers/date.helper');
 const notificationService = require('./notification.service');
 const { emitToAll } = require('../sockets');
 const { resolveEffective } = require('./billingExemption.service');
+const { annotateMemberPenalties } = require('./penalty.service');
 
 // Constants
 const PAYMENT_STATUSES = ['pending', 'success', 'failed'];
@@ -117,9 +118,12 @@ async function updateProfile(userId, updateData, isAdmin = false) {
     }
 
     const { email, phone, name, image, role, isActive, userStatus } = updateData;
-    const updates = {};
+    let updates;
+    let verificationToken;
 
     const applyUpdates = async (user) => {
+        updates = {};
+        verificationToken = null;
         // Email change logic with verification
         if (email && email !== user.email) {
             const emailTaken = await User.isEmailTaken(email, userId);
@@ -129,7 +133,7 @@ async function updateProfile(userId, updateData, isAdmin = false) {
             updates.isEmailVerified = false;
             updates.emailChangedAt = new Date();
 
-            emailService.sendVerificationEmail(email, user.name).catch(console.error);
+            verificationToken = require('./auth.service').createEmailVerificationToken(updates);
         }
 
         // Basic profile updates
@@ -198,6 +202,9 @@ async function updateProfile(userId, updateData, isAdmin = false) {
     }
 
     const updatedUser = await User.findById(userId).lean();
+    if (verificationToken && updatedUser?.email === email) {
+        emailService.sendVerificationEmail(email, verificationToken, updatedUser.name).catch(() => {});
+    }
 
     if (updatedUser && updatedUser.isActive) {
         recalculatePayableForUser(userId).catch(console.error);
@@ -427,6 +434,8 @@ async function getAllUsers(filters = {}, pagination = {}) {
                 gasBill: 1,
                 createdAt: 1,
                 activatedAt: 1,
+                deactivatedAt: 1,
+                updatedAt: 1,
                 // ── Invoice / billing fields ──
                 guestMeal: 1,
                 cookingCharge: 1,
@@ -801,6 +810,12 @@ async function getAllUsers(filters = {}, pagination = {}) {
         delete user.currentPeriodInvoice;
     }
 
+    await annotateMemberPenalties(users, bp);
+    for (const user of users) {
+        delete user.deactivatedAt;
+        delete user.updatedAt;
+    }
+
     return {
         users,
         pagination: {
@@ -1164,7 +1179,7 @@ const getPaybleAmountforMeal = async (userId) => {
             guestMealAmount: round2(invoice.guestMealRevenue),
             platformFee: round2(invoice.fixedCosts?.platformFee || user.platformFee || 0)
         },
-        payableAmount: finalPayable,
+        payableAmount: invoice.totalPayable > 0 ? (invoice.totalDue ?? finalPayable) : finalPayable,
         // 'refunded' = payout recorded (settled) → surfaces show "Refunded";
         // 'refund'   = credit exists, money still owed → "Refund Due".
         paymentStatus: refundMessAuth ? 'refunded'
@@ -1186,10 +1201,9 @@ const getPaybleAmountforMeal = async (userId) => {
  * @param {Array<Object>} users — lean user docs (mutated in place)
  * @returns {Promise<Array<Object>>}
  */
-const attachBillingExemption = async (users) => {
+const attachBillingExemption = async (users, { month, year, start, end }) => {
     if (!Array.isArray(users) || users.length === 0) return users || [];
 
-    const { month, year, start, end } = getBillingPeriod();
     const ids = users.map(u => u._id);
 
     const [invoices, mealGroups, marketGroups] = await Promise.all([
@@ -1265,9 +1279,11 @@ async function searchUsers(searchTerm, pagination = {}) {
         ]);
 
         // Exemption must follow the same rules as the full member list.
-        await attachBillingExemption(users).catch(err => {
+        const billingPeriod = getBillingPeriod();
+        await attachBillingExemption(users, billingPeriod).catch(err => {
             console.error('[searchUsers] Failed to attach exemption:', err.message);
         });
+        await annotateMemberPenalties(users, billingPeriod);
 
         return {
             users,
@@ -1372,14 +1388,15 @@ const getPayableAmountsBatch = async (userIds) => {
             month: billingMonthName,
             status: 'completed',
             type: { $in: ['mess_bill', 'gas_bill'] },
-        }).select('user type amount').lean(),
+        }).select('user type amount lateFeePortion').lean(),
         // 4. Stored invoices for the active period — carry the admin's
         //    explicit exemption override (the ONLY manual control surface).
         Invoice.find({ user: { $in: validIds }, month: bpMonth, year: bpYear })
-            .select('user isExempt exemptSource exemptReason exemptOverride paidAmount')
+            .select('user isExempt exemptSource exemptReason exemptOverride paidAmount status totalPayable month monthName year dueDate penaltyRateSnapshot penaltyAmountOverride penaltyWaivedAmount')
             .lean(),
     ]);
 
+    await require('./penalty.service').annotatePenalties(invoices);
     const userMap = new Map(users.map(u => [u._id.toString(), u]));
     const invoiceMap = new Map(invoices.map(inv => [inv.user.toString(), inv]));
 
@@ -1392,7 +1409,7 @@ const getPayableAmountsBatch = async (userIds) => {
         if (!paidTotals.has(uid)) paidTotals.set(uid, { messTotal: 0, hasMess: false, hasGas: false });
         const entry = paidTotals.get(uid);
         if (p.type === 'mess_bill') {
-            entry.messTotal += p.amount || 0;
+            entry.messTotal += (p.amount || 0) - (p.lateFeePortion || 0);
             entry.hasMess = true;
         } else if (p.type === 'gas_bill') {
             entry.hasGas = true;
@@ -1460,9 +1477,10 @@ const getPayableAmountsBatch = async (userIds) => {
             }
 
             // Signed mess balance — NEVER clamp: >0 due, 0 settled, <0 refund credit.
-            const messPayable = Number.isFinite(totalBill)
-                ? totalBill - (paymentInfo.messTotal || 0)
-                : 0;
+            const activeInvoice = invoiceMap.get(uid);
+            const messPayable = activeInvoice?.totalPayable > 0
+                ? activeInvoice.totalDue
+                : (Number.isFinite(totalBill) ? totalBill - (paymentInfo.messTotal || 0) : 0);
 
             return {
                 uid,

@@ -1,6 +1,7 @@
 const asyncHandler = require('../../../utils/helpers/asyncHandler');
 const { paymentService, razorpayService } = require('../../../services');
 const invoiceService = require('../../../services/invoice.service');
+const penaltyService = require('../../../services/penalty.service');
 const { sendSuccessResponse } = require('../../../utils/helpers/response.helper');
 const AppError = require('../../../utils/errors/AppError');
 const pick = require('../../../utils/helpers/pick');
@@ -66,9 +67,9 @@ const createOnlineOrder = asyncHandler(async (req, res) => {
         throw new AppError(`Invalid payment type. Allowed: ${allowedTypes.join(', ')}`, 400);
     }
 
-    if (months && Array.isArray(months) && months.length > 0) {
+    if (type === 'mess_bill' && Array.isArray(months) && months.length > 0) {
         // Multi-month flow
-        const { order, payments, keyId } = await paymentService.createOnlinePaymentOrderForMonths(req.user.id, months, type);
+        const { order, payments, keyId } = await paymentService.createOnlinePaymentOrderForMonths(req.user.id, months, type, amount);
         
         sendSuccessResponse(res, 201, 'Payment order created', {
             order,
@@ -201,8 +202,9 @@ const getPayableMonths = asyncHandler(async (req, res) => {
     // Fetch all payment records for user
     const payments = await Payment.find({ user: userId }).lean();
 
+    await penaltyService.annotatePenalties(invoices);
     const payableMonths = invoices.map(inv => {
-        const monthPayments = payments.filter(p => p.month === inv.monthName);
+        const monthPayments = payments.filter(p => p.month === inv.monthName && p.type === 'mess_bill');
 
         let status = 'UNPAID';
         if (inv.status === 'paid') {
@@ -221,7 +223,8 @@ const getPayableMonths = asyncHandler(async (req, res) => {
             year: inv.year,
             totalPayable: inv.totalPayable,
             paidAmount: inv.paidAmount,
-            remainingAmount: Math.max(0, inv.totalPayable - inv.paidAmount),
+            remainingAmount: inv.totalDue,
+            lateFee: inv.lateFee,
             status
         };
     });
@@ -388,31 +391,23 @@ const submitUpiManualPayment = asyncHandler(async (req, res) => {
             throw new AppError('At least one month must be selected', 400);
         }
 
-        for (const monthStr of months) {
+        const quotedPayments = [];
+        for (const monthStr of new Set(months)) {
             const parsed = paymentService.parseMonthString(monthStr);
             if (!parsed) {
                 throw new AppError(`Invalid month format: ${monthStr}`, 400);
             }
 
-            const invoice = await invoiceService.getInvoice(userId, parsed.month, parsed.year);
-            const remaining = Math.max(0, invoice.totalPayable - invoice.paidAmount);
+            const invoice = await invoiceService.getInvoiceForMonth(userId, parsed.year, parsed.month);
+            const remaining = invoice.totalDue;
             if (remaining <= 0) {
                 throw new AppError(`Invoice for ${monthStr} is already fully paid`, 400);
             }
 
-            // Check duplicate pending verification
-            const pendingVerify = await Payment.exists({
-                user: userId,
-                month: monthStr,
-                status: 'pending_verification'
-            });
-            if (pendingVerify) {
-                throw new AppError(`A payment verification is already pending for ${monthStr}`, 400);
-            }
-
-            const payment = await Payment.create({
+            quotedPayments.push({
                 user: userId,
                 amount: remaining,
+                lateFeePortion: invoice.lateFee,
                 utr: cleanUtr,
                 month: monthStr,
                 type: 'mess_bill',
@@ -422,9 +417,18 @@ const submitUpiManualPayment = asyncHandler(async (req, res) => {
                 remarks: remarks || '',
                 createdBy: userId
             });
-
-            createdPayments.push(payment);
         }
+        const totalPaise = quotedPayments.reduce((sum, row) => sum + Math.round(row.amount * 100), 0);
+        if (req.body.amount != null && Math.round(Number(req.body.amount) * 100) !== totalPaise) {
+            throw new AppError('Invoice balance changed. Verify the transferred amount with the admin before submitting.', 409);
+        }
+        const records = await paymentService.withPaymentWrite([userId], async (session) => {
+            if (await Payment.exists({ user: userId, $or: [{ utr: cleanUtr, status: { $in: ['pending_verification', 'completed'] } }, { month: { $in: months }, type: paymentType, status: 'pending_verification' }] }).session(session)) {
+                throw new AppError('This payment is already under review.', 409);
+            }
+            return Payment.create(quotedPayments, { session, ordered: true });
+        });
+        createdPayments.push(...records);
     }
 
     // Notify all admins about the new UTR submission

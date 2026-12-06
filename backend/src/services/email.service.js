@@ -1,13 +1,13 @@
 const nodemailer = require('nodemailer');
+const { randomUUID } = require('crypto');
 const validator = require('validator');
 const config = require('../config');
 const logger = require('../utils/logger');
 
 // ─── Constants ──────────────────────────────────────────────────────────────────
 const BRAND_LOGO_URL = 'https://res.cloudinary.com/ddqeexln0/image/upload/v1781540452/resize_logo_hstkyp.png';
-const MAX_RETRIES = 3;
+const MAX_ATTEMPTS = 3;
 const INITIAL_RETRY_DELAY_MS = 1000;
-const RETRYABLE_CODES = new Set(['ETIMEDOUT', 'ESOCKET', 'ECONNECTION', 'ECONNRESET', 'EPIPE', 'EDNS']);
 const FROM_ADDRESS = config.email?.from || 'United Mess <noreply@unitedmess.com>';
 
 // Human-readable labels for Payment.paymentMethod enum values — keeps every
@@ -26,12 +26,8 @@ const createTransport = () => {
     const port = parseInt(smtp?.port, 10);
 
     if (!smtp?.host) {
-        logger.warn('[Email] No SMTP host configured — using dev fallback transport');
-        return nodemailer.createTransport({
-            host: 'smtp.mailtrap.io',
-            port: 2525,
-            auth: { user: 'test', pass: 'test' },
-        });
+        logger.warn('[Email] No SMTP host configured');
+        return null;
     }
 
     return nodemailer.createTransport({
@@ -42,54 +38,37 @@ const createTransport = () => {
         pool: true,
         maxConnections: 5,
         maxMessages: 100,
+        maxRequeues: 0,
         rateDelta: 1000,
         rateLimit: 5,
         tls: {
             rejectUnauthorized: config.app?.env === 'production',
             minVersion: 'TLSv1.2',
         },
+        connectionTimeout: 15 * 1000,
         greetingTimeout: 15 * 1000,
         socketTimeout: 30 * 1000,
     });
 };
 
-let transport = createTransport();
-
-/**
- * Gracefully re-initialize the SMTP transport (used after sustained failures).
- */
-const refreshTransport = () => {
-    try { transport.close(); } catch (_) { /* noop */ }
-    transport = createTransport();
-    logger.info('[Email] Transport re-initialized');
-};
+const transport = createTransport();
 
 // ─── Retry / delay helpers ─────────────────────────────────────────────────────
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const isRetryable = (err) => {
-    if (!err) return false;
-    if (RETRYABLE_CODES.has(err.code)) return true;
-    const rc = err.responseCode;
-    if (typeof rc === 'number') return rc >= 500 || rc === 421;
-    return false;
-};
-
-// ─── Input guard ───────────────────────────────────────────────────────────────
-const validateEmailInput = ({ to, subject }) => {
-    const errors = [];
-    if (!to || !validator.isEmail(String(to))) errors.push(`Invalid recipient: ${to}`);
-    if (!subject || typeof subject !== 'string' || !subject.trim()) errors.push('Subject is required');
-    if (errors.length) {
-        const err = new Error(errors.join('; '));
-        err.code = 'EMAIL_VALIDATION_ERROR';
-        throw err;
-    }
-};
-
 // ─── Core sender with retry ────────────────────────────────────────────────────
 const sendEmail = async ({ to, subject, text, html, attachments }) => {
-    validateEmailInput({ to, subject });
+    const deliveryId = randomUUID();
+    const fail = (errorCode, smtpCode, attempts, deliveryUncertain = false) => {
+        const details = { deliveryId, status: 'failed', errorCode, smtpCode, attempts, deliveryUncertain };
+        logger.error('[Email] Send failed', details);
+        throw Object.assign(new Error(`Email send failed (${smtpCode ?? errorCode})`), details, { code: errorCode });
+    };
+
+    if (typeof to !== 'string' || !validator.isEmail(to) || typeof subject !== 'string' || !subject.trim()) {
+        return fail('EMAIL_VALIDATION_ERROR', null, 0);
+    }
+    if (!transport) return fail('EMAIL_NOT_CONFIGURED', null, 0);
 
     const msg = {
         from: FROM_ADDRESS,
@@ -98,42 +77,33 @@ const sendEmail = async ({ to, subject, text, html, attachments }) => {
         text,
         html,
         attachments: attachments?.length ? attachments : undefined,
+        messageId: `<${deliveryId}@unitedmess.com>`,
         headers: {
-            'X-Entity-Ref-ID': `${Date.now()}-${Math.random().toString(36).substring(2, 10)}`,
+            'X-Entity-Ref-ID': deliveryId,
             'List-Unsubscribe': '<mailto:unsubscribe@unitedmess.com?subject=unsubscribe>',
         },
     };
 
-    let lastError;
-    for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    for (let attempts = 1; attempts <= MAX_ATTEMPTS; attempts++) {
         try {
-            const info = await transport.sendMail(msg);
-            logger.info('[Email] Sent', { to, subject, messageId: info.messageId, attempt });
-            return true;
+            await transport.sendMail(msg);
         } catch (err) {
-            lastError = err;
-            logger.error('[Email] Send failed', {
-                to, subject, attempt,
-                errorCode: err.code,
-                responseCode: err.responseCode,
-                message: err.message,
-            });
-
-            if (!isRetryable(err) || attempt === MAX_RETRIES) break;
-
-            const backoff = INITIAL_RETRY_DELAY_MS * Math.pow(2, attempt - 1) + Math.random() * 1000;
-            logger.info('[Email] Retrying', { to, attempt, backoffMs: Math.round(backoff) });
-            await delay(backoff);
-            refreshTransport();
+            const response = err?.responseCode;
+            const smtpCode = Number.isInteger(response) && response >= 400 && response < 600 ? response : null;
+            const errorCode = typeof err?.code === 'string' && /^E[A-Z0-9_]{1,31}$/.test(err.code)
+                ? err.code : 'EMAIL_SEND_FAILED';
+            // A lost final SMTP reply can mean the relay accepted the message.
+            if (!smtpCode || smtpCode >= 500 || attempts === MAX_ATTEMPTS) {
+                return fail(errorCode, smtpCode, attempts, smtpCode === null);
+            }
+            const backoffMs = INITIAL_RETRY_DELAY_MS * 2 ** (attempts - 1);
+            logger.warn('[Email] Retrying', { deliveryId, status: 'retrying', errorCode, smtpCode, attempts, backoffMs });
+            await delay(backoffMs);
+            continue;
         }
+        logger.info('[Email] Sent', { deliveryId, status: 'sent', attempts });
+        return true;
     }
-
-    const finalError = new Error(`Email send failed after ${MAX_RETRIES} attempts: ${lastError?.message}`);
-    finalError.code = 'EMAIL_SEND_FAILED';
-    finalError.to = to;
-    finalError.subject = subject;
-    finalError.originalError = lastError;
-    throw finalError;
 };
 
 // ─── Template engine ────────────────────────────────────────────────────────────
@@ -478,6 +448,14 @@ const sendVerificationEmail = async (to, token, name = 'User') => {
     return sendEmail({ to, subject: 'Verify Your Email Address - United Mess', text, html });
 };
 
+const sendNewUserAlertToAdmin = async (recipients, user) => {
+    return Promise.allSettled(recipients.map((to) => sendEmail({
+        to,
+        subject: 'New member awaiting approval - United Mess',
+        text: `${user.name} (${user.email}) has verified their email and is awaiting account approval.`,
+    })));
+};
+
 const sendPasswordResetEmail = async (to, token, name = 'User') => {
     const resetUrl = `${config.app.frontendUrl}/reset-password/${token}`;
     const sanitizedName = validator.escape(String(name));
@@ -690,12 +668,16 @@ const sendPaymentStatusEmail = async (to, name, payment, status, invoicePdf) => 
     return sendEmail({ to, subject, text, html, attachments });
 };
 
-const sendInvoiceEmail = async (to, name, monthName, pdfBuffer, fileName = 'invoice.pdf') => {
+const sendInvoiceEmail = async (to, name, monthName, pdfBuffer, fileName = 'invoice.pdf', invoice) => {
     const sanitizedName = validator.escape(String(name));
     const sanitizedMonth = validator.escape(String(monthName));
+    const feeSummary = invoice?.lateFee > 0
+        ? `<p>Late fee${invoice.status === 'paid' ? (invoice.lateFeePaid > 0 ? ' paid' : ' accrued') : ''} \u20B9${invoice.lateFee.toFixed(2)}. Balance due \u20B9${invoice.totalDue.toFixed(2)}.</p>`
+        : '';
 
     const content = `<p>Dear ${sanitizedName},</p>
 <p>Your mess bill invoice for <strong>${sanitizedMonth}</strong> is attached to this email.</p>
+${feeSummary}
 <p>You can find a detailed breakdown of all charges in the attached PDF.</p>
 <p>If you have any questions, please contact your mess admin.</p>`;
 
@@ -892,6 +874,7 @@ module.exports = {
     transport,
     sendEmail,
     sendVerificationEmail,
+    sendNewUserAlertToAdmin,
     sendPasswordResetEmail,
     sendWelcomeEmail,
     sendAccountApprovedEmail,

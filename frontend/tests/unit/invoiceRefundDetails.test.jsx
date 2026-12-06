@@ -98,6 +98,22 @@ const renderBill = (invoice) =>
     />
   );
 
+it.each([['InvoicePreview', renderPreview, 'Late fee'], ['MessBillInvoice', renderBill, 'Net penalty due']])(
+  '%s displays the server late fee and total due', (_, renderInvoice, feeLabel) => {
+    renderInvoice({
+      ...cashRefundInvoice,
+      status: 'partially_paid',
+      totalPayable: 100,
+      paidAmount: 20,
+      lateFee: 10.25,
+      totalDue: 90.25,
+      penalty: { isOverdue: true, daysOverdue: 1, dailyRate: 10.25, accruedAmount: 10.25, netPenaltyAmount: 10.25 },
+    });
+    expect(screen.getAllByText(feeLabel).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/₹\s*90\.25/).length).toBeGreaterThan(0);
+  }
+);
+
 describe('InvoicePreview — refund details', () => {
   it('cash payout: shows Method "Cash" and NO Reference row', () => {
     renderPreview(cashRefundInvoice);

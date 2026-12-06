@@ -26,11 +26,11 @@ const PenaltyControlsModal = React.memo(({
     const penalty = invoice?.penalty ?? {};
     const accrued = Number(penalty.accruedAmount) || 0;
     const waived = Number(penalty.waivedAmount) || 0;
-    const net = Number(penalty.netPenaltyAmount) || 0;
+    const net = Number(invoice?.lateFee ?? penalty.netPenaltyAmount) || 0;
     const days = Number(penalty.daysOverdue) || 0;
     const rate = Number(penalty.dailyRate) || 0;
 
-    const remaining = Math.max(0, accrued - waived);
+    const remaining = net;
 
     // ── Waive form ──
     const [waiveAmount, setWaiveAmount] = useState(remaining > 0 ? String(remaining) : '');
@@ -39,6 +39,7 @@ const PenaltyControlsModal = React.memo(({
     // ── Rate override form ──
     const [newRate, setNewRate] = useState(rate ? String(rate) : '');
     const [rateReason, setRateReason] = useState('');
+    const [fixedAmount, setFixedAmount] = useState(invoice?.penaltyAmountOverride ?? '');
 
     const [error, setError] = useState(null);
 
@@ -67,7 +68,7 @@ const PenaltyControlsModal = React.memo(({
             const msg = 'Enter a valid positive waiver amount';
             setError(msg); toast.error(msg); return;
         }
-        if (raw > remaining + 1) {
+        if (Math.round(raw * 100) > Math.round(remaining * 100)) {
             const msg = `Waiver cannot exceed the accrued penalty (₹ ${fmt(remaining)})`;
             setError(msg); toast.error(msg); return;
         }
@@ -219,8 +220,30 @@ const PenaltyControlsModal = React.memo(({
                             type="text"
                             value={rateReason}
                             onChange={e => setRateReason(e.target.value)}
-                            placeholder="Reason (optional, audited)"
+                            placeholder="Audit reason (required for a fixed fee)"
                         />
+                    </form>
+
+                    <form className="space-y-3 pt-1" onSubmit={async (event) => {
+                        event.preventDefault();
+                        if (await onSetRate(invoice._id, { fixedAmount: Number(fixedAmount), reason: rateReason.trim() })) onClose();
+                    }}>
+                        <label className="block text-xs font-semibold text-muted-foreground" htmlFor="fixed-late-fee">
+                            Fixed late fee before waivers and payments
+                        </label>
+                        <Input id="fixed-late-fee" type="number" min="0" step="0.01" required
+                            value={fixedAmount} onChange={(event) => setFixedAmount(event.target.value)} />
+                        <div className="flex flex-wrap gap-2">
+                            <Button type="submit" variant="secondary" disabled={isRateSaving || rateReason.trim().length < 5}>
+                                Set fixed fee
+                            </Button>
+                            <Button type="button" variant="secondary" disabled={isRateSaving || invoice?.penaltyAmountOverride === 0}
+                                onClick={async () => {
+                                    if (await onSetRate(invoice._id, { fixedAmount: 0, reason: rateReason.trim() || 'Admin removed late fee for this invoice' })) onClose();
+                                }}>
+                                Remove late fee
+                            </Button>
+                        </div>
                     </form>
 
                     <Button type="button" variant="secondary" fullWidth onClick={onClose} disabled={isSaving || isRateSaving}>
