@@ -73,7 +73,7 @@ export const FullPageLoader = ({ label = 'Loading…' }) => (
     role="status"
     aria-label={label}
   >
-    <div className="relative flex flex-col items-center gap-4 px-10 py-8 rounded-3xl border border-white/10 dark:border-white/5 bg-card/60 backdrop-blur-xl shadow-2xl">
+    <div className="relative flex flex-col items-center gap-4 px-10 py-8 rounded-[var(--radius-surface)] bg-card/60 backdrop-blur-xl shadow-2xl">
       <Spinner size="xl" color="primary" />
       <p className="text-sm font-semibold text-muted-foreground tracking-wide">
         {label}
@@ -83,7 +83,7 @@ export const FullPageLoader = ({ label = 'Loading…' }) => (
 );
 
 export const SkeletonCard = React.memo(() => (
-  <div className="rounded-xl border border-border/50 bg-card p-5 animate-pulse">
+  <div className="rounded-[var(--radius-surface)] bg-card p-5 animate-pulse">
     <div className="flex justify-between mb-4">
       <div className="space-y-2">
         <div className="h-7 w-14 bg-muted/60 rounded-md" />

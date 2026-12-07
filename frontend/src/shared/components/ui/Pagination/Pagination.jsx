@@ -42,13 +42,13 @@ const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
     ? `All ${total}`
     : `${(page - 1) * limit + 1}–${Math.min(page * limit, total)} of ${total}`;
 
-  const btnBase = 'inline-flex items-center justify-center min-w-[36px] h-9 rounded-lg border border-border/40 bg-muted/20 text-muted-foreground transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-35 disabled:cursor-not-allowed hover:text-foreground hover:bg-muted/50 hover:border-border/60 active:scale-95';
+  const btnBase = 'inline-flex items-center justify-center min-w-[36px] h-9 rounded-lg bg-muted/20 text-muted-foreground transition-all disabled:opacity-35 disabled:cursor-not-allowed hover:text-foreground hover:bg-muted/50 active:scale-95';
 
   return (
     <nav aria-label="Pagination" className="mt-6 space-y-2.5">
 
       {/* ═══════════ MOBILE: single compact row ═══════════ */}
-      <div className="sm:hidden flex items-center gap-2 rounded-xl border border-border/50 bg-card depth-top px-3 py-2.5">
+      <div className="sm:hidden flex items-center gap-2 rounded-xl bg-card depth-top px-3 py-2.5">
         {/* Prev */}
         <button
           onClick={() => onPageChange(page - 1)}
@@ -105,7 +105,7 @@ const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
       </div>
 
       {/* ═══════════ DESKTOP: full layout (unchanged) ═══════════ */}
-      <div className="hidden sm:flex items-center justify-between gap-4 py-3 px-5 rounded-xl border border-border/50 bg-card depth-top">
+      <div className="hidden sm:flex items-center justify-between gap-4 py-3 px-5 rounded-xl bg-card depth-top">
         {/* Left: Rows per page */}
         <div className="flex items-center gap-2.5">
           <span className="text-xs font-medium text-muted-foreground select-none">Rows per page</span>
@@ -166,10 +166,10 @@ const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
                     onClick={() => onPageChange(num)}
                     aria-label={`Go to page ${num}`}
                     aria-current={num === page ? 'page' : undefined}
-                    className={`inline-flex items-center justify-center min-w-[32px] h-8 px-2 rounded-lg text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 active:scale-95 ${
+                    className={`inline-flex items-center justify-center min-w-[32px] h-8 px-2 rounded-[var(--btn-radius-sm)] text-xs font-semibold transition-all active:scale-95 ${
                       num === page
-                        ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/25 ring-1 ring-primary/15'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 border border-transparent hover:border-border/50'
+                        ? 'bg-[var(--accent-subtle)] text-foreground [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0 focus-visible:outline-offset-2'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
                     }`}
                   >
                     {num}

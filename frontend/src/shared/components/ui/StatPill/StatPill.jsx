@@ -4,12 +4,12 @@ import { cn } from '@/core/utils/helpers/string.helper';
 const StatPill = React.memo(({ icon: Icon, label, value, color, trend, compact, sublabel, wrapLabel = false, className }) => (
   <div
     className={cn(
-      'flex items-start justify-between gap-2.5 rounded-lg border border-border',
-      'surface-elevated text-card-foreground',
-      'shadow-sm depth-top overflow-hidden min-w-0 h-full',
+      'flex items-start justify-between gap-2.5 rounded-[var(--radius-surface)]',
+      'surface-raised text-card-foreground',
+      '[box-shadow:var(--elevation-1)] overflow-hidden min-w-0 h-full',
       'min-h-[72px] sm:min-h-[80px]',
-      'transition-all duration-[var(--duration-base)] ease-out',
-      'transform-gpu hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md',
+      'transition-transform duration-[var(--duration-base)] ease-out',
+      'transform-gpu hover:-translate-y-0.5',
       'motion-reduce:hover:translate-y-0',
       compact ? 'px-2.5 py-2' : 'px-3.5 py-3 sm:px-4 sm:py-3.5',
       className,

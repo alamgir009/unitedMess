@@ -15,7 +15,7 @@ const Header = memo(({ onMenuClick }) => {
 
   return (
     <header
-      className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-3 border-b border-border bg-[var(--sidebar-bg)] px-4 sm:px-6 lg:px-8 transition-colors duration-200"
+      className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-3 navbar-depth bg-[var(--sidebar-bg)] px-4 sm:px-6 lg:px-8 transition-colors duration-200"
     >
       {/* Mobile sidebar trigger */}
       <button
@@ -33,7 +33,7 @@ const Header = memo(({ onMenuClick }) => {
           <button
             type="button"
             onClick={() => dispatch(toggleAdminHistory())}
-            className="header-control inline-flex items-center gap-x-2 px-3 text-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+            className="header-control inline-flex items-center gap-x-2 border-0 px-3 text-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
             role="switch"
             aria-checked={adminShowHistory}
             aria-label="All History"
@@ -44,7 +44,7 @@ const Header = memo(({ onMenuClick }) => {
             <span
               aria-hidden="true"
               className={cn(
-                'inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out',
+                'inline-flex h-5 w-9 shrink-0 rounded-full p-0.5 transition-colors duration-200 ease-in-out',
                 adminShowHistory ? 'bg-primary' : 'bg-muted-foreground/30',
               )}
             >
@@ -70,9 +70,9 @@ const Header = memo(({ onMenuClick }) => {
 
           {/* User menu */}
           <Menu as="div" className="relative">
-            <Menu.Button className="header-control inline-flex items-center gap-x-3 pr-3 pl-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Menu.Button className="header-control inline-flex items-center gap-x-3 border-0 pr-3 pl-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <span className="sr-only">Open user menu</span>
-              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold ring-1 ring-border overflow-hidden flex-shrink-0">
+              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold overflow-hidden flex-shrink-0">
                 {user?.image ? (
                   <img
                     src={user.image}
@@ -99,14 +99,14 @@ const Header = memo(({ onMenuClick }) => {
               leaveFrom="transform opacity-100 scale-100"
               leaveTo="transform opacity-0 scale-95"
             >
-              <Menu.Items className="absolute right-0 z-dropdown mt-2 w-48 origin-top-right rounded-xl bg-card border border-border py-1.5 shadow-xl ring-1 ring-black/5 focus:outline-none">
+              <Menu.Items className="absolute right-0 z-dropdown mt-1 w-48 origin-top-right rounded-xl bg-card p-1 [box-shadow:var(--elevation-3)] dark:border dark:border-[color:var(--border-subtle)] dark:[box-shadow:none] focus:outline-none">
                 <Menu.Item>
                   {({ active }) => (
                     <Link
                       to="/profile"
                       className={cn(
                         active ? 'bg-muted' : '',
-                        'block px-3 py-2.5 text-sm leading-6 text-foreground transition-colors rounded-lg mx-1.5',
+                        'block px-3 py-2.5 text-sm leading-6 text-foreground transition-colors rounded-[var(--btn-radius-sm)]',
                       )}
                     >
                       Your Profile
@@ -124,7 +124,7 @@ const Header = memo(({ onMenuClick }) => {
                       }}
                       className={cn(
                         active ? 'bg-danger-bg' : '',
-                        'block px-3 py-2.5 text-sm leading-6 text-danger transition-colors rounded-lg mx-1.5',
+                        'block px-3 py-2.5 text-sm leading-6 text-danger transition-colors rounded-[var(--btn-radius-sm)]',
                       )}
                     >
                       Sign out

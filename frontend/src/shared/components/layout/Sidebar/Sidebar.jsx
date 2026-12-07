@@ -48,7 +48,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       'group relative flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-sm rounded-lg transition-all duration-150',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
       isActive
-        ? 'bg-primary/10 text-primary font-semibold before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-5 before:w-1 before:rounded-r-full before:bg-primary'
+        ? 'bg-[var(--accent-subtle)] text-foreground font-semibold'
         : 'text-muted-foreground hover:bg-muted hover:text-foreground font-medium',
     );
 
@@ -65,13 +65,13 @@ const Sidebar = ({ isOpen, onClose }) => {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 w-64 bg-[var(--sidebar-bg)] border-r border-border text-foreground sidebar-depth',
+          'fixed inset-y-0 left-0 w-64 bg-[var(--sidebar-bg)] text-foreground sidebar-depth',
           'z-50 transition-all duration-[var(--duration-slow)] transform lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:flex-col lg:z-auto lg:transition-none',
           isOpen ? 'translate-x-0' : '-translate-x-full',
         )}
         aria-label="Main navigation"
       >
-        <div className="flex h-16 shrink-0 items-center justify-between px-6 border-b border-border">
+        <div className="flex h-16 shrink-0 items-center justify-between px-6">
             <div className="flex items-center gap-1.5">
               <img
                 src="/assets/icons/resize_logo.png"
@@ -108,7 +108,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           ))}
         </nav>
 
-        <div className="border-t border-border px-4 py-4 space-y-1">
+        <div className="px-4 py-4 space-y-1">
           {user?.role === 'admin' && (
             <>
               <NavLink to="/unresolved-bills" className={linkClass} aria-label="Unresolved Bills">

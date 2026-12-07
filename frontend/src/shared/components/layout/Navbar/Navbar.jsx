@@ -65,7 +65,7 @@ const Navbar = () => {
       className={cn(
         'fixed top-0 inset-x-0 z-50 transition-all duration-300',
         scrolled || mobileOpen
-          ? 'bg-background/95 backdrop-blur-md border-b border-border shadow-sm'
+          ? 'bg-background/95 backdrop-blur-md navbar-depth'
           : 'bg-transparent'
       )}
     >

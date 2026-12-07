@@ -110,16 +110,16 @@ const Dropdown = ({
             exit={{ opacity: 0, scale: 0.95, y: -8 }}
             transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 30 }}
             className={cn(
-              'absolute z-dropdown mt-2 py-1',
+              'absolute z-dropdown mt-1 p-1',
               width,
               align === 'right' ? 'right-0' : 'left-0',
-              'surface-overlay border border-border rounded-lg shadow-xl',
+              'surface-overlay rounded-xl [box-shadow:var(--elevation-3)] dark:border dark:border-[color:var(--border-subtle)] dark:[box-shadow:none]',
             )}
           >
             {items.map((item, i) => {
               if (item.separator) {
                 return (
-                  <hr key={i} className="my-1 border-border" aria-hidden="true" />
+                  <hr key={i} className="my-1 h-px border-0 bg-[var(--border-subtle)]" aria-hidden="true" />
                 );
               }
               return (
@@ -134,7 +134,7 @@ const Dropdown = ({
                     close();
                   }}
                   className={cn(
-                    'w-full flex items-center gap-3 px-4 py-2.5 min-h-[44px]',
+                    'w-full flex items-center gap-3 px-4 py-2.5 min-h-[44px] rounded-[var(--btn-radius-sm)]',
                     'text-left text-sm',
                     'transition-colors duration-150',
                     'focus-visible:outline-none focus-visible:bg-muted',

@@ -145,9 +145,14 @@ describe('Card', () => {
         expect(container.firstChild.className).toContain('cursor-pointer');
     });
 
-    it('shows selected ring', () => {
-        const { container } = render(<Card selected>Selected</Card>);
-        expect(container.firstChild.className).toContain('ring-2');
+    it('shows the tokenized outline flush with the selected card', () => {
+        const outline = '[outline:var(--focus-width)_solid_var(--focus)]';
+        const { container, rerender } = render(<Card selected>Selected</Card>);
+        expect(container.firstChild).toHaveClass(outline, 'outline-offset-0', 'focus-visible:outline-offset-2');
+        expect(container.firstChild).not.toHaveClass('ring-2');
+
+        rerender(<Card>Selected</Card>);
+        expect(container.firstChild).not.toHaveClass(outline);
     });
 
     it('has correct role when interactive', () => {

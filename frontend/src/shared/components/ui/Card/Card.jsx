@@ -32,7 +32,7 @@ const Card = forwardRef(({
     : '';
 
   const selectedStyle = selected
-    ? 'ring-2 ring-primary focus-visible:ring-0'
+    ? '[outline:var(--focus-width)_solid_var(--focus)] outline-offset-0 focus-visible:outline-offset-2'
     : '';
 
   return (

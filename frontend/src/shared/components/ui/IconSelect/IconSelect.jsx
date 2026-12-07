@@ -9,12 +9,12 @@ const DROPDOWN_MAX_H = 208;
 const DROPDOWN_MARGIN = 3;
 
 const inputBase =
-  'w-full h-11 min-h-[44px] px-3 py-2 rounded-[8px] border border-[var(--border-contrast)] ' +
+  'w-full h-11 min-h-[44px] px-3 py-2 rounded-[var(--btn-radius-sm)] border border-[var(--input-border)] ' +
   'bg-[var(--input-bg)] ' +
   'focus:ring-2 focus:ring-[var(--brand)] focus:border-[var(--brand)] ' +
   'outline-none transition-all duration-150 ' +
   'text-[16px] sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] ' +
-  'hover:border-[var(--border-contrast-hover)]';
+  '[@media(hover:hover)]:hover:border-[var(--input-border-hover)]';
 
 const inputDisabled = 'opacity-60 cursor-not-allowed pointer-events-none select-none';
 
@@ -44,7 +44,6 @@ function getMenuStyle(triggerRect) {
     left: `${Math.max(4, left)}px`,
     width: `${width}px`,
     maxHeight: `${Math.max(maxHeight, 80)}px`,
-    borderRadius: 'var(--radius-lg)',
   };
 }
 
@@ -140,19 +139,17 @@ const IconSelect = ({ name, value, onChange, options, disabled = false, placehol
       role="listbox"
       aria-label={`${name} options`}
       className={cn(
-        'fixed z-[9999] overflow-hidden',
-        variant === 'record' ? 'record-field-menu' : 'bg-[var(--bg-surface)] border border-[var(--border-default)]',
+        'fixed z-[9999] overflow-hidden p-1',
+        variant === 'record'
+          ? 'record-field-menu'
+          : 'rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-[var(--bg-surface)] [box-shadow:var(--elevation-3)] dark:border dark:border-[color:var(--border-subtle)] dark:[box-shadow:none]',
         'overflow-y-auto overscroll-contain',
         '[scrollbar-width:thin] [scrollbar-color:var(--border-strong)_transparent]',
         '[&::-webkit-scrollbar]:w-1.5',
         '[&::-webkit-scrollbar-track]:bg-transparent',
         '[&::-webkit-scrollbar-thumb]:bg-[var(--border-strong)] [&::-webkit-scrollbar-thumb]:rounded-full',
       )}
-      style={{
-        ...menuStyle,
-        ...(variant === 'record' ? { borderRadius: 'var(--radius-md)' } : {}),
-        boxShadow: variant === 'record' ? 'var(--shadow-lg)' : 'var(--elevation-3)',
-      }}
+      style={menuStyle}
     >
       {options.map((opt, idx) => (
         <button
@@ -163,9 +160,9 @@ const IconSelect = ({ name, value, onChange, options, disabled = false, placehol
           onClick={() => pick(opt.value)}
           onMouseEnter={() => setHighlightedIndex(idx)}
           className={cn(
-            'w-full flex items-center gap-2.5 px-3 py-2.5 text-sm transition-colors duration-100',
+            'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--btn-radius-sm)] text-sm transition-colors duration-100',
             value === opt.value
-              ? 'bg-[var(--accent-subtle)] text-[var(--brand)] font-medium'
+              ? 'bg-[var(--accent-subtle)] text-[var(--brand)] font-medium [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0'
               : highlightedIndex === idx
                 ? 'bg-[var(--bg-muted)] text-[var(--text-primary)]'
                 : 'hover:bg-[var(--bg-muted)] text-[var(--text-primary)]',

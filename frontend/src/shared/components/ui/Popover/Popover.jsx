@@ -61,7 +61,7 @@ const Popover = ({
             'absolute z-dropdown mt-2',
             width,
             align === 'right' ? 'right-0' : 'left-0',
-            'surface-overlay border border-border rounded-xl shadow-lg',
+            'surface-overlay rounded-xl [box-shadow:var(--elevation-3)] dark:border dark:border-[color:var(--border-subtle)] dark:[box-shadow:none]',
             'animate-fade-up-fast',
             className,
           )}

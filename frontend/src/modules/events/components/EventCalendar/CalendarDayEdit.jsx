@@ -577,7 +577,7 @@ const EntryForm = ({ category, dateStr, isAdmin, currentUser, onSave, onCancel, 
       )}
 
       {isAdmin && (
-        <div className="calendar-modal-member-select [&>div>button]:h-11 sm:[&>div>button]:h-10 [&>div>button]:min-h-[44px] sm:[&>div>button]:min-h-[40px] [&>div>button]:rounded-[8px] [&>div>button]:border-[var(--border-contrast)] hover:[&>div>button]:border-[var(--border-contrast-hover)] [&>div>button]:focus-visible:ring-2 [&>div>button]:focus-visible:ring-[var(--focus)] [&>div>button]:focus-visible:ring-offset-2 [&>div>button]:focus-visible:ring-offset-[var(--bg-elevated)] [&>div>button]:px-3 [&>div>button]:text-[16px] sm:[&>div>button]:text-sm [&>div>button]:bg-[var(--bg-elevated)] [&_.record-field-menu]:rounded-[8px] [&_.record-field-menu]:border-[var(--border-contrast)]">
+        <div className="calendar-modal-member-select [&>div>button]:h-11 sm:[&>div>button]:h-10 [&>div>button]:min-h-[44px] sm:[&>div>button]:min-h-[40px] [&>div>button]:rounded-[var(--btn-radius-sm)] [&>div>button]:border-[var(--input-border)] [@media(hover:hover)]:hover:[&>div>button]:border-[var(--input-border-hover)] [&>div>button]:focus-visible:ring-2 [&>div>button]:focus-visible:ring-[var(--focus)] [&>div>button]:focus-visible:ring-offset-2 [&>div>button]:focus-visible:ring-offset-[var(--bg-elevated)] [&>div>button]:px-3 [&>div>button]:text-[16px] sm:[&>div>button]:text-sm [&>div>button]:bg-[var(--bg-elevated)]">
           <MemberSelect
             users={users}
             value={userIds}

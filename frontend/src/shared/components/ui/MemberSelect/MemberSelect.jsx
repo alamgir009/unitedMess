@@ -8,47 +8,43 @@ const accentMap = {
     indigo: {
         ring:         'focus:ring-[var(--accent-primary)]/30 focus:border-[var(--accent-primary)]/60',
         selected:     'bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]',
-        checkbox:     'border-[var(--accent-primary)] bg-[var(--accent-primary)]',
+        checkbox:     'bg-[var(--accent-primary)]',
         text:         'text-[var(--accent-primary)] hover:text-[var(--accent-primary)]',
         badge:        'bg-[var(--accent-primary)]/20 text-[var(--accent-primary)]',
-        hoverCheck:   'hover:border-[var(--accent-primary)]/50',
         checkIcon:    'text-[var(--text-on-brand)]',
     },
     emerald: {
         ring:         'focus:ring-[var(--success)]/30 focus:border-[var(--success)]/60',
         selected:     'bg-[var(--success)]/10 text-[var(--success)]',
-        checkbox:     'border-[var(--success)] bg-[var(--success)]',
+        checkbox:     'bg-[var(--success)]',
         text:         'text-[var(--success)] hover:text-[var(--success)]',
         badge:        'bg-[var(--success)]/20 text-[var(--success)]',
-        hoverCheck:   'hover:border-[var(--success)]/50',
         checkIcon:    'text-[var(--text-on-brand)]',
     },
     primary: {
         ring:         'focus:ring-[var(--accent-primary)]/30 focus:border-[var(--accent-primary)]/60',
         selected:     'bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]',
-        checkbox:     'border-[var(--accent-primary)] bg-[var(--accent-primary)]',
+        checkbox:     'bg-[var(--accent-primary)]',
         text:         'text-[var(--accent-primary)] hover:text-[var(--accent-primary)]',
         badge:        'bg-[var(--accent-primary)]/20 text-[var(--accent-primary)]',
-        hoverCheck:   'hover:border-[var(--accent-primary)]/50',
         checkIcon:    'text-[var(--text-on-brand)]',
     },
     slate: {
         ring:         'focus:ring-[var(--text-muted)]/30 focus:border-[var(--text-muted)]/60',
         selected:     'bg-[var(--text-muted)]/10 text-[var(--text-muted)]',
-        checkbox:     'border-[var(--text-muted)] bg-[var(--text-muted)]',
+        checkbox:     'bg-[var(--text-muted)]',
         text:         'text-[var(--text-muted)] hover:text-[var(--text-muted)]',
         badge:        'bg-[var(--text-muted)]/20 text-[var(--text-muted)]',
-        hoverCheck:   'hover:border-[var(--text-muted)]/50',
         checkIcon:    'text-[var(--text-on-brand)]',
     },
 };
 
 const inputBase =
-    'w-full px-3 py-2 rounded-xl border border-[var(--input-border)] ' +
+    'w-full px-3 py-2 rounded-[var(--btn-radius-sm)] border border-[var(--input-border)] ' +
     'bg-[var(--input-bg)] ' +
     'outline-none transition-all duration-200 ' +
     'text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] ' +
-    'shadow-[var(--inset-inner)] hover:border-[var(--input-border-hover)]';
+    'shadow-[var(--inset-inner)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)]';
 
 const MemberSelect = ({
     users = [],
@@ -172,7 +168,9 @@ const MemberSelect = ({
             </button>
 
             {open && !disabled && (
-                <div className={`absolute z-50 top-full mt-1.5 w-full overflow-hidden ${variant === 'record' ? 'record-field-menu' : 'rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-xl'}`}>
+                <div className={`absolute z-50 top-full mt-1 w-full overflow-hidden ${variant === 'record'
+                    ? 'record-field-menu'
+                    : 'rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-[var(--bg-elevated)] [box-shadow:var(--elevation-3)] dark:border dark:border-[color:var(--border-subtle)] dark:[box-shadow:none]'}`}>
                     {/* Search */}
                     <div className="px-2 pt-2 pb-1">
                         <Input
@@ -192,7 +190,7 @@ const MemberSelect = ({
 
                     {/* Batch actions */}
                     {filtered.length > 0 && (
-                        <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--border-muted)]">
+                        <div className="flex items-center gap-2 px-3 py-1">
                             <button
                                 type="button"
                                 onClick={selectAll}
@@ -233,7 +231,7 @@ const MemberSelect = ({
                         </div>
                     ) : (
                         /* Member list */
-                        <div className="max-h-[260px] overflow-y-auto overscroll-contain py-1">
+                        <div className="max-h-[260px] overflow-y-auto overscroll-contain p-1">
                             {filtered.map(u => {
                                 const blocked = isUserBlocked(u);
                                 const selected = value.includes(u._id);
@@ -244,23 +242,23 @@ const MemberSelect = ({
                                         onClick={() => toggle(u._id)}
                                         disabled={blocked}
                                         className={`
-                                            w-full flex items-center gap-2.5 px-3 py-2.5 text-sm transition-all duration-100
+                                            w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--btn-radius-sm)] text-sm transition-all duration-100
                                             ${blocked
                                                 ? 'bg-[var(--success-bg)] text-[var(--success-text)] cursor-not-allowed'
                                                 : selected
-                                                    ? `${ac.selected} font-medium`
+                                                    ? `${ac.selected} font-medium [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0`
                                                     : 'hover:bg-[var(--bg-muted)] text-[var(--text-primary)]'
                                             }
                                         `}
                                     >
                                         {/* Checkbox */}
                                         <span className={`
-                                            relative flex items-center justify-center w-5 h-5 shrink-0 rounded border-2 transition-all duration-100
+                                            relative flex items-center justify-center w-5 h-5 shrink-0 rounded transition-all duration-100
                                             ${blocked
-                                                ? 'border-[var(--success)] bg-[var(--success)]'
+                                                ? 'bg-[var(--success)]'
                                                 : selected
                                                     ? ac.checkbox
-                                                    : `border-[var(--text-muted)]/40 ${ac.hoverCheck}`
+                                                    : 'border-[width:1.5px] border-[color:var(--input-border)]'
                                             }
                                         `}>
                                             {(blocked || selected) && (
