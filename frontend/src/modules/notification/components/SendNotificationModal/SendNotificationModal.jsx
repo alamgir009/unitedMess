@@ -154,7 +154,7 @@ const SendNotificationModal = ({ isOpen, onClose }) => {
         >
             {confirmBroadcast ? (
                 <div className="space-y-4">
-                    <div className="flex items-start gap-3 p-4 rounded-xl bg-warning-bg border border-warning-border">
+                    <div className="flex items-start gap-3 p-4 rounded-xl bg-warning-bg">
                         <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
                         <div>
                             <p className="text-body font-semibold text-warning">
@@ -300,9 +300,9 @@ const SendNotificationModal = ({ isOpen, onClose }) => {
                     </button>
 
                     {showPreview && (
-                        <div className="p-3 rounded-xl bg-muted border border-border">
+                        <div className="p-3 rounded-xl bg-muted">
                             <p className="text-overline mb-2">Preview</p>
-                            <div className="flex items-start gap-3 p-3 rounded-lg bg-card border border-border">
+                            <div className="flex items-start gap-3 p-3 rounded-[var(--btn-radius-sm)] surface-raised">
                                 <div className={cn(
                                     'shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold',
                                     priority === 'CRITICAL' && 'bg-danger-bg text-danger',

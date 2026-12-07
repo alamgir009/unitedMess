@@ -103,9 +103,9 @@ const CountryCodeDropdown = ({ value, onChange, className = '' }) => {
 
       {/* Dropdown menu */}
       {isOpen && (
-        <div className="absolute z-50 mt-1 w-full rounded-md border border-input bg-background shadow-lg">
+        <div className="absolute z-50 mt-1 w-full rounded-xl border border-[color:var(--popover-border)] bg-popover text-popover-foreground shadow-elevation-3">
           {/* Search input */}
-          <div className="p-2 border-b border-input">
+          <div className="p-2">
             <Input
               ref={searchInputRef}
               type="text"
@@ -127,7 +127,7 @@ const CountryCodeDropdown = ({ value, onChange, className = '' }) => {
               <li
                 key={country.code}
                 onClick={() => selectCountry(country.code)}
-                className={`cursor-pointer px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground flex items-center gap-2 ${
+                className={`cursor-pointer px-3 py-2 text-sm hover:bg-[var(--btn-ghost-hover-fill)] flex items-center gap-2 ${
                   value === country.code ? 'bg-primary/10 text-primary font-medium' : ''
                 }`}
                 role="option"

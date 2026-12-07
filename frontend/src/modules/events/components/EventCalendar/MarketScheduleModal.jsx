@@ -225,10 +225,10 @@ const MarketScheduleModal = ({ isOpen, onClose, currentMonth, onScheduleDelete }
     >
       <div className="space-y-4">
         <div className={cn(
-          'flex items-center justify-center gap-2 py-2 px-3 rounded-lg border transition-colors',
+          'flex items-center justify-center gap-2 py-2 px-3 rounded-lg transition-colors',
           selectedDates.size > 0
-            ? 'bg-primary/10 border-primary/30 text-primary'
-            : 'bg-muted/30 border-border text-muted-foreground',
+            ? 'bg-[var(--accent-subtle)] text-[var(--brand-hover)]'
+            : 'bg-muted/30 text-muted-foreground',
         )}>
           <span className="text-sm font-bold">{selectedDates.size}/{MAX_DATES}</span>
           <span className="text-xs">
@@ -267,7 +267,7 @@ const MarketScheduleModal = ({ isOpen, onClose, currentMonth, onScheduleDelete }
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-0.5">
+        <div className="grid grid-cols-7 gap-1">
           {days.map((day) => {
             const { dateKey, inMonth, isPast, isSelected, isTakenByOther, takenItem, isMyDate } = getDateStatus(day);
             const isCurrentDay = isToday(day);
@@ -280,20 +280,20 @@ const MarketScheduleModal = ({ isOpen, onClose, currentMonth, onScheduleDelete }
                 disabled={!canClick}
                 aria-label={`${format(day, 'MMM d')}${isSelected ? ', selected' : ''}${isTakenByOther ? ', taken' : ''}${isMyDate ? ', your duty' : ''}`}
                 className={cn(
-                  'relative aspect-square min-w-0 flex flex-col items-center justify-center p-1 sm:p-1.5 rounded-lg transition-all duration-100',
+                  'relative aspect-square min-w-0 flex flex-col items-center justify-center p-1 sm:p-1.5 rounded-[var(--btn-radius-sm)] transition-opacity duration-100',
                   !inMonth && 'opacity-30',
                   inMonth && isPast && 'opacity-50 cursor-not-allowed',
                   canClick && !isSelected && !isMyDate && 'hover:bg-primary/10 cursor-pointer',
-                  isSelected && 'bg-primary/15 border-2 border-primary shadow-sm',
-                  isMyDate && !isSelected && 'bg-success-bg border border-success-border',
-                  isTakenByOther && !isSelected && !isMyDate && 'bg-danger-bg/20 border border-danger/20',
-                  isCurrentDay && !isSelected && !isMyDate && 'ring-1 ring-primary/40',
+                  isSelected && 'bg-[var(--accent-subtle)] [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0 focus-visible:outline-offset-2',
+                  isMyDate && !isSelected && 'bg-success-bg',
+                  isTakenByOther && !isSelected && !isMyDate && 'bg-danger-bg',
+                  isCurrentDay && !isSelected && !isMyDate && !isTakenByOther && 'bg-[var(--accent-subtle)]',
                 )}
               >
                 <span className={cn(
                   'text-xs sm:text-sm font-semibold',
-                  isSelected ? 'text-primary' : isMyDate ? 'text-success-text' : 'text-foreground',
-                  isTakenByOther && !isSelected && !isMyDate && 'text-danger',
+                  isSelected ? 'text-[var(--brand-hover)]' : isMyDate ? 'text-success-text' : 'text-foreground',
+                  isTakenByOther && !isSelected && !isMyDate && 'text-[var(--danger-text)]',
                 )}>
                   {format(day, 'd')}
                 </span>
@@ -322,17 +322,17 @@ const MarketScheduleModal = ({ isOpen, onClose, currentMonth, onScheduleDelete }
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-border">
+        <div className="flex flex-wrap items-center gap-3 pt-3">
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm bg-primary/15 border-2 border-primary" />
+            <div className="w-3 h-3 rounded-sm bg-[var(--accent-subtle)] [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0" />
             <span className="text-[10px] text-muted-foreground">Your selection</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm bg-success-bg border border-success-border" />
+            <div className="w-3 h-3 rounded-sm bg-success-bg" />
             <span className="text-[10px] text-muted-foreground">Your duty</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm bg-danger-bg/20 border border-danger/20" />
+            <div className="w-3 h-3 rounded-sm bg-danger-bg" />
             <span className="text-[10px] text-muted-foreground">Taken by others</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -342,7 +342,7 @@ const MarketScheduleModal = ({ isOpen, onClose, currentMonth, onScheduleDelete }
         </div>
 
         {mySelectedDates.length > 0 && (
-          <div className="pt-3 border-t border-border">
+          <div className="pt-3">
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
               Your Scheduled Dates
             </h3>
@@ -352,7 +352,7 @@ const MarketScheduleModal = ({ isOpen, onClose, currentMonth, onScheduleDelete }
                 return (
                   <div
                     key={item._id}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-success-bg border border-success-border shadow-xs"
+                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-success-bg"
                   >
                     <span className="text-sm font-medium text-success-text">
                       {dateLabel}
@@ -375,7 +375,7 @@ const MarketScheduleModal = ({ isOpen, onClose, currentMonth, onScheduleDelete }
         )}
 
         {error && (
-          <div className="flex items-center gap-2 p-2 rounded-xl bg-danger-bg/20 border border-danger/20">
+          <div className="flex items-center gap-2 p-2 rounded-xl bg-danger-bg">
             <AlertCircle className="w-4 h-4 text-danger shrink-0" />
             <span className="text-xs text-danger">{error}</span>
           </div>

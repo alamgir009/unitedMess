@@ -73,7 +73,7 @@ export default memo(function ReportActions({ report, memberId, enabled }) {
         setEmailOpen(true);
     };
     if (!enabled) return null;
-    const item = 'flex w-full items-center gap-2 rounded-md px-3 py-3 text-left text-sm data-[focus]:bg-[var(--bg-subtle)] data-[focus]:text-[var(--text-primary)]';
+    const item = 'flex w-full items-center gap-2 rounded-md px-3 py-3 text-left text-sm data-[focus]:bg-[var(--btn-ghost-hover-fill)] data-[focus]:text-[var(--text-primary)]';
     return <div className="min-w-0">
         <div className="inline-flex items-stretch" role="group" aria-label="Report">
             <Button variant="secondary" className="min-h-[44px] rounded-r-none min-w-[112px]" aria-label="Download PDF" title="Download PDF for the current member filter and three-month range" isLoading={pending} disabled={pending} onClick={() => void download()}><Download size={16} aria-hidden="true" />Report</Button>

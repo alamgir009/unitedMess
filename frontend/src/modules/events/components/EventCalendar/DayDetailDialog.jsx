@@ -74,7 +74,7 @@ const DayDetailDialog = ({
       ))}
     >
       {!isEditMode && (onEditToggle || manageAction) && !showMealActions && !showMarketActions && !showPaymentActions && (
-        <div className="flex items-center gap-2 py-2 border-b border-border bg-muted/20 mb-4 -mx-5 px-5 sm:-mx-6 sm:px-6">
+        <div className="flex items-center gap-2 py-2 bg-muted/20 mb-4 -mx-5 px-5 sm:-mx-6 sm:px-6">
           {manageAction || <Button
             variant="ghost"
             size="sm"
@@ -89,7 +89,7 @@ const DayDetailDialog = ({
       )}
 
       {showMealActions && (
-        <div className="flex flex-wrap items-center gap-2 py-2 border-b border-border bg-muted/20 mb-4 -mx-5 px-5 sm:-mx-6 sm:px-6">
+        <div className="flex flex-wrap items-center gap-2 py-2 bg-muted/20 mb-4 -mx-5 px-5 sm:-mx-6 sm:px-6">
           <Button
             variant="primary"
             size="sm"
@@ -103,7 +103,7 @@ const DayDetailDialog = ({
       )}
 
       {showMarketActions && (
-        <div className="flex flex-wrap items-center gap-2 py-2 border-b border-border bg-muted/20 mb-4 -mx-5 px-5 sm:-mx-6 sm:px-6">
+        <div className="flex flex-wrap items-center gap-2 py-2 bg-muted/20 mb-4 -mx-5 px-5 sm:-mx-6 sm:px-6">
           <Button
             variant="primary"
             size="sm"
@@ -127,7 +127,7 @@ const DayDetailDialog = ({
       )}
 
       {showPaymentActions && (
-        <div className="flex flex-wrap items-center gap-2 py-2 border-b border-border bg-muted/20 mb-4 -mx-5 px-5 sm:-mx-6 sm:px-6">
+        <div className="flex flex-wrap items-center gap-2 py-2 bg-muted/20 mb-4 -mx-5 px-5 sm:-mx-6 sm:px-6">
           <Button
             variant="primary"
             size="sm"

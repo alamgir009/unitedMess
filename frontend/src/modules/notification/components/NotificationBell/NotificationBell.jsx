@@ -154,13 +154,13 @@ const NotificationBell = () => {
                                 className={cn(
                                     'relative z-10 w-full sm:max-w-[480px] mx-auto',
                                     'rounded-t-2xl sm:rounded-2xl',
-                                    'bg-card',
-                                    'border-t border-x sm:border border-border',
-                                    'shadow-2xl overflow-hidden',
+                                    'bg-popover text-popover-foreground',
+                                    'border border-[color:var(--popover-border)] shadow-elevation-3',
+                                    'overflow-hidden',
                                     'flex flex-col max-h-[75vh] sm:max-h-[80vh]',
                                 )}
                             >
-                                <div className="flex justify-center pt-3 pb-2 sm:hidden shrink-0 bg-card" aria-hidden="true">
+                                <div className="flex justify-center pt-3 pb-2 sm:hidden shrink-0 bg-popover" aria-hidden="true">
                                     <div className="w-10 h-1 rounded-full bg-muted-foreground/20" />
                                 </div>
 

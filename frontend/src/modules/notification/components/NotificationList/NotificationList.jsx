@@ -110,7 +110,7 @@ const ErrorState = ({ error, onRetry }) => (
 const GroupLabel = ({ label }) => (
     <div className={cn(
         'px-4 py-1.5 sticky top-0 z-[1]',
-        'bg-muted border-b border-border',
+        'bg-muted',
     )}>
         <span className="text-overline font-mono">
             {label}
@@ -169,15 +169,14 @@ const NotificationList = ({ closeMenu, onNotificationClick }) => {
     const lastGroup = groupKeys.at(-1);
 
     return (
-        <div className="flex flex-col h-full bg-card overflow-hidden">
+        <div className="flex flex-col h-full bg-popover text-popover-foreground overflow-hidden">
 
             {/* ── Header ── */}
             <div className={cn(
                 'sticky top-0 z-10 shrink-0',
                 'flex items-center justify-between',
                 'px-4 py-3',
-                'border-b border-border',
-                'bg-card',
+                'surface-raised',
             )}>
                 <div className="flex items-center gap-2.5">
                     <div className={cn(
@@ -243,7 +242,7 @@ const NotificationList = ({ closeMenu, onNotificationClick }) => {
                 ) : items.length === 0 ? (
                     <EmptyState hasUnread={unreadCount > 0} />
                 ) : (
-                    <div className="divide-y divide-border/60 py-1">
+                    <div className="space-y-2 py-1">
                         {groupKeys.map(groupKey => (
                             <div key={groupKey}>
                                 <GroupLabel label={groupKey} />
@@ -256,6 +255,7 @@ const NotificationList = ({ closeMenu, onNotificationClick }) => {
                                         <div
                                             key={notifId}
                                             ref={isLast ? sentinelRef : null}
+                                            className={idx > 0 ? 'border-t border-[color:var(--border-subtle)]' : undefined}
                                         >
                                             <NotificationItem
                                                 notification={notif}
@@ -287,7 +287,6 @@ const NotificationList = ({ closeMenu, onNotificationClick }) => {
             {items.length > 0 && (
                 <div className={cn(
                     'shrink-0 px-4 py-3',
-                    'border-t border-border',
                     'bg-muted/70',
                     'flex items-center justify-between',
                 )}>

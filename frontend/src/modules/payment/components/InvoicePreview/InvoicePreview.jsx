@@ -825,7 +825,7 @@ const InvoicePreview = ({
                                 exit={shouldReduceMotion ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.95, y: -8 }}
                                 transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 30 }}
                                 onKeyDown={handleEmailMenuKeyDown}
-                                className="fixed z-[9999] w-52 py-1 surface-overlay border border-border rounded-lg shadow-xl"
+                                className="fixed z-[9999] w-52 py-1 bg-popover text-popover-foreground border border-[color:var(--popover-border)] rounded-lg shadow-elevation-3"
                                 style={{ top: emailMenuPos.top, left: emailMenuPos.left }}
                             >
                                 <div className="px-1 py-0.5">
@@ -835,7 +835,7 @@ const InvoicePreview = ({
                                         tabIndex={0}
                                         disabled={isEmailBusy}
                                         onClick={() => handleSelectEmailAction('me')}
-                                        className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left text-sm text-foreground hover:bg-muted focus:bg-muted rounded-md transition-colors duration-150 focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none"
+                                        className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left text-sm text-foreground hover:bg-[var(--btn-ghost-hover-fill)] focus:bg-[var(--btn-ghost-hover-fill)] rounded-md transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none"
                                     >
                                         <HiOutlineUser className="w-4 h-4 shrink-0 text-muted-foreground" />
                                         <span>Send to me</span>
@@ -847,7 +847,7 @@ const InvoicePreview = ({
                                         tabIndex={-1}
                                         disabled={isEmailBusy}
                                         onClick={() => handleSelectEmailAction('all')}
-                                        className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left text-sm text-foreground hover:bg-muted focus:bg-muted rounded-md transition-colors duration-150 focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none"
+                                        className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-left text-sm text-foreground hover:bg-[var(--btn-ghost-hover-fill)] focus:bg-[var(--btn-ghost-hover-fill)] rounded-md transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none"
                                     >
                                         <HiOutlineUsers className="w-4 h-4 shrink-0 text-muted-foreground" />
                                         <span>Send to all members</span>

@@ -44,7 +44,6 @@ const SingleAvatar = memo(({ member, size, overlapOffset, currentUser }) => {
     <span
       className={cn(
         'inline-flex items-center justify-center rounded-full overflow-hidden shrink-0',
-        'ring-2 ring-[var(--bg-elevated)]',
         s.container,
         overlapOffset,
       )}
@@ -87,7 +86,7 @@ const OverflowChip = memo(({ count, size }) => {
     <span
       className={cn(
         'inline-flex items-center justify-center rounded-full shrink-0',
-        'bg-[var(--surface-elevated)] border border-[var(--border-muted)]',
+        'bg-[var(--surface-raised)]',
         'font-semibold text-[var(--text-secondary)] leading-none',
         s.chip,
         '-ml-1.5',

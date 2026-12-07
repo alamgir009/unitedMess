@@ -142,7 +142,7 @@ const IconSelect = ({ name, value, onChange, options, disabled = false, placehol
         'fixed z-[9999] overflow-hidden p-1',
         variant === 'record'
           ? 'record-field-menu'
-          : 'rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-[var(--bg-surface)] [box-shadow:var(--elevation-3)] dark:border dark:border-[color:var(--border-subtle)] dark:[box-shadow:none]',
+          : 'rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-popover text-popover-foreground border border-[color:var(--popover-border)] shadow-elevation-3',
         'overflow-y-auto overscroll-contain',
         '[scrollbar-width:thin] [scrollbar-color:var(--border-strong)_transparent]',
         '[&::-webkit-scrollbar]:w-1.5',
@@ -164,8 +164,8 @@ const IconSelect = ({ name, value, onChange, options, disabled = false, placehol
             value === opt.value
               ? 'bg-[var(--accent-subtle)] text-[var(--brand)] font-medium [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0'
               : highlightedIndex === idx
-                ? 'bg-[var(--bg-muted)] text-[var(--text-primary)]'
-                : 'hover:bg-[var(--bg-muted)] text-[var(--text-primary)]',
+                ? 'bg-[var(--btn-ghost-hover-fill)] text-[var(--text-primary)]'
+                : 'hover:bg-[var(--btn-ghost-hover-fill)] text-[var(--text-primary)]',
           )}
         >
           {opt.Icon && <opt.Icon className={cn('w-4 h-4 shrink-0', opt.iconClass)} />}

@@ -821,7 +821,7 @@ const EventCalendar = () => {
               onMemberFilter={handleMemberFilter}
             />
           </div>
-          <div className="rounded-xl border border-[var(--calendar-border)] shadow-sm overflow-hidden bg-[var(--bg-elevated)]">
+          <div className="rounded-[var(--radius-surface)] [box-shadow:var(--elevation-1)] overflow-hidden surface-raised">
             <CalendarGrid
               currentMonth={currentMonthDate}
               dataMap={filteredDataMap}

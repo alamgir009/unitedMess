@@ -113,7 +113,7 @@ const Dropdown = ({
               'absolute z-dropdown mt-1 p-1',
               width,
               align === 'right' ? 'right-0' : 'left-0',
-              'surface-overlay rounded-xl [box-shadow:var(--elevation-3)] dark:border dark:border-[color:var(--border-subtle)] dark:[box-shadow:none]',
+              'bg-popover text-popover-foreground rounded-xl border border-[color:var(--popover-border)] shadow-elevation-3',
             )}
           >
             {items.map((item, i) => {
@@ -137,11 +137,11 @@ const Dropdown = ({
                     'w-full flex items-center gap-3 px-4 py-2.5 min-h-[44px] rounded-[var(--btn-radius-sm)]',
                     'text-left text-sm',
                     'transition-colors duration-150',
-                    'focus-visible:outline-none focus-visible:bg-muted',
-                    focusedIndex === i && 'bg-muted',
+                    'focus-visible:outline-none focus-visible:bg-[var(--btn-ghost-hover-fill)]',
+                    focusedIndex === i && 'bg-[var(--btn-ghost-hover-fill)]',
                     item.destructive
                       ? 'text-danger hover:bg-danger-bg focus-visible:bg-danger-bg'
-                      : 'text-foreground hover:bg-muted focus-visible:bg-muted',
+                      : 'text-foreground hover:bg-[var(--btn-ghost-hover-fill)] focus-visible:bg-[var(--btn-ghost-hover-fill)]',
                     item.disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
                   )}
                 >

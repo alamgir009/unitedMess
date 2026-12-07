@@ -170,7 +170,7 @@ const MemberSelect = ({
             {open && !disabled && (
                 <div className={`absolute z-50 top-full mt-1 w-full overflow-hidden ${variant === 'record'
                     ? 'record-field-menu'
-                    : 'rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-[var(--bg-elevated)] [box-shadow:var(--elevation-3)] dark:border dark:border-[color:var(--border-subtle)] dark:[box-shadow:none]'}`}>
+                    : 'rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-popover text-popover-foreground border border-[color:var(--popover-border)] shadow-elevation-3'}`}>
                     {/* Search */}
                     <div className="px-2 pt-2 pb-1">
                         <Input
@@ -247,7 +247,7 @@ const MemberSelect = ({
                                                 ? 'bg-[var(--success-bg)] text-[var(--success-text)] cursor-not-allowed'
                                                 : selected
                                                     ? `${ac.selected} font-medium [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0`
-                                                    : 'hover:bg-[var(--bg-muted)] text-[var(--text-primary)]'
+                                                    : 'hover:bg-[var(--btn-ghost-hover-fill)] text-[var(--text-primary)]'
                                             }
                                         `}
                                     >

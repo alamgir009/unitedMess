@@ -17,13 +17,13 @@ const MainLayout = ({ children, paddingClass = "p-3 sm:p-6 lg:p-8" }) => {
     }, []);
 
     return (
-        <div className="relative h-full bg-background transition-colors duration-200">
+        <div className="relative h-full bg-[var(--sidebar-bg)] transition-colors duration-200">
             {/* position: relative — positioning context for SkipNav absolute */}
             <SkipNav />
-            <div className="flex h-[100dvh] overflow-hidden">
+            <div className="flex h-[100dvh] overflow-hidden bg-[var(--sidebar-bg)]">
                 <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-                <div className="flex flex-1 flex-col overflow-hidden">
+                <div className="flex flex-1 flex-col overflow-hidden bg-[var(--sidebar-bg)]">
                     {/* sticky top-0: parent overflow-hidden prevents scroll, so visual-only; z-40 keeps stacking */}
                     <Header onMenuClick={() => setSidebarOpen(true)} />
 
@@ -31,6 +31,7 @@ const MainLayout = ({ children, paddingClass = "p-3 sm:p-6 lg:p-8" }) => {
                         id="main-content"
                         className={cn(
                             "flex-1 overflow-y-auto bg-background transition-colors duration-200 overscroll-contain gpu-scroll",
+                            "border-t border-[color:var(--shell-content-border)] lg:border-l lg:rounded-tl-[var(--shell-corner-radius)]",
                             paddingClass
                         )}
                         onScroll={handleScroll}

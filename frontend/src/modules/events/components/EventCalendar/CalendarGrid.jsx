@@ -73,15 +73,11 @@ const CalendarGrid = memo(({
       </div>
 
       {/* Day-name header row */}
-      <div className="grid grid-cols-7">
+      <div className="grid grid-cols-7 gap-1 px-1 bg-[var(--calendar-header-bg)]">
         {DAY_HEADERS.map((day) => (
           <div
             key={day}
             className="text-center py-2.5 sm:py-3"
-            style={{
-              background: 'var(--calendar-header-bg)',
-              borderBottom: '1px solid var(--calendar-border)',
-            }}
           >
             <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--calendar-header-text)]">
               {day}
@@ -91,7 +87,7 @@ const CalendarGrid = memo(({
       </div>
 
       {/* Body grid */}
-      <div className="grid grid-cols-7">
+      <div className="grid grid-cols-7 gap-1 p-1 bg-[var(--bg-muted)]">
         {days.map((day, idx) => {
           const dateStr = getISTDateKey(day);
           const weekRow = Math.floor(idx / 7);

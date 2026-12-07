@@ -76,7 +76,7 @@ const AdminComposeCard = ({ onSent }) => {
     };
 
     return (
-        <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+        <div className="surface-raised rounded-[var(--radius-surface)] [box-shadow:var(--elevation-1)] overflow-hidden">
             <button
                 type="button"
                 onClick={() => setOpen(!open)}
@@ -99,7 +99,7 @@ const AdminComposeCard = ({ onSent }) => {
                         transition={{ duration: 0.2, ease: 'easeInOut' }}
                         className="overflow-hidden"
                     >
-                        <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-3 border-t border-border pt-3">
+                        <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-3 pt-3">
                             <div>
                                 <div className="flex items-center justify-between mb-1">
                                     <label className="text-caption font-medium text-muted-foreground">Title</label>
@@ -274,7 +274,7 @@ const NotificationsPage = () => {
                     </div>
 
                     {/* ── Notification List ── */}
-                    <div className="bg-card border border-border shadow-sm overflow-hidden rounded-xl">
+                    <div className="surface-raised [box-shadow:var(--elevation-1)] overflow-hidden rounded-[var(--radius-surface)]">
                         {loading && items.length === 0 ? (
                             <Skeleton />
                         ) : error ? (
@@ -312,12 +312,12 @@ const NotificationsPage = () => {
                                 </p>
                             </div>
                         ) : (
-                            <div className="divide-y divide-border/60">
+                            <div className="space-y-2">
                                 {groupKeys.map((groupKey) => (
                                     <div key={groupKey}>
                                         <div className={cn(
                                             'px-4 py-1.5 sticky top-0 z-[1]',
-                                            'bg-muted/95 border-b border-border/60',
+                                            'bg-muted/95',
                                             'backdrop-blur-sm',
                                         )}>
                                             <span className="text-overline font-mono text-muted-foreground">
@@ -336,6 +336,7 @@ const NotificationsPage = () => {
                                                     animate={{ opacity: 1, y: 0 }}
                                                     transition={{ delay: delay * 0.03, type: 'spring', stiffness: 400, damping: 28 }}
                                                     ref={isLast ? sentinelRef : null}
+                                                    className={idx > 0 ? 'border-t border-[color:var(--border-subtle)]' : undefined}
                                                 >
                                                     <NotificationItem notification={notif} onSelect={handleSelect} expanded />
                                                 </motion.div>

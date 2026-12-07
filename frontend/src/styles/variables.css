@@ -68,8 +68,9 @@
   --surface-base: var(--bg-base);
   --surface-raised: var(--bg-surface);
   --surface-elevated: var(--bg-elevated, var(--bg-base));
-  --surface-overlay: var(--bg-elevated, var(--bg-base));
+  --surface-overlay: var(--bg-popover, var(--bg-elevated, var(--bg-base)));
   --border-subtle: var(--border-muted);
+  --popover-border: transparent;
   --switch-track-hover: color-mix(in srgb, var(--input-border) 90%, var(--text-primary));
 
   --media-caption-scrim: linear-gradient(to top, hsl(0 0% 0% / 0.8), hsl(0 0% 0% / 0.3) 45%, transparent 75%);
@@ -172,6 +173,16 @@
   --sidebar-width-collapsed: 64px;
   --navbar-height: 60px;
   --content-max-width: 1280px;
+
+  /* === SHELL & SIDEBAR TOKENS === */
+  --shell-corner-radius: var(--radius-surface);
+  --shell-content-border: var(--border-subtle);
+  --sidebar-item-radius: var(--btn-radius-md);
+  --sidebar-hover-bg: var(--btn-ghost-hover-fill);
+  --sidebar-active-bg: var(--bg-muted);
+  --sidebar-active-text: var(--text-primary);
+  --sidebar-active-border: transparent;
+  --sidebar-active-shadow: none;
 
   /* === CONTROL TOKENS (fintech centralized system) === */
   --control-height-sm: clamp(32px, 3.5vw, 36px);

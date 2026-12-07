@@ -26,7 +26,6 @@ const CalendarCell = ({
   isDesktop,
   isHovered,
   showMealCount = true,
-  isLastInRow = false,
   scheduleData = null,
   isOwnDuty = false,
 }) => {
@@ -50,23 +49,21 @@ const CalendarCell = ({
       style={{
         contentVisibility: 'auto',
         containIntrinsicSize: '80px',
-        borderBottom: '1px solid var(--calendar-border)',
-        borderRight: !isLastInRow ? '1px solid var(--calendar-border)' : 'none',
       }}
       className={cn(
-        'relative flex flex-col p-1.5 sm:p-1.5 lg:p-2.5 overflow-hidden',
+        'relative flex min-w-0 flex-col rounded-[var(--btn-radius-sm)] py-1 sm:p-1.5 lg:p-2.5 overflow-hidden',
+        'max-sm:[overflow-wrap:anywhere] max-sm:[&>div:first-child]:px-1',
         'min-h-[80px] sm:min-h-[clamp(84px,11vw,110px)] lg:min-h-[clamp(88px,12vw,120px)]',
         'transition-all duration-150 ease-out',
         'cursor-pointer select-none',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-primary)]',
-        today && 'bg-[var(--calendar-today-bg)] shadow-md shadow-[var(--calendar-today-glow)] z-[1]',
-        today && 'border-t-[3px] border-t-[var(--calendar-today-border)]',
+        'focus-visible:[outline:var(--focus-width)_solid_var(--focus)] focus-visible:outline-offset-[-2px]',
+        today && 'bg-[var(--calendar-today-bg)]',
         weekend && !today && 'bg-[var(--calendar-weekend-bg)]',
         !weekend && !today && 'bg-[var(--bg-elevated)]',
         !inMonth && 'bg-[var(--calendar-out-of-month-bg)] opacity-40',
         !inMonth && 'hover:opacity-60',
         !today && 'hover:bg-[var(--calendar-cell-hover-bg)] hover:shadow-sm hover:shadow-[var(--calendar-cell-hover-shadow)] hover:-translate-y-px',
-        isOwnDuty && category === 'markets' && 'border-l-2 lg:border-l-[3px] border-l-[var(--duty-own)] bg-[var(--duty-own-bg)]',
+        isOwnDuty && category === 'markets' && 'bg-[var(--duty-own-bg)]',
       )}
       tabIndex={0}
       onClick={() => onCellClick?.(date, data)}

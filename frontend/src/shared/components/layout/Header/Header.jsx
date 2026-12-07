@@ -15,7 +15,7 @@ const Header = memo(({ onMenuClick }) => {
 
   return (
     <header
-      className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-3 navbar-depth bg-[var(--sidebar-bg)] px-4 sm:px-6 lg:px-8 transition-colors duration-200"
+      className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-3 navbar-depth lg:shadow-none bg-[var(--sidebar-bg)] px-4 sm:px-6 lg:px-8 transition-colors duration-200"
     >
       {/* Mobile sidebar trigger */}
       <button
@@ -99,13 +99,13 @@ const Header = memo(({ onMenuClick }) => {
               leaveFrom="transform opacity-100 scale-100"
               leaveTo="transform opacity-0 scale-95"
             >
-              <Menu.Items className="absolute right-0 z-dropdown mt-1 w-48 origin-top-right rounded-xl bg-card p-1 [box-shadow:var(--elevation-3)] dark:border dark:border-[color:var(--border-subtle)] dark:[box-shadow:none] focus:outline-none">
+              <Menu.Items className="absolute right-0 z-dropdown mt-1 w-48 origin-top-right rounded-xl bg-popover text-popover-foreground p-1 border border-[color:var(--popover-border)] shadow-elevation-3 focus:outline-none">
                 <Menu.Item>
                   {({ active }) => (
                     <Link
                       to="/profile"
                       className={cn(
-                        active ? 'bg-muted' : '',
+                        active ? 'bg-[var(--btn-ghost-hover-fill)]' : '',
                         'block px-3 py-2.5 text-sm leading-6 text-foreground transition-colors rounded-[var(--btn-radius-sm)]',
                       )}
                     >

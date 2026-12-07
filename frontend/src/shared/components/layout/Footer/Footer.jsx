@@ -34,7 +34,7 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border mt-auto" role="contentinfo">
+    <footer className="surface-raised mt-auto" role="contentinfo">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="py-12 md:py-16">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12">
@@ -123,7 +123,7 @@ const Footer = () => {
         </div>
 
         {/* Copyright */}
-        <div className="border-t border-border py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
             &copy; {currentYear} UnitedMess. All rights reserved.
           </p>

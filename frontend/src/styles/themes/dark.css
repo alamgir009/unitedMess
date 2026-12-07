@@ -23,12 +23,14 @@ html.dark {
   --bg-subtle: hsl(222 16% 8%);           /* #13161B — subtle sections */
   --bg-muted: hsl(222 16% 12%);           /* #1A1E26 — muted containers */
   --bg-elevated: hsl(220 14% 16%);        /* #1E222C — cards, modals, elevated */
+  --bg-popover: hsl(220 14% 21%);         /* #2E333D — +5% step for dropdowns, menus, popovers */
   --bg-overlay: hsl(0 0% 0% / 0.78);     /* #000 @ 78% */
 
   /* ── Borders ── */
   --border-default: hsl(224 12% 20%);     /* #282E3A — visible borders */
   --border-muted: hsl(224 12% 16%);       /* #1F2430 — subtle separators */
   --border-strong: hsl(228 11% 28%);      /* #363E50 — strong dividers */
+  --popover-border: var(--border-subtle);
   --border-brand: hsl(217 91% 62%);       /* #3B82F6 */
   --border-contrast: hsl(216 10% 50%);        /* #727E92 — 3.34:1 on #1E222C */
   --border-contrast-hover: hsl(216 10% 72%);  /* #B0B8C8 — 7.2:1 on #1E222C */
@@ -134,14 +136,14 @@ html.dark {
   --surface-base: var(--bg-base);
   --surface-raised: var(--bg-surface);
   --surface-elevated: var(--bg-elevated);
-  --surface-overlay: var(--bg-elevated);
+  --surface-overlay: var(--bg-popover);
 
   /* ── Tailwind-compatible HSL tokens ── */
   --background: 225 16% 5%;
   --foreground: 216 12% 95%;
   --card: 220 14% 16%;
   --card-foreground: 216 12% 95%;
-  --popover: 220 14% 16%;
+  --popover: 220 14% 21%;
   --popover-foreground: 216 12% 95%;
   --primary: 217 91% 62%;
   --primary-foreground: 225 16% 5%;
@@ -163,6 +165,14 @@ html.dark {
   --navbar-border: var(--border-default);
   --sidebar-bg: var(--bg-surface);
   --sidebar-border: var(--border-default);
+  --shell-corner-radius: var(--radius-surface);
+  --shell-content-border: var(--border-muted);
+  --sidebar-item-radius: var(--btn-radius-md);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.045);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.085);
+  --sidebar-active-text: var(--text-primary);
+  --sidebar-active-border: transparent;
+  --sidebar-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
   /* WCAG AA today circle — white on #2D6FC4 = 5.05:1 */
   --today-circle: #2D6FC4;

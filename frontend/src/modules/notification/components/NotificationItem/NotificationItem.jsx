@@ -57,10 +57,9 @@ const NotificationItem = ({ notification, onSelect, expanded = false }) => {
                 'group flex items-start w-full text-left',
                 'gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3',
                 'rounded-none transition-all duration-150',
-                'border-b border-border/40 last:border-0',
                 'active:scale-[0.99]',
                 isRead && 'opacity-80',
-                isUrgent && 'bg-danger-bg sm:border-l-[3px] border-l-2 border-l-danger',
+                isUrgent && 'bg-danger-bg',
                 !isUrgent && notification.isRead === false && 'bg-primary/5',
             )}
         >
@@ -69,9 +68,9 @@ const NotificationItem = ({ notification, onSelect, expanded = false }) => {
                 'shrink-0 rounded-lg p-1.5',
                 'transition-colors duration-150',
                 'bg-card',
-                bg,
+                isUrgent ? 'bg-danger-bg' : bg,
             )}>
-                <IconComp className={cn('w-4 h-4', color)} aria-hidden />
+                <IconComp className={cn('w-4 h-4', isUrgent ? 'text-danger' : color)} aria-hidden />
             </div>
 
             {/* ── Content ── */}
@@ -103,7 +102,6 @@ const NotificationItem = ({ notification, onSelect, expanded = false }) => {
                         'inline-flex items-center px-2 py-0.5 mt-1',
                         'rounded-full text-caption font-medium',
                         'bg-primary/10 text-primary',
-                        'border border-primary/20',
                     )}>
                         Action needed
                     </span>

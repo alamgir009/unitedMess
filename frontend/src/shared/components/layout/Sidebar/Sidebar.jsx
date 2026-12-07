@@ -45,11 +45,10 @@ const Sidebar = ({ isOpen, onClose }) => {
 
   const linkClass = ({ isActive }) =>
     cn(
-      'group relative flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-sm rounded-lg transition-all duration-150',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+      'group relative flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-sm rounded-[var(--sidebar-item-radius)] transition-colors duration-150',
       isActive
-        ? 'bg-[var(--accent-subtle)] text-foreground font-semibold'
-        : 'text-muted-foreground hover:bg-muted hover:text-foreground font-medium',
+        ? 'bg-[var(--sidebar-active-bg)] text-[color:var(--sidebar-active-text)] [box-shadow:var(--sidebar-active-shadow)] font-semibold'
+        : 'text-muted-foreground hover:bg-[var(--sidebar-hover-bg)] hover:text-foreground font-medium',
     );
 
   return (
@@ -65,7 +64,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 w-64 bg-[var(--sidebar-bg)] text-foreground sidebar-depth',
+          'fixed inset-y-0 left-0 w-64 bg-[var(--sidebar-bg)] text-foreground sidebar-depth lg:shadow-none',
           'z-50 transition-all duration-[var(--duration-slow)] transform lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:flex-col lg:z-auto lg:transition-none',
           isOpen ? 'translate-x-0' : '-translate-x-full',
         )}

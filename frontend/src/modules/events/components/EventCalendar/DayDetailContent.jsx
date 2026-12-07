@@ -18,11 +18,11 @@ const STATUS_BADGE = {
 };
 
 const VOTE_EVENT_LABELS = {
-  vote_created: { text: 'Created', color: 'bg-[var(--success-bg)] text-[var(--success-text)] border-[var(--success-border)]' },
-  vote_updated: { text: 'Edited', color: 'bg-[var(--warning-bg)] text-[var(--warning-text)] border-[var(--warning-border)]' },
-  vote_unchanged: { text: 'No Change', color: 'bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-default)]' },
-  vote_carried_forward: { text: 'Moved', color: 'bg-[var(--info-bg)] text-[var(--info-text)] border-[var(--info-border)]' },
-  vote_preference_closed: { text: 'Closed', color: 'bg-[var(--warning-bg)] text-[var(--warning-text)] border-[var(--warning-border)]' },
+  vote_created: { text: 'Created', color: 'bg-[var(--success-bg)] text-[var(--success-text)]' },
+  vote_updated: { text: 'Edited', color: 'bg-[var(--warning-bg)] text-[var(--warning-text)]' },
+  vote_unchanged: { text: 'No Change', color: 'bg-[var(--bg-muted)] text-[var(--text-secondary)]' },
+  vote_carried_forward: { text: 'Moved', color: 'bg-[var(--info-bg)] text-[var(--info-text)]' },
+  vote_preference_closed: { text: 'Closed', color: 'bg-[var(--warning-bg)] text-[var(--warning-text)]' },
 };
 
 const VOTE_TYPE_LABELS = {
@@ -33,10 +33,10 @@ const VOTE_TYPE_LABELS = {
 };
 
 const VOTE_VALUE_BADGE_COLORS = {
-  night: 'bg-[var(--accent-subtle)] text-[var(--accent-primary)] border-[var(--accent-primary)]/20',
-  day: 'bg-[var(--warning-bg)] text-[var(--warning-text)] border-[var(--warning-border)]',
-  both: 'bg-[var(--tint-bg)] text-[var(--tint-text)] border-[var(--tint-text)]/20',
-  off: 'bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-default)]',
+  night: 'bg-[var(--accent-subtle)] text-[var(--brand-hover)]',
+  day: 'bg-[var(--warning-bg)] text-[var(--warning-text)]',
+  both: 'bg-[var(--tint-bg)] text-[var(--tint-text)]',
+  off: 'bg-[var(--bg-muted)] text-[var(--text-secondary)]',
 };
 
 const ROW_HEIGHT = 44;
@@ -135,7 +135,7 @@ const DayDetailContent = ({ entries = [], category, totalMealsCount = 0, schedul
         </div>
       )}
       {paymentSummary && (
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mb-3 py-1.5 px-3 rounded-full bg-muted/60 border border-border/60">
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 mb-3 py-1.5 px-3 rounded-full bg-muted/60">
           <span className={`text-xs font-bold tabular-nums ${paymentSummary.net < 0 ? 'text-violet-600 dark:text-violet-400' : 'text-[var(--text-primary)]'}`}>
             Net {formatSignedRupees(paymentSummary.net)}
           </span>
@@ -197,14 +197,14 @@ const DayDetailContent = ({ entries = [], category, totalMealsCount = 0, schedul
                       {firstName}
                     </span>
                     <span className={cn(
-                      'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shrink-0',
+                      'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shrink-0',
                       eventTypeLabel.color,
                     )}>
                       {eventTypeLabel.text}
                     </span>
                     {entry.newState?.type && (
                       <span className={cn(
-                        'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shrink-0',
+                        'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shrink-0',
                         VOTE_VALUE_BADGE_COLORS[entry.newState.type] || VOTE_VALUE_BADGE_COLORS.off,
                       )}>
                         {VOTE_TYPE_LABELS[entry.newState.type] || entry.newState.type}
@@ -253,17 +253,19 @@ const DayDetailContent = ({ entries = [], category, totalMealsCount = 0, schedul
                 className={cn(
                   'flex w-full items-center gap-3 px-3 text-left rounded-lg transition-colors duration-100',
                   category === 'markets' ? 'py-1.5' : 'py-2',
-                  isInteractive && 'cursor-pointer hover:bg-[var(--bg-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus)]',
-                  isSelected && 'bg-[var(--accent-subtle)]',
-                  isFailed && 'bg-[var(--danger-bg)]/40 border-l-[3px] border-[var(--payment-failed)] pl-2.5',
+                  isInteractive && 'cursor-pointer hover:bg-[var(--bg-muted)]',
+                  isSelected && 'bg-[var(--accent-subtle)] [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0 focus-visible:outline-offset-2',
+                  isFailed && 'bg-[var(--danger-bg)]/40',
                   isRefundEntry && !isFailed && 'bg-violet-500/[0.03]',
                 )}
                 style={{ height: ROW_HEIGHT }}
               >
                 {selection && (
                   <span aria-hidden="true" className={cn(
-                    'flex size-4 shrink-0 items-center justify-center rounded border border-[var(--border-contrast)]',
-                    isSelected && 'border-[var(--brand)] bg-[var(--brand)] text-[var(--text-on-brand)]',
+                    'flex size-4 shrink-0 items-center justify-center rounded-[var(--radius-xs)]',
+                    isSelected
+                      ? 'bg-[var(--brand)] text-[var(--text-on-brand)]'
+                      : 'border-[width:1.5px] border-[color:var(--input-border)]',
                   )}>
                     {isSelected && <Check className="size-3" />}
                   </span>
@@ -282,7 +284,7 @@ const DayDetailContent = ({ entries = [], category, totalMealsCount = 0, schedul
                     )}
                   </span>
                   {category === 'meals' && !selection && entry.guestCount > 0 && (
-                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--warning-bg)] text-[var(--warning-text)] border border-[var(--warning-border)] shrink-0">
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--warning-bg)] text-[var(--warning-text)] shrink-0">
                       +{entry.guestCount} guest{entry.guestCount !== 1 ? 's' : ''}
                     </span>
                   )}
@@ -363,8 +365,8 @@ const MarketDutyBanner = ({ scheduleData, currentUser, entries = [], isFulfilled
 
     return (
       <div className={cn(
-        'flex gap-2.5 px-3 py-2.5 rounded-lg border mb-3',
-        'bg-[var(--duty-completed-bg)] border-[var(--duty-completed-border)]',
+        'flex gap-2.5 px-3 py-2.5 rounded-lg mb-3',
+        'bg-[var(--duty-completed-bg)]',
       )}>
         <Avatar
           src={entryAvatar}
@@ -387,10 +389,10 @@ const MarketDutyBanner = ({ scheduleData, currentUser, entries = [], isFulfilled
 
   return (
     <div className={cn(
-      'flex items-center gap-3 px-3 py-2.5 rounded-lg border mb-3',
+      'flex items-center gap-3 px-3 py-2.5 rounded-lg mb-3',
       isOwnDuty
-        ? 'bg-[var(--duty-own-bg)] border-[var(--duty-own-border)]'
-        : 'bg-[var(--duty-other-bg)] border-[var(--duty-other-border)]',
+        ? 'bg-[var(--duty-own-bg)]'
+        : 'bg-[var(--duty-other-bg)]',
     )}>
       <Avatar
         src={scheduleData.user.image}

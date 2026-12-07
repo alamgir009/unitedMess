@@ -10,9 +10,9 @@ import { Input } from '@/shared/components/ui';
 import membersService from '@/modules/members/services/members.service';
 
 const inputBase =
-  'w-full px-3 h-9 rounded-lg border overflow-hidden ' +
+  'w-full px-3 h-9 rounded-[var(--btn-radius-sm)] border border-[color:var(--input-border)] overflow-hidden ' +
   'bg-card text-foreground ' +
-  'outline-none transition-all duration-100 ' +
+  '[@media(hover:hover)]:hover:border-[color:var(--input-border-hover)] focus-visible:border-[color:var(--focus)] transition-all duration-100 ' +
   'text-sm shadow-sm';
 
 const MemberFilterDropdown = ({ selectedMemberId, onSelect, disabled = false }) => {
@@ -188,7 +188,7 @@ const MemberFilterDropdown = ({ selectedMemberId, onSelect, disabled = false }) 
         className={
           `${inputBase} flex items-center gap-2 text-left max-w-[180px] shrink ` +
           `${disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} ` +
-          `${open ? 'border-primary/40 shadow-sm shadow-primary/5' : 'hover:border-border-strong'}`
+          `${open ? 'bg-[var(--accent-subtle)]' : ''}`
         }
       >
         {selectedMember ? (
@@ -220,7 +220,7 @@ const MemberFilterDropdown = ({ selectedMemberId, onSelect, disabled = false }) 
 
       {open && (
         <div
-          className="absolute z-dropdown top-full mt-1.5 right-0 sm:left-0 w-full min-w-[200px] sm:min-w-[240px] rounded-xl border border-border/60 bg-card shadow-xl overflow-hidden"
+          className="absolute z-dropdown top-full mt-1 right-0 w-full min-w-[200px] sm:min-w-[240px] rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-popover text-popover-foreground border border-[color:var(--popover-border)] shadow-elevation-3 overflow-hidden"
           style={{
             maxWidth: 'calc(100vw - 16px)',
             animation: 'fade-up-fast 0.12s ease-out both',
@@ -254,7 +254,7 @@ const MemberFilterDropdown = ({ selectedMemberId, onSelect, disabled = false }) 
           </div>
 
           {selectedMemberId && (
-            <div className="flex items-center px-3 py-1.5 border-b border-border/30">
+            <div className="flex items-center px-3 py-1.5">
               <button
                 type="button"
                 onClick={handleClear}
@@ -295,7 +295,7 @@ const MemberFilterDropdown = ({ selectedMemberId, onSelect, disabled = false }) 
               ref={listRef}
               role="listbox"
               aria-label="Members"
-              className="max-h-[260px] overflow-y-auto overscroll-contain py-1 custom-scrollbar"
+              className="max-h-[260px] overflow-y-auto overscroll-contain p-1 custom-scrollbar"
             >
               {filteredMembers.map((u, i) => {
                 const isSelected = u._id === selectedMemberId;
@@ -310,12 +310,12 @@ const MemberFilterDropdown = ({ selectedMemberId, onSelect, disabled = false }) 
                     tabIndex={-1}
                     onClick={() => handleSelect(u._id)}
                     className={
-                      `w-full flex items-center gap-2.5 px-3 py-2.5 text-sm transition-all duration-100 ` +
+                      `w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--btn-radius-sm)] text-sm transition-all duration-100 ` +
                       (isSelected
-                        ? 'bg-primary/10 text-primary font-medium'
+                        ? 'bg-[var(--accent-subtle)] text-foreground font-medium [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0'
                         : isFocused
-                          ? 'bg-muted/50 text-foreground'
-                          : 'hover:bg-muted/40 text-foreground')
+                          ? 'bg-[var(--btn-ghost-hover-fill)] text-foreground'
+                          : 'hover:bg-[var(--btn-ghost-hover-fill)] text-foreground')
                     }
                   >
                     <Avatar name={u.name} size="xs" />
