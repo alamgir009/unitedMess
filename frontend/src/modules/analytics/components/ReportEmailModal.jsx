@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import Modal from '@/shared/components/ui/Modal/Modal';
 import Button from '@/shared/components/ui/Button/Button';
+import Checkbox from '@/shared/components/ui/primitives/Checkbox';
 import { emailReport, getReportJob, previewRecipients, retryReportJob } from '../services/analyticsReport.service';
 import '../styles/analytics-report.css';
 
@@ -92,7 +93,14 @@ export default function ReportEmailModal({ params, isOpen, onClose }) {
             {preview && !job && <>
                 <p>{params.memberId ? 'The member receives only their own report. Selected administrators receive a separate copy.' : 'Each member receives only their own report. The combined All Members PDF goes only to the selected administrators.'}</p>
                 {!!preview.admins.length && <fieldset disabled={busy} className="space-y-2"><legend className="font-semibold mb-2">{params.memberId ? 'Administrator copies (optional)' : 'Combined report recipients'}</legend>
-                    {preview.admins.map((admin) => <label key={admin.email} className="flex items-start gap-3 min-h-[44px] py-2"><input type="checkbox" className="mt-1 accent-[var(--brand)]" checked={copies.includes(admin.email)} onChange={(event) => { key.current = crypto.randomUUID(); setCopies((current) => event.target.checked ? [...current, admin.email] : current.filter((email) => email !== admin.email)); }} /><span className="min-w-0 break-words">{admin.name}<span className="block text-xs text-[var(--text-secondary)] break-all">{admin.email}</span></span></label>)}
+                    {preview.admins.map((admin) => <Checkbox
+                        key={admin.email}
+                        className="w-full"
+                        checked={copies.includes(admin.email)}
+                        onChange={(event) => { key.current = crypto.randomUUID(); setCopies((current) => event.target.checked ? [...current, admin.email] : current.filter((email) => email !== admin.email)); }}
+                        label={<span className="block min-w-0 break-words">{admin.name}</span>}
+                        description={<span className="block break-all">{admin.email}</span>}
+                    />)}
                 </fieldset>}
                 {!params.memberId && !copies.length && <p className="text-[var(--danger-text)]">Select an administrator to receive the combined report.</p>}
                 <p role="status" aria-live="polite">{deliverable} recipient{deliverable === 1 ? '' : 's'} · {skipped.length} skipped (no valid email)</p>

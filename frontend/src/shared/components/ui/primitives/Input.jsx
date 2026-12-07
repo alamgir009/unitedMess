@@ -17,17 +17,17 @@ export const inputVariants = {
     'read-only:bg-[var(--bg-subtle)] read-only:text-[var(--text-secondary)] read-only:cursor-default',
   ),
   variants: {
-    default: 'bg-[var(--input-bg)] border-[var(--input-border)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)]',
-    filled: 'bg-[var(--bg-surface)] border-[var(--input-border)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)] focus:bg-[var(--input-bg)]',
-    record: 'bg-[var(--bg-muted)] border-[var(--input-border)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)]',
+    default: 'bg-[var(--input-bg)] border-[var(--input-border)] [@media(hover:hover)]:aria-[invalid=false]:hover:border-[var(--input-border-hover)]',
+    filled: 'bg-[var(--bg-surface)] border-[var(--input-border)] [@media(hover:hover)]:aria-[invalid=false]:hover:border-[var(--input-border-hover)] focus:bg-[var(--input-bg)]',
+    record: 'bg-[var(--bg-muted)] border-[var(--input-border)] [@media(hover:hover)]:aria-[invalid=false]:hover:border-[var(--input-border-hover)]',
   },
   sizes: {
-    sm: 'h-[var(--control-height-sm)] min-h-[var(--control-height-sm)] px-2.5 py-1 text-xs',
-    md: 'h-[var(--control-height-md)] min-h-[var(--control-height-md)] px-3 py-2 text-sm',
-    lg: 'h-[var(--control-height-lg)] min-h-[var(--control-height-lg)] px-4 py-2.5 text-base',
+    sm: 'h-[var(--control-height-sm)] px-2.5 py-0 text-[16px] sm:text-sm sm:leading-5',
+    md: 'h-[var(--control-height-md)] px-3 py-0 text-[16px] sm:text-sm sm:leading-5',
+    lg: 'h-[var(--control-height-lg)] px-4 py-0 text-base leading-6',
   },
   states: {
-    error: 'border-[var(--input-border-error)] text-[var(--text-primary)]',
+    error: 'border-[var(--input-border-error)] [@media(hover:hover)]:hover:border-[var(--input-border-error)] text-[var(--text-primary)]',
     success: 'border-[var(--success-border)]',
   },
 };
@@ -148,11 +148,11 @@ export const Input = forwardRef(({
 
   // Otherwise, render full field with label & feedback
   return (
-    <div className="flex flex-col gap-[var(--label-gap,6px)] w-full min-w-0">
+    <div className="flex flex-col gap-[var(--space-2)] w-full min-w-0">
       {label && (
         <label
           htmlFor={inputId}
-          className="text-xs sm:text-sm font-semibold tracking-tight text-[var(--text-secondary)] select-none cursor-pointer"
+          className="text-sm font-medium leading-5 text-[var(--text-secondary)] select-none cursor-pointer"
         >
           {label}
         </label>

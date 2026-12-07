@@ -2,48 +2,49 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { HiOutlineChevronDown, HiOutlineMagnifyingGlass, HiOutlineCheck, HiOutlineUser } from 'react-icons/hi2';
 import Avatar from '../Avatar/Avatar.jsx';
 import Input from '../primitives/Input';
+import { cn } from '@/core/utils/helpers/string.helper';
 import '../RecordForm/record-form.css';
 
 const accentMap = {
     indigo: {
-        ring:         'focus:ring-[var(--accent-primary)]/30 focus:border-[var(--accent-primary)]/60',
-        selected:     'bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]',
-        checkbox:     'bg-[var(--accent-primary)]',
-        text:         'text-[var(--accent-primary)] hover:text-[var(--accent-primary)]',
-        badge:        'bg-[var(--accent-primary)]/20 text-[var(--accent-primary)]',
+        ring:         'focus-visible:border-[var(--input-border-focus)]',
+        selected:     'bg-[var(--tint-bg)]',
+        checkbox:     'border-[color:var(--brand)] bg-[var(--brand)]',
+        text:         'text-[var(--tint-text)] hover:bg-[var(--tint-bg)]',
+        badge:        'bg-[var(--tint-bg)] text-[var(--tint-text)]',
         checkIcon:    'text-[var(--text-on-brand)]',
     },
     emerald: {
-        ring:         'focus:ring-[var(--success)]/30 focus:border-[var(--success)]/60',
-        selected:     'bg-[var(--success)]/10 text-[var(--success)]',
-        checkbox:     'bg-[var(--success)]',
-        text:         'text-[var(--success)] hover:text-[var(--success)]',
-        badge:        'bg-[var(--success)]/20 text-[var(--success)]',
+        ring:         'focus-visible:border-[var(--success)]',
+        selected:     'bg-[var(--success-bg)]',
+        checkbox:     'border-[color:var(--success)] bg-[var(--success)]',
+        text:         'text-[var(--success-text)] hover:bg-[var(--success-bg)]',
+        badge:        'bg-[var(--success-bg)] text-[var(--success-text)]',
         checkIcon:    'text-[var(--text-on-brand)]',
     },
     primary: {
-        ring:         'focus:ring-[var(--accent-primary)]/30 focus:border-[var(--accent-primary)]/60',
-        selected:     'bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]',
-        checkbox:     'bg-[var(--accent-primary)]',
-        text:         'text-[var(--accent-primary)] hover:text-[var(--accent-primary)]',
-        badge:        'bg-[var(--accent-primary)]/20 text-[var(--accent-primary)]',
+        ring:         'focus-visible:border-[var(--input-border-focus)]',
+        selected:     'bg-[var(--tint-bg)]',
+        checkbox:     'border-[color:var(--brand)] bg-[var(--brand)]',
+        text:         'text-[var(--tint-text)] hover:bg-[var(--tint-bg)]',
+        badge:        'bg-[var(--tint-bg)] text-[var(--tint-text)]',
         checkIcon:    'text-[var(--text-on-brand)]',
     },
     slate: {
-        ring:         'focus:ring-[var(--text-muted)]/30 focus:border-[var(--text-muted)]/60',
-        selected:     'bg-[var(--text-muted)]/10 text-[var(--text-muted)]',
-        checkbox:     'bg-[var(--text-muted)]',
-        text:         'text-[var(--text-muted)] hover:text-[var(--text-muted)]',
-        badge:        'bg-[var(--text-muted)]/20 text-[var(--text-muted)]',
+        ring:         'focus-visible:border-[var(--border-strong)]',
+        selected:     'bg-[var(--bg-muted)]',
+        checkbox:     'border-[color:var(--neutral)] bg-[var(--neutral)]',
+        text:         'text-[var(--neutral-text)] hover:bg-[var(--bg-muted)]',
+        badge:        'bg-[var(--neutral-bg)] text-[var(--neutral-text)]',
         checkIcon:    'text-[var(--text-on-brand)]',
     },
 };
 
 const inputBase =
-    'w-full px-3 py-2 rounded-[var(--btn-radius-sm)] border border-[var(--input-border)] ' +
+    'w-full box-border min-h-[var(--control-height-md)] px-3 py-1.5 rounded-[var(--radius-md)] border border-[var(--input-border)] ' +
     'bg-[var(--input-bg)] ' +
-    'outline-none transition-all duration-200 ' +
-    'text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] ' +
+    'focus-visible:border-[var(--input-border-focus)] transition-colors duration-150 ' +
+    'text-[16px] sm:text-sm sm:leading-5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] ' +
     'shadow-[var(--inset-inner)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)]';
 
 const MemberSelect = ({
@@ -60,6 +61,7 @@ const MemberSelect = ({
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const ref = useRef(null);
+    const triggerRef = useRef(null);
     const searchRef = useRef(null);
 
     const ac = accentMap[accentColor] || accentMap.primary;
@@ -73,7 +75,11 @@ const MemberSelect = ({
     }, []);
 
     useEffect(() => {
-        if (open) setTimeout(() => searchRef.current?.focus(), 80);
+        if (open) {
+            const timer = setTimeout(() => searchRef.current?.focus(), 80);
+            return () => clearTimeout(timer);
+        }
+        setSearch('');
     }, [open]);
 
     const visibleUsers = useMemo(() =>
@@ -122,13 +128,29 @@ const MemberSelect = ({
         onChange([]);
     };
 
+    const handleKeyDown = useCallback((e) => {
+        if (e.key === 'Escape' && open) {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(false);
+            triggerRef.current?.focus();
+        }
+    }, [open]);
+
     return (
-        <div ref={ref} className="relative w-full">
+        <div ref={ref} onKeyDown={handleKeyDown} className="relative w-full">
             <button
+                ref={triggerRef}
                 type="button"
+                aria-haspopup="listbox"
+                aria-expanded={open}
                 onClick={() => !disabled && setOpen(o => !o)}
-                className={`${variant === 'record' ? 'record-field' : `${inputBase} ${ac.ring}`} flex items-center justify-between gap-2 text-left
-                    ${disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
+                className={cn(
+                    variant === 'record' ? 'record-field' : cn(inputBase, ac.ring),
+                    'flex items-center justify-between gap-2 text-left',
+                    open && 'border-[color:var(--input-border-focus)]',
+                    disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer',
+                )}
             >
                 <span className="flex items-center gap-2 truncate">
                     {selectedCount === 1 ? (
@@ -143,7 +165,7 @@ const MemberSelect = ({
                         </>
                     ) : (
                         <>
-                            <HiOutlineUser className="w-4 h-4 shrink-0 text-muted-foreground/70" />
+                            <HiOutlineUser className="w-4 h-4 shrink-0 text-[var(--text-muted)]" />
                             <span className="truncate text-sm">
                                 {selectedCount === 0
                                     ? placeholder
@@ -155,24 +177,29 @@ const MemberSelect = ({
                 </span>
                 <span className="flex items-center gap-2">
                     {selectedCount > 0 && (
-                        <span className={`flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full ${ac.badge} text-[11px] font-bold leading-none`}>
+                        <span className={cn('flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold leading-none tabular-nums', ac.badge)}>
                             {selectedCount}
                         </span>
                     )}
                     {!disabled && (
                         <HiOutlineChevronDown
-                            className={`w-4 h-4 shrink-0 text-muted-foreground/60 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+                            className={cn('w-4 h-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200', open && 'rotate-180')}
                         />
                     )}
                 </span>
             </button>
 
             {open && !disabled && (
-                <div className={`absolute z-50 top-full mt-1 w-full overflow-hidden ${variant === 'record'
-                    ? 'record-field-menu'
-                    : 'rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-popover text-popover-foreground border border-[color:var(--popover-border)] shadow-elevation-3'}`}>
-                    {/* Search */}
-                    <div className="px-2 pt-2 pb-1">
+                <div
+                    className={cn(
+                        'absolute z-dropdown top-full mt-1.5 w-full overflow-hidden animate-fade-up-fast',
+                        variant === 'record'
+                            ? 'record-field-menu'
+                            : 'rounded-[var(--radius-lg)] bg-popover text-popover-foreground border border-[color:var(--popover-border)] shadow-elevation-3',
+                    )}
+                >
+                    {/* Search + Batch actions header */}
+                    <div className="p-2 pb-1.5 border-b border-[color:var(--border-subtle)] space-y-1.5">
                         <Input
                             ref={searchRef}
                             type="text"
@@ -180,44 +207,59 @@ const MemberSelect = ({
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             placeholder="Search members…"
-                            variant={variant === 'record' ? 'record' : 'default'}
+                            variant={variant === 'record' ? 'record' : 'filled'}
+                            className={variant === 'record' ? '' : 'border-[color:var(--border-default)] focus-visible:border-[color:var(--input-border-focus)]'}
                             leftIcon={<HiOutlineMagnifyingGlass className="w-4 h-4 text-[var(--text-muted)]" />}
                             clearable={!!search}
                             onClear={() => setSearch('')}
                             aria-label="Search members"
                         />
-                    </div>
 
-                    {/* Batch actions */}
-                    {filtered.length > 0 && (
-                        <div className="flex items-center gap-2 px-3 py-1">
-                            <button
-                                type="button"
-                                onClick={selectAll}
-                                disabled={allFilteredSelected || filtered.every(u => isUserBlocked(u))}
-                                className={`text-[11px] font-semibold uppercase tracking-wider ${ac.text} transition-colors duration-150 disabled:opacity-30 disabled:cursor-not-allowed`}
-                            >
-                                Select All
-                            </button>
-                            <span className="text-[var(--text-muted)]/30">|</span>
-                            <button
-                                type="button"
-                                onClick={clearAll}
-                                disabled={selectedCount === 0}
-                                className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors duration-150 disabled:opacity-30 disabled:cursor-not-allowed"
-                            >
-                                Clear All
-                            </button>
-                        </div>
-                    )}
+                        {filtered.length > 0 && (
+                            <div className="flex items-center justify-between px-0.5">
+                                <div className="flex items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        onClick={selectAll}
+                                        disabled={allFilteredSelected || filtered.every(u => isUserBlocked(u))}
+                                        className={cn(
+                                            'text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-[var(--radius-xs)] transition-colors duration-150',
+                                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]',
+                                            'disabled:opacity-35 disabled:cursor-not-allowed',
+                                            ac.text,
+                                        )}
+                                    >
+                                        Select All
+                                    </button>
+                                    <span className="text-[color:var(--border-strong)] select-none" aria-hidden="true">|</span>
+                                    <button
+                                        type="button"
+                                        onClick={clearAll}
+                                        disabled={selectedCount === 0}
+                                        className={cn(
+                                            'text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-[var(--radius-xs)] transition-colors duration-150',
+                                            'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--btn-ghost-hover-fill)]',
+                                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]',
+                                            'disabled:opacity-35 disabled:cursor-not-allowed',
+                                        )}
+                                    >
+                                        Clear All
+                                    </button>
+                                </div>
+                                <span className="text-[11px] font-medium text-[var(--text-tertiary)] tabular-nums pr-1">
+                                    {selectedCount}/{visibleUsers.length}
+                                </span>
+                            </div>
+                        )}
+                    </div>
 
                     {/* Loading shimmer */}
                     {loading ? (
                         <div className="p-3 space-y-2">
                             {[1, 2, 3].map(n => (
                                 <div key={n} className="flex items-center gap-3 animate-pulse">
-                                    <div className="w-4 h-4 rounded bg-[var(--bg-muted)]" />
-                                    <div className="w-8 h-8 rounded-full bg-[var(--bg-muted)]" />
+                                    <div className="w-4 h-4 rounded-[var(--radius-xs)] bg-[var(--bg-muted)]" />
+                                    <div className="w-6 h-6 rounded-full bg-[var(--bg-muted)]" />
                                     <div className="flex-1 space-y-1">
                                         <div className="h-3 w-28 bg-[var(--bg-muted)] rounded" />
                                         <div className="h-2.5 w-36 bg-[var(--bg-subtle)] rounded" />
@@ -231,7 +273,12 @@ const MemberSelect = ({
                         </div>
                     ) : (
                         /* Member list */
-                        <div className="max-h-[260px] overflow-y-auto overscroll-contain p-1">
+                        <div
+                            role="listbox"
+                            aria-label="Members"
+                            aria-multiselectable="true"
+                            className="max-h-[248px] overflow-y-auto overscroll-contain p-1.5 space-y-1 custom-scrollbar"
+                        >
                             {filtered.map(u => {
                                 const blocked = isUserBlocked(u);
                                 const selected = value.includes(u._id);
@@ -239,30 +286,34 @@ const MemberSelect = ({
                                     <button
                                         key={u._id}
                                         type="button"
+                                        role="option"
+                                        aria-selected={selected}
                                         onClick={() => toggle(u._id)}
                                         disabled={blocked}
-                                        className={`
-                                            w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--btn-radius-sm)] text-sm transition-all duration-100
-                                            ${blocked
+                                        className={cn(
+                                            'w-full min-h-[var(--control-height-md)] flex items-center gap-2.5 px-2.5 py-2 rounded-[var(--radius-md)] text-sm transition-colors duration-100',
+                                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus)]',
+                                            blocked
                                                 ? 'bg-[var(--success-bg)] text-[var(--success-text)] cursor-not-allowed'
                                                 : selected
-                                                    ? `${ac.selected} font-medium [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0`
-                                                    : 'hover:bg-[var(--btn-ghost-hover-fill)] text-[var(--text-primary)]'
-                                            }
-                                        `}
+                                                    ? cn(ac.selected, 'font-medium')
+                                                    : 'hover:bg-[var(--btn-ghost-hover-fill)] text-[var(--text-primary)]',
+                                        )}
                                     >
                                         {/* Checkbox */}
-                                        <span className={`
-                                            relative flex items-center justify-center w-5 h-5 shrink-0 rounded transition-all duration-100
-                                            ${blocked
-                                                ? 'bg-[var(--success)]'
-                                                : selected
-                                                    ? ac.checkbox
-                                                    : 'border-[width:1.5px] border-[color:var(--input-border)]'
-                                            }
-                                        `}>
+                                        <span
+                                            aria-hidden="true"
+                                            className={cn(
+                                                'relative flex items-center justify-center w-4 h-4 shrink-0 rounded-[var(--radius-xs)] border-[1.5px] transition-colors duration-100',
+                                                blocked
+                                                    ? 'border-[color:var(--success)] bg-[var(--success)]'
+                                                    : selected
+                                                        ? ac.checkbox
+                                                        : 'border-[color:var(--input-border)] bg-[var(--input-bg)]',
+                                            )}
+                                        >
                                             {(blocked || selected) && (
-                                                <HiOutlineCheck className={`w-3.5 h-3.5 ${blocked ? 'text-[var(--text-on-brand)]' : ac.checkIcon}`} strokeWidth={3} />
+                                                <HiOutlineCheck className={cn('w-3 h-3', blocked ? 'text-[var(--text-on-brand)]' : ac.checkIcon)} strokeWidth={3} />
                                             )}
                                         </span>
 
@@ -271,10 +322,10 @@ const MemberSelect = ({
 
                                         {/* Name + Email */}
                                         <span className="flex-1 min-w-0 text-left">
-                                            <span className="block truncate text-xs font-medium leading-tight text-[var(--text-primary)]">
+                                            <span className="block truncate text-[13px] font-medium leading-snug text-[var(--text-primary)]">
                                                 {u.name}
                                             </span>
-                                            <span className="block truncate text-[11px] text-[var(--text-muted)] leading-tight">
+                                            <span className="block truncate text-[11px] text-[var(--text-muted)] leading-snug">
                                                 {u.email || ''}
                                             </span>
                                         </span>

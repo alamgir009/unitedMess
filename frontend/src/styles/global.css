@@ -263,8 +263,7 @@
     background: var(--surface-elevated);
     border-radius: var(--radius-surface);
     box-shadow: var(--shadow-sm);
-    transition: box-shadow var(--duration-base) var(--ease-out),
-                transform var(--duration-base) var(--ease-out);
+    transition: box-shadow var(--duration-base) var(--ease-out);
   }
   .card-interactive:hover {
     box-shadow: var(--shadow-md);

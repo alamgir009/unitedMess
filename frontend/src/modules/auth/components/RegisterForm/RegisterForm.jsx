@@ -83,12 +83,12 @@ const CountryCodeDropdown = ({ value, onChange, className = '' }) => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full rounded-lg border border-input bg-muted px-3 text-sm shadow-sm transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary flex items-center justify-between h-12"
+        className="w-full h-[var(--control-height-lg)] rounded-[var(--radius-md)] border border-[var(--input-border)] bg-[var(--input-bg)] hover:border-[var(--input-border-hover)] px-3 text-[16px] sm:text-sm text-[var(--text-primary)] shadow-[var(--inset-shadow)] transition-colors control-focus-indicator flex items-center justify-between gap-1.5"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label="Select country code"
       >
-        <span>
+        <span className="truncate">
           {selectedOption.flag} {selectedOption.code} ({selectedOption.country})
         </span>
         <svg
@@ -287,13 +287,13 @@ const RegisterForm = () => {
           Phone Number
         </label>
         <div className="flex gap-2">
-          <div className="w-36 flex-shrink-0">
+          <div className="w-28 sm:w-36 flex-shrink-0">
             <CountryCodeDropdown
               value={countryCode}
               onChange={onChange}
             />
           </div>
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <Input
               id="phoneNumber"
               name="phoneNumber"

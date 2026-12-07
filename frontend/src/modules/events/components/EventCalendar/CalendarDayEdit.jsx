@@ -6,7 +6,7 @@ import { fmt, isPositiveCurrencyAmount } from '@/core/utils/helpers/currency.hel
 import { getISTDateKey } from '@/core/utils/helpers/date.helper';
 import { hasValidMarketItems, MARKET_ITEMS_ERROR } from '@/modules/market/marketValidation';
 import { isMemberEditablePaymentAmount } from '@shared/utils/paymentStatus';
-import { MemberSelect, Button, Input, GuestMealField } from '@/shared/components/ui';
+import { MemberSelect, Button, Input, Select, GuestMealField } from '@/shared/components/ui';
 import apiClient from '@/services/api/client/apiClient';
 import MealForm from '@/modules/meal/components/MealForm/MealForm';
 import MealTypeSelector from '@/modules/meal/components/MealForm/MealTypeSelector';
@@ -46,8 +46,8 @@ const FintechCheckbox = React.memo(({ checked, indeterminate, onChange, disabled
       <span
         aria-hidden="true"
         className={cn(
-          'w-4 h-4 rounded-[4px] border border-[var(--border-contrast)] bg-[var(--bg-elevated)] transition-[background-color,border-color] duration-150 flex items-center justify-center pointer-events-none',
-          'peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--focus)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--bg-elevated)]',
+          'w-4 h-4 rounded-[var(--radius-xs)] border-[1.5px] border-[var(--input-border)] bg-[var(--bg-elevated)] transition-[background-color,border-color] duration-150 flex items-center justify-center pointer-events-none',
+          'peer-focus-visible:[outline:var(--focus-width)_solid_var(--focus)] peer-focus-visible:outline-offset-[var(--focus-offset)]',
           (checked || indeterminate) && 'bg-[var(--brand)] border-[var(--brand)] text-[var(--text-on-brand)]',
           disabled && 'bg-[var(--input-bg-disabled)] border-[var(--border-muted)] text-[var(--text-disabled)]'
         )}
@@ -435,7 +435,7 @@ const MAX_RANGE_DAYS = 31;
 const typeCountMap = { both: 2, day: 1, night: 1, off: 0 };
 
 const modalInputClass =
-  'h-11 sm:h-10 min-h-[44px] sm:min-h-[40px] px-3 rounded-[8px] border-[var(--border-contrast)] hover:border-[var(--border-contrast-hover)] focus:border-[var(--focus)] text-[16px] sm:text-sm bg-[var(--bg-elevated)]';
+  'h-[var(--control-height-md)] px-3 rounded-[var(--radius-md)] border-[var(--input-border)] [@media(hover:hover)]:aria-[invalid=false]:hover:border-[var(--input-border-hover)] focus-visible:border-[var(--focus)] text-[16px] sm:text-sm sm:leading-5 bg-[var(--bg-elevated)]';
 
 const ModeTab = ({ mode, current, onChange, label }) => (
   <button
@@ -444,11 +444,10 @@ const ModeTab = ({ mode, current, onChange, label }) => (
     aria-selected={current === mode}
     onClick={() => onChange(mode)}
     className={cn(
-      'flex-1 h-8 sm:h-8 min-h-[32px] sm:min-h-[32px] max-sm:h-9 max-sm:min-h-[36px] flex items-center justify-center text-xs font-semibold rounded-[6px] transition-[background-color,color,box-shadow] duration-150 motion-reduce:transition-none',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-elevated)]',
+      'flex-1 h-8 flex items-center justify-center text-xs font-semibold rounded-[var(--radius-sm)] transition-colors duration-150 motion-reduce:transition-none',
       current === mode
-        ? 'bg-[var(--brand)] text-[var(--text-on-brand)] shadow-xs'
-        : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)]'
+        ? 'bg-[var(--bg-elevated)] text-[var(--brand-hover)] shadow-xs'
+        : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
     )}
   >
     {label}
@@ -577,7 +576,7 @@ const EntryForm = ({ category, dateStr, isAdmin, currentUser, onSave, onCancel, 
       )}
 
       {isAdmin && (
-        <div className="calendar-modal-member-select [&>div>button]:h-11 sm:[&>div>button]:h-10 [&>div>button]:min-h-[44px] sm:[&>div>button]:min-h-[40px] [&>div>button]:rounded-[var(--btn-radius-sm)] [&>div>button]:border-[var(--input-border)] [@media(hover:hover)]:hover:[&>div>button]:border-[var(--input-border-hover)] [&>div>button]:focus-visible:ring-2 [&>div>button]:focus-visible:ring-[var(--focus)] [&>div>button]:focus-visible:ring-offset-2 [&>div>button]:focus-visible:ring-offset-[var(--bg-elevated)] [&>div>button]:px-3 [&>div>button]:text-[16px] sm:[&>div>button]:text-sm [&>div>button]:bg-[var(--bg-elevated)]">
+        <div className="calendar-modal-member-select [&>div>button]:h-[var(--control-height-md)] [&>div>button]:min-h-[var(--control-height-md)] [&>div>button]:rounded-[var(--radius-md)] [&>div>button]:border-[var(--input-border)] [@media(hover:hover)]:hover:[&>div>button]:border-[var(--input-border-hover)] [&>div>button]:px-3 [&>div>button]:text-[16px] sm:[&>div>button]:text-sm [&>div>button]:bg-[var(--bg-elevated)]">
           <MemberSelect
             users={users}
             value={userIds}
@@ -593,7 +592,7 @@ const EntryForm = ({ category, dateStr, isAdmin, currentUser, onSave, onCancel, 
 
       {/* Mode toggle — only for meals (markets don't support bulk) */}
       {category === 'meals' && (
-        <div role="tablist" aria-label="Date mode" className="flex items-center gap-1 p-1 h-11 sm:h-10 min-h-[44px] sm:min-h-[40px] rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-contrast)]">
+        <div role="tablist" aria-label="Date mode" className="flex items-center gap-1 p-1 h-[var(--control-height-md)] rounded-[var(--radius-segmented)] bg-[var(--bg-muted)]">
           <ModeTab mode="single" current={mode} onChange={isSubmitting ? () => { } : setMode} label="Single Day" />
           <ModeTab mode="range" current={mode} onChange={isSubmitting ? () => { } : setMode} label="Date Range" />
         </div>
@@ -918,20 +917,19 @@ export const EntryEditForm = ({ formId, entry, category, isAdmin, onUpdate, onCa
             error={errors.month}
             className={modalInputClass}
           />
-          <label className="flex flex-col gap-1.5 text-sm font-semibold text-[var(--text-secondary)]">
-            Status
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className={cn('w-full border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]', modalInputClass)}
-            >
-              <option value="pending">Pending</option>
-              <option value="pending_verification">Verifying</option>
-              <option value="completed">Paid</option>
-              <option value="failed">Failed</option>
-              <option value="refunded">Refunded</option>
-            </select>
-          </label>
+          <Select
+            label="Status"
+            variant="record"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className={modalInputClass}
+          >
+            <option value="pending">Pending</option>
+            <option value="pending_verification">Verifying</option>
+            <option value="completed">Paid</option>
+            <option value="failed">Failed</option>
+            <option value="refunded">Refunded</option>
+          </Select>
         </>
       )}
 

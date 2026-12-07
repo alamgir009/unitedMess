@@ -7,13 +7,14 @@ import {
 import { Search } from 'lucide-react';
 import Avatar from '@/shared/components/ui/Avatar/Avatar.jsx';
 import { Input } from '@/shared/components/ui';
+import Button from '@/shared/components/ui/Button/Button';
 import membersService from '@/modules/members/services/members.service';
 
 const inputBase =
-  'w-full px-3 h-9 rounded-[var(--btn-radius-sm)] border border-[color:var(--input-border)] overflow-hidden ' +
+  'w-full box-border px-3 h-[var(--control-height-md)] rounded-[var(--radius-md)] border border-[color:var(--input-border)] overflow-hidden ' +
   'bg-card text-foreground ' +
-  '[@media(hover:hover)]:hover:border-[color:var(--input-border-hover)] focus-visible:border-[color:var(--focus)] transition-all duration-100 ' +
-  'text-sm shadow-sm';
+  '[@media(hover:hover)]:hover:border-[color:var(--input-border-hover)] focus-visible:border-[color:var(--input-border-focus)] transition-colors duration-100 ' +
+  'text-[16px] sm:text-sm sm:leading-5';
 
 const MemberFilterDropdown = ({ selectedMemberId, onSelect, disabled = false }) => {
   const [open, setOpen] = useState(false);
@@ -255,13 +256,14 @@ const MemberFilterDropdown = ({ selectedMemberId, onSelect, disabled = false }) 
 
           {selectedMemberId && (
             <div className="flex items-center px-3 py-1.5">
-              <button
-                type="button"
+              <Button
+                variant="link"
+                size="sm"
                 onClick={handleClear}
-                className="text-[11px] font-semibold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                className="text-xs font-medium"
               >
                 Clear filter
-              </button>
+              </Button>
             </div>
           )}
 
@@ -277,13 +279,13 @@ const MemberFilterDropdown = ({ selectedMemberId, onSelect, disabled = false }) 
           ) : error ? (
             <div className="px-4 py-6 text-center">
               <p className="text-sm text-destructive mb-2">{error}</p>
-              <button
-                type="button"
+              <Button
+                variant="link"
+                size="sm"
                 onClick={fetchMembers}
-                className="text-xs font-semibold text-primary hover:text-primary/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
               >
                 Retry
-              </button>
+              </Button>
             </div>
           ) : filteredMembers.length === 0 ? (
             <div className="px-4 py-6 text-center text-muted-foreground/60 text-sm">

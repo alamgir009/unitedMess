@@ -54,7 +54,7 @@ const CalendarCell = ({
         'relative flex min-w-0 flex-col rounded-[var(--btn-radius-sm)] py-1 sm:p-1.5 lg:p-2.5 overflow-hidden',
         'max-sm:[overflow-wrap:anywhere] max-sm:[&>div:first-child]:px-1',
         'min-h-[80px] sm:min-h-[clamp(84px,11vw,110px)] lg:min-h-[clamp(88px,12vw,120px)]',
-        'transition-all duration-150 ease-out',
+        'transition-[background-color,box-shadow,opacity] duration-150 ease-out motion-reduce:transition-none',
         'cursor-pointer select-none',
         'focus-visible:[outline:var(--focus-width)_solid_var(--focus)] focus-visible:outline-offset-[-2px]',
         today && 'bg-[var(--calendar-today-bg)]',
@@ -62,7 +62,7 @@ const CalendarCell = ({
         !weekend && !today && 'bg-[var(--bg-elevated)]',
         !inMonth && 'bg-[var(--calendar-out-of-month-bg)] opacity-40',
         !inMonth && 'hover:opacity-60',
-        !today && 'hover:bg-[var(--calendar-cell-hover-bg)] hover:shadow-sm hover:shadow-[var(--calendar-cell-hover-shadow)] hover:-translate-y-px',
+        !today && 'hover:bg-[var(--calendar-cell-hover-bg)] hover:shadow-sm hover:shadow-[var(--calendar-cell-hover-shadow)]',
         isOwnDuty && category === 'markets' && 'bg-[var(--duty-own-bg)]',
       )}
       tabIndex={0}

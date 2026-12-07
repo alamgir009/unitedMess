@@ -9,6 +9,7 @@ import {
   format,
 } from 'date-fns';
 import CalendarCell from './CalendarCell';
+import Button from '@/shared/components/ui/Button/Button';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { getISTDateKey } from '@/core/utils/helpers/date.helper';
 
@@ -48,13 +49,17 @@ const CalendarGrid = memo(({
         className="flex items-center justify-between sm:justify-center gap-0 sm:gap-2 px-3 sm:px-4 py-2.5 sm:py-3"
         style={{ background: 'var(--calendar-header-bg)' }}
       >
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          iconOnly
           onClick={onPrevMonth}
-          className="flex items-center justify-center w-8 h-8 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-all duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+          className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           aria-label="Previous month"
         >
           <ChevronLeft className="w-4 h-4" />
-        </button>
+        </Button>
         <h2 className="text-sm sm:text-base font-bold tracking-tight select-none whitespace-nowrap">
           <span className="text-[var(--text-primary)]">
             {format(currentMonth, 'MMMM')}
@@ -63,13 +68,17 @@ const CalendarGrid = memo(({
             {format(currentMonth, 'yyyy')}
           </span>
         </h2>
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          iconOnly
           onClick={onNextMonth}
-          className="flex items-center justify-center w-8 h-8 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-all duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+          className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           aria-label="Next month"
         >
           <ChevronRight className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Day-name header row */}

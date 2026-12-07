@@ -237,26 +237,36 @@ const MarketScheduleModal = ({ isOpen, onClose, currentMonth, onScheduleDelete }
         </div>
 
         <div className="flex items-center justify-between">
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            iconOnly
             onClick={handlePrevMonth}
             disabled={!canGoPrev}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            aria-label="Previous month"
+            className="text-muted-foreground hover:text-foreground disabled:opacity-30"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
-          </button>
+          </Button>
           <span className="text-sm font-semibold text-foreground">
             {format(viewMonth, 'MMMM yyyy')}
           </span>
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            iconOnly
             onClick={handleNextMonth}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            aria-label="Next month"
+            className="text-muted-foreground hover:text-foreground"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
             </svg>
-          </button>
+          </Button>
         </div>
 
         <div className="grid grid-cols-7 mb-1">

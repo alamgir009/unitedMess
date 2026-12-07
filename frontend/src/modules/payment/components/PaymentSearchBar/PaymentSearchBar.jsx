@@ -40,7 +40,7 @@ const PillGroup = ({ label, options, value, onChange }) => (
                         key={opt.value}
                         type="button"
                         onClick={() => onChange(opt.value)}
-                        className={`px-3 py-1 rounded-full text-xs font-semibold border transition-all duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
+                        className={`px-3 py-1 rounded-full text-xs font-semibold border transition-[color,background-color,border-color,transform] duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
                             active
                                 ? 'bg-primary border-primary text-primary-foreground shadow-sm shadow-primary/30'
                                 : 'border-border/50 bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground hover:border-border'

@@ -17,12 +17,12 @@ export const textareaVariants = {
     'read-only:bg-[var(--bg-subtle)] read-only:text-[var(--text-secondary)] read-only:cursor-default',
   ),
   variants: {
-    default: 'bg-[var(--input-bg)] border-[var(--input-border)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)]',
-    filled: 'bg-[var(--bg-surface)] border-[var(--input-border)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)] focus:bg-[var(--input-bg)]',
-    record: 'bg-[var(--bg-muted)] border-[var(--input-border)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)]',
+    default: 'bg-[var(--input-bg)] border-[var(--input-border)] [@media(hover:hover)]:aria-[invalid=false]:hover:border-[var(--input-border-hover)]',
+    filled: 'bg-[var(--bg-surface)] border-[var(--input-border)] [@media(hover:hover)]:aria-[invalid=false]:hover:border-[var(--input-border-hover)] focus:bg-[var(--input-bg)]',
+    record: 'bg-[var(--bg-muted)] border-[var(--input-border)] [@media(hover:hover)]:aria-[invalid=false]:hover:border-[var(--input-border-hover)]',
   },
   states: {
-    error: 'border-[var(--input-border-error)] text-[var(--text-primary)]',
+    error: 'border-[var(--input-border-error)] [@media(hover:hover)]:hover:border-[var(--input-border-error)] text-[var(--text-primary)]',
     success: 'border-[var(--success-border)]',
   },
 };
@@ -89,11 +89,11 @@ export const Textarea = forwardRef(({
   if (fieldContext) return textareaNode;
 
   return (
-    <div className="flex flex-col gap-[var(--label-gap,6px)] w-full min-w-0">
+    <div className="flex flex-col gap-[var(--space-2)] w-full min-w-0">
       {label && (
         <label
           htmlFor={textareaId}
-          className="text-xs sm:text-sm font-semibold tracking-tight text-[var(--text-secondary)] select-none cursor-pointer"
+          className="text-sm font-medium leading-5 text-[var(--text-secondary)] select-none cursor-pointer"
         >
           {label}
         </label>

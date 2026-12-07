@@ -28,7 +28,7 @@ const Card = forwardRef(({
   };
 
   const interactiveStyles = interactive
-    ? 'card-interactive hover:-translate-y-0.5 cursor-pointer'
+    ? 'card-interactive cursor-pointer'
     : '';
 
   const selectedStyle = selected

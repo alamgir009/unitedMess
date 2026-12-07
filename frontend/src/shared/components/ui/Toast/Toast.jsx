@@ -60,11 +60,11 @@ ToastItem.displayName = 'ToastItem';
 
   return (
     <motion.div
-      layout
+      layout={!shouldReduceMotion}
       initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.95 }}
-      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 30 }}
       role="alert"
       aria-live="polite"
       onMouseEnter={() => setPaused(true)}
@@ -99,7 +99,7 @@ ToastItem.displayName = 'ToastItem';
       {!paused && (
         <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-muted overflow-hidden rounded-b-lg">
           <div
-            className={cn('h-full animate-toast-progress', progressBarColors[type])}
+            className={cn('h-full w-full origin-left motion-reduce:hidden animate-toast-progress', progressBarColors[type])}
             style={{ animationDuration: `${duration}ms` }}
           />
         </div>

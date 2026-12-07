@@ -1,6 +1,6 @@
 import { useState, useMemo, memo, useRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import invoiceService from '../../services/invoice.service';
 import {
@@ -194,6 +194,7 @@ const MessBillInvoice = ({
     autoExpand = false,
     userId,
 }) => {
+    const shouldReduceMotion = useReducedMotion();
     const invMeta = useMemo(() => {
         const monthStr = data?.monthName || paymentRecord?.month;
         let d;
@@ -420,10 +421,10 @@ const MessBillInvoice = ({
     return (
         <motion.div
             ref={invoiceRef}
-            initial={{ opacity: 0, y: 12 }}
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: 'easeOut' }}
-            className="invoice-print relative mx-auto w-full max-w-none rounded-xl bg-card border border-border/50 overflow-hidden shadow-sm transition-all duration-200 ease-out transform-gpu hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md motion-reduce:hover:translate-y-0 contain-layout"
+            transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: 'easeOut' }}
+            className="invoice-print relative mx-auto w-full max-w-none rounded-xl bg-card border border-border/50 overflow-hidden shadow-sm transition-[border-color,box-shadow] duration-200 ease-out hover:border-primary/30 hover:shadow-md motion-reduce:transition-none contain-layout"
         >
             {/* ═══════════════════════════════════════════════════
                 FLAT LAYOUT — autoExpand mode
@@ -656,7 +657,7 @@ const MessBillInvoice = ({
                     </div>
                     <motion.div
                         animate={{ rotate: isExpanded ? 180 : 0 }}
-                        transition={{ duration: 0.25 }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.25 }}
                         className="w-7 h-7 rounded-full bg-muted/50 border border-border/40 flex items-center justify-center text-muted-foreground"
                     >
                         <HiOutlineChevronDown className="w-4 h-4" />
@@ -669,10 +670,10 @@ const MessBillInvoice = ({
             {isExpanded && (
             <motion.div
                 key="invoice-body"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
                 className="overflow-hidden border-t border-border"
             >
             {/* ── Header ── */}

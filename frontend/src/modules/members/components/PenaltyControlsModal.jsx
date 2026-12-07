@@ -180,14 +180,14 @@ const PenaltyControlsModal = React.memo(({
                                 className="resize-none"
                             />
                         </div>
-                        <div className="flex gap-3">
+                        <div className="flex flex-wrap gap-3">
                             {waived > 0 && (
-                                <Button type="button" variant="secondary" onClick={handleUnwaive} disabled={isSaving} className="flex-1">
+                                <Button type="button" variant="secondary" onClick={handleUnwaive} disabled={isSaving} className="flex-1 min-w-[136px]">
                                     <RotateCcw size={15} />
                                     {isSaving ? 'Reversing…' : 'Reverse Waiver'}
                                 </Button>
                             )}
-                            <Button type="submit" variant="warning" disabled={isSaving || remaining <= 0} className="flex-1">
+                            <Button type="submit" variant="warning" disabled={isSaving || remaining <= 0} className="flex-1 min-w-[136px]">
                                 <HandCoins size={15} />
                                 {isSaving ? 'Saving…' : `Waive ₹ ${fmt(remaining)}`}
                             </Button>
@@ -199,8 +199,8 @@ const PenaltyControlsModal = React.memo(({
                         <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground border-b border-border pb-1.5">
                             Rate override (this bill only)
                         </p>
-                        <div className="flex gap-3 items-end">
-                            <div className="flex-1">
+                        <div className="flex flex-wrap sm:flex-nowrap gap-3 items-end">
+                            <div className="flex-1 min-w-0">
                                 <label className="block text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5">
                                     Daily Rate (₹)
                                 </label>

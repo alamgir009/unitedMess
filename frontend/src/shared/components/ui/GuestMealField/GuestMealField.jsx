@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
 import { HiOutlineUserGroup, HiOutlinePlus, HiOutlineMinus } from 'react-icons/hi2';
 import { cn } from '@/core/utils/helpers/string.helper';
+import Button from '../Button/Button';
 
 export const GuestMealField = React.memo(({
   value = 0,
@@ -155,34 +156,28 @@ export const GuestMealField = React.memo(({
 
       <div className="shrink-0 flex items-center transition-all duration-[180ms] ease-out">
         {numValue === 0 ? (
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="md"
             onClick={(e) => {
               e.preventDefault();
               if (disabled) return;
               handleStep(1);
             }}
             disabled={disabled}
-            aria-disabled={disabled || undefined}
-            className={cn(
-              'min-h-[44px] h-11 px-4 w-full min-[400px]:w-auto min-[400px]:ml-auto',
-              'inline-flex items-center justify-center gap-2',
-              'rounded-[var(--radius-xs)] bg-[var(--bg-elevated)]',
-              'text-sm font-medium text-[var(--text-primary)] select-none',
-              '[@media(hover:hover)]:hover:text-[var(--brand)] [@media(hover:hover)]:hover:bg-[var(--accent-subtle)] active:bg-[var(--brand-subtle)]',
-              'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)]',
-            )}
+            className="w-full min-[400px]:w-auto min-[400px]:ml-auto"
           >
             <HiOutlinePlus className="w-4 h-4 shrink-0 stroke-[2]" aria-hidden="true" />
             <span>Add guest meal</span>
-          </button>
+          </Button>
         ) : (
           <div
-            className="inline-flex items-center shrink-0 gap-1 rounded-[var(--radius-xs)] bg-[var(--bg-elevated)]"
+            className="inline-flex items-center shrink-0 gap-1 rounded-[var(--radius-md)] bg-[var(--bg-elevated)]"
           >
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="md"
+              iconOnly
               onClick={(e) => handleClick(e, -1)}
               onPointerDown={() => handlePointerDown(-1)}
               onPointerUp={clearTimers}
@@ -191,17 +186,10 @@ export const GuestMealField = React.memo(({
               onBlur={clearTimers}
               disabled={disabled || numValue <= min}
               aria-label="Decrease guest meals"
-              aria-disabled={(disabled || numValue <= min) || undefined}
-              className={cn(
-                'w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center',
-                'text-[var(--text-secondary)] hover:text-[var(--brand)] hover:bg-[var(--bg-muted)] active:bg-[var(--accent-subtle)]',
-                'transition-colors duration-[180ms] ease-out',
-                'disabled:opacity-30 disabled:cursor-not-allowed',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)]',
-              )}
+              className="text-[var(--text-secondary)] hover:text-[var(--brand)]"
             >
               <HiOutlineMinus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
-            </button>
+            </Button>
 
             <input
               id={inputId}
@@ -219,14 +207,16 @@ export const GuestMealField = React.memo(({
               onBlur={handleInputBlur}
               onKeyDown={handleKeyDown}
               className={cn(
-                'w-12 h-11 min-h-[44px] text-center font-semibold text-sm tabular-nums',
-                'text-[var(--text-primary)] bg-[var(--input-bg)] rounded-[var(--radius-xs)] border border-[color:var(--input-border)] select-all',
+                'w-12 box-border h-[var(--control-height-md)] text-center font-semibold text-sm tabular-nums',
+                'text-[var(--text-primary)] bg-[var(--input-bg)] rounded-[var(--radius-md)] border border-[color:var(--input-border)] select-all',
                 disabled && 'cursor-not-allowed opacity-60',
               )}
             />
 
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="md"
+              iconOnly
               onClick={(e) => handleClick(e, 1)}
               onPointerDown={() => handlePointerDown(1)}
               onPointerUp={clearTimers}
@@ -235,17 +225,10 @@ export const GuestMealField = React.memo(({
               onBlur={clearTimers}
               disabled={disabled || numValue >= max}
               aria-label="Increase guest meals"
-              aria-disabled={(disabled || numValue >= max) || undefined}
-              className={cn(
-                'w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center',
-                'text-[var(--text-secondary)] hover:text-[var(--brand)] hover:bg-[var(--bg-muted)] active:bg-[var(--accent-subtle)]',
-                'transition-colors duration-[180ms] ease-out',
-                'disabled:opacity-30 disabled:cursor-not-allowed',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)]',
-              )}
+              className="text-[var(--text-secondary)] hover:text-[var(--brand)]"
             >
               <HiOutlinePlus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
         )}
       </div>

@@ -268,7 +268,7 @@ const FAQItem = memo(({ q, a }) => {
         </span>
       </div>
       <div className={`faq-collapse ${open ? 'open' : ''}`}>
-        <div>
+        <div className="min-w-0">
           <div className="border-t border-border/50 px-5 py-4 text-sm leading-7 text-muted-foreground sm:px-6 sm:py-5">{a}</div>
         </div>
       </div>
@@ -457,7 +457,7 @@ const HomePage = () => {
   const [activeTab, setActiveTab] = useState(0);
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground selection:bg-primary/20">
+    <div className="relative min-h-screen overflow-x-clip bg-background text-foreground selection:bg-primary/20">
 
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
         <div className="absolute -left-32 top-0 h-[24rem] w-[24rem] rounded-full bg-primary/10 blur-[100px] dark:bg-primary/10 sm:h-[36rem] sm:w-[36rem] sm:blur-[120px]" />
@@ -467,7 +467,7 @@ const HomePage = () => {
 
       <section className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-8 pt-8 sm:gap-8 sm:px-6 sm:pb-12 sm:pt-12 lg:grid-cols-[1fr_1.05fr] lg:px-8 lg:pb-16 lg:pt-12 xl:gap-10">
 
-        <div>
+        <div className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center gap-2 sm:gap-3 animate-fade-up" style={{ animationDelay: '0s' }}>
             <Pill>
               <LiveDot />
@@ -495,7 +495,7 @@ const HomePage = () => {
           </p>
 
           <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:items-center animate-fade-up" style={{ animationDelay: '0.24s' }}>
-            <Button variant="primary" size="lg" asChild>
+            <Button variant="primary" size="lg" className="max-w-full whitespace-normal px-4 sm:px-6 text-center" asChild>
               <Link to="/register">
                 Start free — no card needed
                 <svg className="h-4 w-4 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -780,7 +780,7 @@ const HomePage = () => {
           <div className="relative overflow-hidden rounded-xl border border-border/60 bg-gradient-to-br from-primary/[0.08] via-card/70 to-secondary/[0.08] p-5 sm:rounded-[2rem] sm:p-8 lg:p-10">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,hsl(var(--secondary)/0.15),transparent_50%)]" />
             <div className="relative grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-10">
-              <div>
+              <div className="min-w-0">
                 <Pill>Cross-platform</Pill>
                 <h2 className="mt-3 text-h1 font-bold tracking-tight text-foreground">
                   Your mess, in your pocket.

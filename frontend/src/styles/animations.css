@@ -180,6 +180,8 @@ html.is-scrolling *::after {
   .animate-fade-in,
   .animate-fade-in-up,
   .animate-modal-in,
+  .animate-toast-progress,
+  .ticker-animate,
   .bar-grow { animation: none !important; }
   .bar-grow { transform: scaleY(var(--bar-h)); }
   .faq-collapse { opacity: 1; grid-template-rows: 1fr; }

@@ -46,13 +46,13 @@ export const Checkbox = forwardRef(({
         <div
           aria-hidden="true"
           className={cn(
-            'w-5 h-5 rounded-[var(--radius-sm)] border transition-all duration-[var(--duration-fast,120ms)] ease-out pointer-events-none',
+            'w-5 h-5 rounded-[var(--radius-xs)] border-[1.5px] transition-all duration-[var(--duration-fast,120ms)] ease-out pointer-events-none',
             'flex items-center justify-center',
             'border-[var(--input-border)] bg-[var(--input-bg)]',
-            'group-hover:border-[var(--input-border-hover)]',
+            '[@media(hover:hover)]:group-hover:border-[var(--input-border-hover)]',
             'control-focus-indicator peer-focus-visible:transition-none',
             (checked || indeterminate) && 'bg-[var(--brand)] border-[var(--brand)] text-[var(--text-on-brand)]',
-            error && 'border-[var(--danger-text)]',
+            error && 'border-[var(--input-border-error)] [@media(hover:hover)]:group-hover:border-[var(--input-border-error)]',
             disabled && 'bg-[var(--input-bg-disabled)] border-[var(--input-border)] text-[var(--text-disabled)]',
           )}
         >

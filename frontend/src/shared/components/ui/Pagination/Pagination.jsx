@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import Select from '../primitives/Select';
+import Button from '../Button/Button';
 
 const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
   if (!pagination) return null;
@@ -42,22 +43,23 @@ const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
     ? `All ${total}`
     : `${(page - 1) * limit + 1}–${Math.min(page * limit, total)} of ${total}`;
 
-  const btnBase = 'inline-flex items-center justify-center min-w-[36px] h-9 rounded-lg bg-muted/20 text-muted-foreground transition-all disabled:opacity-35 disabled:cursor-not-allowed hover:text-foreground hover:bg-muted/50 active:scale-95';
-
   return (
     <nav aria-label="Pagination" className="mt-6 space-y-2.5">
 
       {/* ═══════════ MOBILE: single compact row ═══════════ */}
       <div className="sm:hidden flex items-center gap-2 rounded-xl bg-card depth-top px-3 py-2.5">
         {/* Prev */}
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
+          iconOnly
           onClick={() => onPageChange(page - 1)}
           disabled={!hasPrev}
           aria-label="Previous page"
-          className={btnBase}
+          className="text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="w-4 h-4" />
-        </button>
+        </Button>
 
         {/* Center: range + page indicator */}
         <div className="flex-1 flex items-center justify-center gap-1.5 min-w-0">
@@ -75,14 +77,17 @@ const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
         </div>
 
         {/* Next */}
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
+          iconOnly
           onClick={() => onPageChange(page + 1)}
           disabled={!hasNext}
           aria-label="Next page"
-          className={btnBase}
+          className="text-muted-foreground hover:text-foreground"
         >
           <ChevronRight className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Mobile: rows per page — compact inline */}
@@ -134,24 +139,30 @@ const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
         {!isAll && (
           <div className="flex items-center gap-1.5">
             {/* First page */}
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
               onClick={() => onPageChange(1)}
               disabled={!hasPrev}
               aria-label="First page"
-              className={btnBase}
+              className="text-muted-foreground hover:text-foreground"
             >
               <ChevronsLeft className="w-4 h-4" />
-            </button>
+            </Button>
 
             {/* Previous */}
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
               onClick={() => onPageChange(page - 1)}
               disabled={!hasPrev}
               aria-label="Previous page"
-              className={btnBase}
+              className="text-muted-foreground hover:text-foreground"
             >
               <ChevronLeft className="w-4 h-4" />
-            </button>
+            </Button>
 
             {/* Page numbers */}
             <div className="flex items-center gap-1" aria-label={`Page ${page} of ${pages}`}>
@@ -161,42 +172,50 @@ const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
                     &hellip;
                   </span>
                 ) : (
-                  <button
+                  <Button
                     key={num}
+                    variant={num === page ? 'secondary' : 'ghost'}
+                    size="sm"
                     onClick={() => onPageChange(num)}
                     aria-label={`Go to page ${num}`}
                     aria-current={num === page ? 'page' : undefined}
-                    className={`inline-flex items-center justify-center min-w-[32px] h-8 px-2 rounded-[var(--btn-radius-sm)] text-xs font-semibold transition-all active:scale-95 ${
+                    className={
                       num === page
-                        ? 'bg-[var(--accent-subtle)] text-foreground [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0 focus-visible:outline-offset-2'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
-                    }`}
+                        ? 'min-w-[32px] px-2 [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0 focus-visible:outline-offset-2'
+                        : 'min-w-[32px] px-2 text-muted-foreground hover:text-foreground'
+                    }
                   >
                     {num}
-                  </button>
+                  </Button>
                 )
               )}
             </div>
 
             {/* Next */}
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
               onClick={() => onPageChange(page + 1)}
               disabled={!hasNext}
               aria-label="Next page"
-              className={btnBase}
+              className="text-muted-foreground hover:text-foreground"
             >
               <ChevronRight className="w-4 h-4" />
-            </button>
+            </Button>
 
             {/* Last page */}
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
               onClick={() => onPageChange(pages)}
               disabled={!hasNext}
               aria-label="Last page"
-              className={btnBase}
+              className="text-muted-foreground hover:text-foreground"
             >
               <ChevronsRight className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         )}
       </div>

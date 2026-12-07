@@ -7,7 +7,7 @@ import {
   HiOutlinePencilSquare,
 } from 'react-icons/hi2';
 import apiClient from '@/services/api/client/apiClient';
-import { Button, Avatar, MemberSelect } from '@/shared/components/ui';
+import { Button, Avatar, MemberSelect, Checkbox } from '@/shared/components/ui';
 import { cn } from '@/core/utils/helpers/string.helper';
 import { isPositiveCurrencyAmount } from '@/core/utils/helpers/currency.helper';
 import { hasValidMarketItems, MARKET_ITEMS_ERROR } from '../../marketValidation';
@@ -328,19 +328,13 @@ export const MarketForm = ({
             </span>
             {isAdmin && (
               <div className="flex items-center gap-2">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)] cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={entries.length > 0 && selectedEntryIds.size === entries.length}
-                    ref={(el) => {
-                      if (el) el.indeterminate = selectedEntryIds.size > 0 && selectedEntryIds.size < entries.length;
-                    }}
-                    onChange={handleSelectAll}
-                    disabled={entries.length === 0}
-                    className="w-4 h-4 rounded-[4px] border-[var(--border-contrast)] accent-[var(--brand)] cursor-pointer"
-                  />
-                  <span>Select all ({entries.length})</span>
-                </label>
+                <Checkbox
+                  checked={entries.length > 0 && selectedEntryIds.size === entries.length}
+                  indeterminate={selectedEntryIds.size > 0 && selectedEntryIds.size < entries.length}
+                  onChange={handleSelectAll}
+                  disabled={entries.length === 0}
+                  label={`Select all (${entries.length})`}
+                />
               </div>
             )}
           </div>
@@ -382,11 +376,10 @@ export const MarketForm = ({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     {isAdmin && (
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={isSelected}
                         onChange={() => handleToggleSelectEntry(entry._id)}
-                        className="w-3.5 h-3.5 rounded-[3px] border-[var(--border-contrast)] accent-[var(--brand)] cursor-pointer shrink-0"
+                        aria-label={`Select ${userName}`}
                       />
                     )}
                     <span className="font-semibold text-[var(--text-primary)] truncate max-w-[110px] sm:max-w-[140px]">

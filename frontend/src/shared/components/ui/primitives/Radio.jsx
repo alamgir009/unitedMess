@@ -91,10 +91,10 @@ export const Radio = forwardRef(({
         <div
           aria-hidden="true"
           className={cn(
-            'w-5 h-5 rounded-full border transition-all duration-[var(--duration-fast,120ms)] ease-out pointer-events-none',
+            'w-5 h-5 rounded-full border-[1.5px] transition-all duration-[var(--duration-fast,120ms)] ease-out pointer-events-none',
             'flex items-center justify-center',
             'border-[var(--input-border)] bg-[var(--input-bg)]',
-            'group-hover:border-[var(--input-border-hover)]',
+            '[@media(hover:hover)]:group-hover:border-[var(--input-border-hover)]',
             // Focus ring
             'control-focus-indicator peer-focus-visible:transition-none',
             isChecked && 'border-[var(--brand)]',

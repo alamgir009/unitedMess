@@ -68,7 +68,7 @@ export default function AnalyticsPage() {
             <div className="flex flex-col items-start sm:items-end gap-2">
                 <div className="flex flex-wrap items-start gap-2">
                     <ReportActions report={report} memberId={member._id} enabled={enabled} />
-                    <Button variant="secondary" className="min-h-[44px]" onClick={refresh} disabled={!enabled || query.isFetching}><RefreshCw size={16} aria-hidden="true" />Refresh reports</Button>
+                    <Button variant="secondary" onClick={refresh} disabled={!enabled || query.isFetching}><RefreshCw size={16} aria-hidden="true" />Refresh reports</Button>
                 </div>
                 <p role="status" className="text-xs analytics-secondary min-h-4" aria-live="polite">{query.isFetching && data ? 'Refreshing in background…' : query.fulfilledTimeStamp && data ? `Updated ${new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata' }).format(query.fulfilledTimeStamp)} IST` : ''}</p>
             </div>
@@ -84,10 +84,10 @@ export default function AnalyticsPage() {
         </section>
         {loading ? <Skeleton /> : error && !data ? <section role="alert" className="analytics-panel p-6 space-y-4">
             <h2 className="font-semibold">{failure.status === 403 ? '403 — Access denied' : 'Report unavailable'}</h2><p className="text-sm analytics-secondary">{error}</p>
-            <div className="flex flex-wrap gap-3">{enabled && <button type="button" className="analytics-button" onClick={refresh}>Retry report</button>}
-                {member._id && <button type="button" className="analytics-button" onClick={() => changeMember(ALL_MEMBERS)}>Clear member filter</button>}</div>
+            <div className="flex flex-wrap gap-3">{enabled && <Button type="button" variant="outline" onClick={refresh}>Retry report</Button>}
+                {member._id && <Button type="button" variant="outline" onClick={() => changeMember(ALL_MEMBERS)}>Clear member filter</Button>}</div>
         </section> : data && <>
-            {error && <div role="alert" className="analytics-panel p-4 flex flex-wrap items-center justify-between gap-3"><p className="text-sm analytics-secondary">Couldn’t refresh. Showing the last successful report. {error}</p><button type="button" className="analytics-button" onClick={refresh} disabled={query.isFetching}>Retry report</button></div>}
+            {error && <div role="alert" className="analytics-panel p-4 flex flex-wrap items-center justify-between gap-3"><p className="text-sm analytics-secondary">Couldn’t refresh. Showing the last successful report. {error}</p><Button type="button" variant="outline" onClick={refresh} disabled={query.isFetching}>Retry report</Button></div>}
             <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="font-semibold">{monthLabel(month.month)}</h2><p className="text-xs analytics-secondary">{member.name} · through {data.asOf} · IST</p></div>
             <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Metric label={isMarket ? 'Market spending' : 'Estimated meal amount'} value={formatMoney(month.amount)} note={isMarket ? 'Logged purchases only' : 'Own meals + guest meals'} />

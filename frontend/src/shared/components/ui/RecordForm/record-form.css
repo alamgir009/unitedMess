@@ -20,7 +20,6 @@
     font-size: var(--control-font-size);
     line-height: 20px;
     caret-color: var(--brand);
-    outline: none;
     transition: border-color var(--duration-fast) var(--ease-out);
 }
 
@@ -37,11 +36,13 @@
     padding-left: 36px;
 }
 
-.record-field:hover:not(:disabled) {
-    border-color: var(--border-strong);
+@media (hover: hover) {
+    .record-field:hover:not(:disabled):not([aria-invalid="true"]) {
+        border-color: var(--input-border-hover);
+    }
 }
 
-.record-field:focus {
+.record-field:focus-visible {
     border-color: var(--focus);
     outline: var(--focus-width) solid var(--focus);
     outline-offset: var(--focus-offset);
@@ -66,7 +67,7 @@
 }
 
 textarea.record-field {
-    min-height: 88px;
+    min-height: 96px;
     resize: vertical;
 }
 
@@ -98,7 +99,7 @@ textarea.record-field {
     min-height: 48px;
     height: 48px;
     padding: 0 16px;
-    border-radius: var(--radius-md);
+    border-radius: var(--btn-radius-lg);
     font-size: 14px;
     line-height: 20px;
     white-space: normal;
@@ -107,7 +108,7 @@ textarea.record-field {
 .record-payment-flow .btn {
     min-height: 48px;
     height: 48px;
-    border-radius: var(--radius-md);
+    border-radius: var(--btn-radius-lg);
 }
 
 .record-form-pair {

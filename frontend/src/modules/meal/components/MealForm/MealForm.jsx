@@ -7,7 +7,7 @@ import {
   HiOutlinePencilSquare,
 } from 'react-icons/hi2';
 import apiClient from '@/services/api/client/apiClient';
-import { Button, Avatar, MemberSelect, GuestMealField } from '@/shared/components/ui';
+import { Button, Avatar, MemberSelect, GuestMealField, Select, Checkbox } from '@/shared/components/ui';
 import { cn } from '@/core/utils/helpers/string.helper';
 import MealTypeSelector from './MealTypeSelector';
 
@@ -392,19 +392,13 @@ export const MealForm = ({
             </span>
             {isAdmin && (
               <div className="flex items-center gap-2">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-primary)] cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={entries.length > 0 && selectedEntryIds.size === entries.length}
-                    ref={(el) => {
-                      if (el) el.indeterminate = selectedEntryIds.size > 0 && selectedEntryIds.size < entries.length;
-                    }}
-                    onChange={handleSelectAll}
-                    disabled={entries.length === 0 || isBulkActing}
-                    className="w-4 h-4 rounded-[4px] border-[var(--border-contrast)] accent-[var(--brand)] cursor-pointer"
-                  />
-                  <span>Select all ({entries.length})</span>
-                </label>
+                <Checkbox
+                  checked={entries.length > 0 && selectedEntryIds.size === entries.length}
+                  indeterminate={selectedEntryIds.size > 0 && selectedEntryIds.size < entries.length}
+                  onChange={handleSelectAll}
+                  disabled={entries.length === 0 || isBulkActing}
+                  label={`Select all (${entries.length})`}
+                />
               </div>
             )}
           </div>
@@ -416,17 +410,20 @@ export const MealForm = ({
                 {selectedEntryIds.size} selected
               </span>
               <div className="flex items-center gap-1.5">
-                <select
-                  value={bulkActionType}
-                  onChange={(e) => setBulkActionType(e.target.value)}
-                  className="h-8 px-2 text-xs rounded-[6px] border border-[var(--border-contrast)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
-                >
-                  <option value="">Set type…</option>
-                  <option value="both">Both (2)</option>
-                  <option value="day">Day (1)</option>
-                  <option value="night">Night (1)</option>
-                  <option value="off">Off (0)</option>
-                </select>
+                <div className="w-32">
+                  <Select
+                    size="sm"
+                    value={bulkActionType}
+                    onChange={(e) => setBulkActionType(e.target.value)}
+                    aria-label="Bulk meal type"
+                  >
+                    <option value="">Set type…</option>
+                    <option value="both">Both (2)</option>
+                    <option value="day">Day (1)</option>
+                    <option value="night">Night (1)</option>
+                    <option value="off">Off (0)</option>
+                  </Select>
+                </div>
                 {bulkActionType && (
                   <Button
                     size="sm"
@@ -478,11 +475,9 @@ export const MealForm = ({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     {isAdmin && (
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={isSelected}
                         onChange={() => handleToggleSelectEntry(entry._id)}
-                        className="w-4 h-4 rounded-[4px] border-[var(--border-contrast)] accent-[var(--brand)] cursor-pointer"
                         aria-label={`Select ${userName}`}
                       />
                     )}

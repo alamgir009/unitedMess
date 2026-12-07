@@ -15,8 +15,8 @@ const SearchBar = ({
 }) => {
   return (
   <div className="group relative flex flex-col rounded-lg surface-elevated depth-top overflow-hidden transition-shadow duration-150">
-    <div className="flex flex-row items-center gap-2 p-2.5">
-      <div className="flex-1">
+    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5">
+      <div className="flex-1 min-w-0">
         <Input
           type="text"
           placeholder={placeholder}
@@ -66,7 +66,7 @@ const SearchBar = ({
           <button
             onClick={onClearFilters}
             aria-label="Clear all filters"
-            className="touch-target h-10 px-3 rounded-lg bg-destructive/10 text-destructive text-xs font-bold hover:bg-destructive/20 transition-all flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="touch-target h-10 px-3 rounded-lg bg-destructive/10 text-destructive text-xs font-bold hover:bg-destructive/20 transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Clear</span>
@@ -78,12 +78,14 @@ const SearchBar = ({
     <div
       inert={showFilters ? undefined : ''}
       aria-hidden={!showFilters || undefined}
-      className={`overflow-hidden transition-all duration-300 ease-out ${
-        showFilters ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
+      className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+        showFilters ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
       }`}
     >
-      <div className="p-3">
-        {children}
+      <div className="overflow-hidden">
+        <div className="p-3">
+          {children}
+        </div>
       </div>
     </div>
   </div>

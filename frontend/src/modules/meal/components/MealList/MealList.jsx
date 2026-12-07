@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback } from 'react';
 import {
     HiOutlineSun,
     HiOutlineMoon,
@@ -12,10 +12,8 @@ import {
     HiOutlineUser,
     HiOutlineEnvelope,
     HiOutlineSquares2X2,
-    HiOutlineCheck,
-    HiOutlineMinus,
 } from 'react-icons/hi2';
-import { Button } from '@/shared/components/ui';
+import { Button, Checkbox as SharedCheckbox } from '@/shared/components/ui';
 import { formatSmartDateTime } from '@/core/utils/helpers/date.helper';
 
 const TYPE = {
@@ -45,40 +43,16 @@ const TYPE = {
     },
 };
 
-const Checkbox = React.memo(({ checked, indeterminate, onChange, 'aria-label': ariaLabel, stopPropagation }) => {
-    const ref = useRef(null);
-
-    React.useEffect(() => {
-        if (ref.current) ref.current.indeterminate = indeterminate;
-    }, [indeterminate]);
-
-    const handleClick = useCallback((e) => {
-        if (stopPropagation) e.stopPropagation();
-        onChange?.(e);
-    }, [onChange, stopPropagation]);
-
-    return (
-        <button
-            ref={ref}
-            type="button"
-            role="checkbox"
-            aria-checked={indeterminate ? 'mixed' : checked}
+const Checkbox = React.memo(({ checked, indeterminate, onChange, 'aria-label': ariaLabel, stopPropagation }) => (
+    <span onClick={(e) => { if (stopPropagation) e.stopPropagation(); }} className="inline-flex shrink-0">
+        <SharedCheckbox
+            checked={checked}
+            indeterminate={indeterminate}
+            onChange={onChange}
             aria-label={ariaLabel}
-            onClick={handleClick}
-            className={`relative flex items-center justify-center w-4 h-4 shrink-0 rounded border-2 transition-all duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
-                checked || indeterminate
-                    ? 'border-primary bg-primary'
-                    : 'border-border/60 bg-card hover:border-primary/70'
-            }`}
-        >
-            {indeterminate ? (
-                <HiOutlineMinus className="w-3 h-3 text-white" strokeWidth={3} />
-            ) : checked ? (
-                <HiOutlineCheck className="w-3 h-3 text-white" strokeWidth={3} />
-            ) : null}
-        </button>
-    );
-});
+        />
+    </span>
+));
 Checkbox.displayName = 'Checkbox';
 
 const MealCard = React.memo(React.forwardRef(({ meal, onEdit, onDelete, isAdmin, isSelected, onToggleSelect }, ref) => {
@@ -91,8 +65,8 @@ const MealCard = React.memo(React.forwardRef(({ meal, onEdit, onDelete, isAdmin,
     }, [onToggleSelect, meal._id]);
 
     const handleCardClick = useCallback((e) => {
-        // Only toggle when clicking the card body, not buttons/inputs
-        if (e.target.closest('button, input, a')) return;
+        // Only toggle when clicking the card body, not buttons/inputs/labels
+        if (e.target.closest('button, input, a, label')) return;
         onToggleSelect(meal._id);
     }, [onToggleSelect, meal._id]);
 

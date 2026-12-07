@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Combobox, ComboboxInput, ComboboxButton, ComboboxOptions, ComboboxOption } from '@headlessui/react';
 import { Check, ChevronDown, Users, X } from 'lucide-react';
+import Button from '@/shared/components/ui/Button/Button';
 import { analyticsApi, useGetAnalyticsMembersQuery } from '../store/analytics.api';
 import { ALL_MEMBERS } from '../store/analytics.slice';
 import { useAnalyticsIdentity } from '../hooks/useAnalyticsSession';
@@ -36,8 +37,8 @@ const MemberFilter = memo(function MemberFilter({ value, onChange }) {
                 <ComboboxInput id="analytics-member" className="analytics-input analytics-member-input w-full" displayValue={(member) => member?.name || 'All members'}
                     onChange={(event) => { setActive(true); setSearch(event.target.value); }}
                     onKeyDown={(event) => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') setActive(true); }} maxLength={100} autoComplete="off" placeholder="Search name or email" />
-                <div className="absolute right-0 flex">
-                    {value._id && <button type="button" className="analytics-icon-button" aria-label="Clear member filter" onClick={() => { onChange(ALL_MEMBERS); setSearch(''); }}><X size={16} /></button>}
+                <div className="absolute right-0 flex items-center">
+                    {value._id && <Button type="button" variant="ghost" size="sm" iconOnly className="w-10 h-10 min-h-0 min-w-0 text-[var(--text-secondary)] hover:text-[var(--analytics-primary)] hover:bg-transparent" aria-label="Clear member filter" onClick={() => { onChange(ALL_MEMBERS); setSearch(''); }}><X size={16} aria-hidden="true" /></Button>}
                     <ComboboxButton className="analytics-icon-button" aria-label="Show active members" onClick={() => setActive(true)}><ChevronDown size={16} className="analytics-select-chevron" /></ComboboxButton>
                 </div>
             </div>
@@ -52,7 +53,7 @@ const MemberFilter = memo(function MemberFilter({ value, onChange }) {
                 <div className="px-3 py-2 text-xs analytics-secondary" role="status">
                     {loading || search.trim() !== query ? 'Searching active members…' : error ? 'Members could not be loaded.' : members.length === 0 ? 'No matching active members.' : 'Search by name or email. Up to 50 matches.'}
                 </div>
-                {error && enabled && <button type="button" className="analytics-button m-2" onClick={() => result.refetch()}>Retry member search</button>}
+                {error && enabled && <Button type="button" variant="outline" size="sm" className="m-2" onClick={() => result.refetch()}>Retry member search</Button>}
             </ComboboxOptions>
         </Combobox>
     </div>;

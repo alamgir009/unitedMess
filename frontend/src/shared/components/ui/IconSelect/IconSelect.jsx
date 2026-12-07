@@ -9,11 +9,11 @@ const DROPDOWN_MAX_H = 208;
 const DROPDOWN_MARGIN = 3;
 
 const inputBase =
-  'w-full h-11 min-h-[44px] px-3 py-2 rounded-[var(--btn-radius-sm)] border border-[var(--input-border)] ' +
+  'w-full box-border h-[var(--control-height-md)] px-3 py-0 rounded-[var(--radius-md)] border border-[var(--input-border)] ' +
   'bg-[var(--input-bg)] ' +
-  'focus:ring-2 focus:ring-[var(--brand)] focus:border-[var(--brand)] ' +
-  'outline-none transition-all duration-150 ' +
-  'text-[16px] sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] ' +
+  'focus-visible:border-[var(--input-border-focus)] ' +
+  'transition-colors duration-150 ' +
+  'text-[16px] sm:text-sm sm:leading-5 text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] ' +
   '[@media(hover:hover)]:hover:border-[var(--input-border-hover)]';
 
 const inputDisabled = 'opacity-60 cursor-not-allowed pointer-events-none select-none';
@@ -142,7 +142,7 @@ const IconSelect = ({ name, value, onChange, options, disabled = false, placehol
         'fixed z-[9999] overflow-hidden p-1',
         variant === 'record'
           ? 'record-field-menu'
-          : 'rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-popover text-popover-foreground border border-[color:var(--popover-border)] shadow-elevation-3',
+          : 'rounded-[calc(var(--radius-md)_+_var(--space-1))] bg-popover text-popover-foreground border border-[color:var(--popover-border)] shadow-elevation-3',
         'overflow-y-auto overscroll-contain',
         '[scrollbar-width:thin] [scrollbar-color:var(--border-strong)_transparent]',
         '[&::-webkit-scrollbar]:w-1.5',
@@ -160,7 +160,7 @@ const IconSelect = ({ name, value, onChange, options, disabled = false, placehol
           onClick={() => pick(opt.value)}
           onMouseEnter={() => setHighlightedIndex(idx)}
           className={cn(
-            'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[var(--btn-radius-sm)] text-sm transition-colors duration-100',
+            'w-full min-h-[var(--control-height-md)] flex items-center gap-2.5 px-3 py-2 rounded-[var(--radius-md)] text-sm transition-colors duration-100',
             value === opt.value
               ? 'bg-[var(--accent-subtle)] text-[var(--brand)] font-medium [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0'
               : highlightedIndex === idx
