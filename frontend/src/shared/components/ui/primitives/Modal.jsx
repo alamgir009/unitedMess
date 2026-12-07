@@ -246,7 +246,7 @@ export const Modal = ({
         'relative w-full modal-gpu',
         !useSheet && sizeMap[size],
         'bg-[var(--bg-elevated)] border border-[var(--border-default)]',
-        'focus:outline-none flex flex-col overflow-hidden',
+        'flex flex-col overflow-hidden',
         useSheet
           ? 'rounded-t-[var(--radius-2xl)] shadow-xl animate-fade-in-up'
           : 'rounded-[var(--radius-xl)] shadow-xl modal-animate',
@@ -309,7 +309,7 @@ export const Modal = ({
                 onClick={requestClose}
                 disabled={isBusy}
                 aria-label="Close dialog"
-                className="grid h-11 w-11 place-items-center rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors focus-visible:outline-none focus-visible:ring-[var(--focus-width,2px)] focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2"
+                className="grid h-11 w-11 place-items-center rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path d="M6 18L18 6M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />

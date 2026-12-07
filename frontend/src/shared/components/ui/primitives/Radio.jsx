@@ -96,7 +96,7 @@ export const Radio = forwardRef(({
             'border-[var(--input-border)] bg-[var(--input-bg)]',
             'group-hover:border-[var(--input-border-hover)]',
             // Focus ring
-            'peer-focus-visible:ring-[var(--focus-width,2px)] peer-focus-visible:ring-[var(--focus)] peer-focus-visible:ring-offset-[var(--focus-offset,2px)] peer-focus-visible:ring-offset-[var(--bg-elevated)]',
+            'control-focus-indicator peer-focus-visible:transition-none',
             isChecked && 'border-[var(--brand)]',
             isDisabled && 'bg-[var(--input-bg-disabled)] border-[var(--input-border)]',
           )}

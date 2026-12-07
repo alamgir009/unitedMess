@@ -241,7 +241,7 @@ const UpiDisplay = memo(({ upiConfig, qrCodeError, onCopy, onQrError }) => {
     return (
       <div className="text-center py-6">
         <p className="text-sm text-muted-foreground">UPI config not available.</p>
-        <p className="text-xs text-muted-foreground/60 mt-0.5">Please contact your admin.</p>
+        <p className="text-xs text-muted-foreground mt-0.5">Please contact your admin.</p>
       </div>
     );
   }
@@ -272,7 +272,7 @@ const UpiDisplay = memo(({ upiConfig, qrCodeError, onCopy, onQrError }) => {
             <HiOutlinePhoto className="w-6 h-6 text-muted-foreground" />
           </div>
           <p className="text-sm text-muted-foreground">QR code not available</p>
-          <p className="text-xs text-muted-foreground/60 mt-0.5">Use UPI ID below to pay</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Use UPI ID below to pay</p>
         </div>
       )}
 
@@ -297,7 +297,7 @@ const UpiDisplay = memo(({ upiConfig, qrCodeError, onCopy, onQrError }) => {
       </div>
 
       <div className="flex items-center justify-center gap-3 pt-3.5 border-t border-border/40 select-none">
-        <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/40">Secured by</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Secured by</span>
         <UpiLogo className="h-3.5 w-auto text-[#1C1C1C] dark:text-white opacity-40 dark:opacity-60 hover:opacity-90 transition-opacity duration-200" aria-hidden="true" />
         <span className="h-2.5 w-[1px] bg-border/40" />
         <NpciLogo className="h-3.5 w-auto text-[#1C1C1C] dark:text-white opacity-40 dark:opacity-60 hover:opacity-90 transition-opacity duration-200" aria-hidden="true" />
@@ -342,7 +342,7 @@ const AdminUpiForm = memo(({
     </div>
     <div className="space-y-1.5">
       <label className="text-xs font-semibold text-foreground">QR Code Image</label>
-      <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border hover:border-primary/50 rounded-xl cursor-pointer bg-muted/20 hover:bg-muted/40 transition-colors group">
+      <label className="control-focus-indicator relative flex flex-col items-center justify-center w-full h-32 border border-dashed border-[var(--input-border)] rounded-xl cursor-pointer bg-muted/20 [@media(hover:hover)]:hover:border-[var(--input-border-hover)] hover:bg-muted/40 transition-colors group">
         <div className="flex flex-col items-center justify-center py-4 text-center px-4">
           <div className="p-2.5 rounded-xl bg-muted/50 text-muted-foreground group-hover:text-primary transition-colors mb-2">
             <HiOutlinePhoto className="w-6 h-6" />
@@ -350,9 +350,9 @@ const AdminUpiForm = memo(({
           <p className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors truncate max-w-[260px]">
             {qrFile ? qrFile.name : 'Upload QR Image'}
           </p>
-          <p className="text-xs text-muted-foreground/60 mt-0.5">PNG, JPG up to 5MB</p>
+          <p className="text-xs text-muted-foreground mt-0.5">PNG, JPG up to 5MB</p>
         </div>
-        <input type="file" accept="image/*" onChange={(e) => onQrFileChange(e.target.files[0])} className="hidden" />
+        <input type="file" aria-label="QR Code Image" accept="image/*" onChange={(e) => onQrFileChange(e.target.files[0])} className="sr-only" />
       </label>
     </div>
     <div className="flex gap-3 pt-2">
@@ -763,7 +763,7 @@ const PaymentFlowModal = ({ isOpen, onClose, isAdmin, activeInvoiceMonth, onRazo
                           ))}
                         </div>
                         {excludedMonths.length > 0 && (
-                          <p className="text-[11px] text-muted-foreground/70 px-1 leading-relaxed">
+                          <p className="text-xs text-muted-foreground px-1 leading-relaxed">
                             Not included:{' '}
                             {excludedMonths
                               .map((m) =>
@@ -802,7 +802,7 @@ const PaymentFlowModal = ({ isOpen, onClose, isAdmin, activeInvoiceMonth, onRazo
                     </div>
 
                     <Button
-                      variant="elevated"
+                      variant="primary"
                       size="lg"
                       fullWidth
                       onClick={() => setPayStep(2)}
@@ -871,7 +871,7 @@ const PaymentFlowModal = ({ isOpen, onClose, isAdmin, activeInvoiceMonth, onRazo
                         Pay ₹{fmt(totalAmountWithFee)}
                       </Button>
 
-                      <div className="flex items-center justify-center gap-5 text-[11px] text-muted-foreground/70 pt-2 border-t border-border/30">
+                      <div className="flex items-center justify-center gap-5 text-xs text-muted-foreground pt-2 border-t border-border/30">
                         <span className="flex items-center gap-1.5"><HiOutlineCreditCard className="w-3.5 h-3.5" /> Cards</span>
                         <span className="flex items-center gap-1.5"><HiOutlineDevicePhoneMobile className="w-3.5 h-3.5" /> UPI</span>
                         <span className="flex items-center gap-1.5"><HiOutlineBanknotes className="w-3.5 h-3.5" /> Netbanking</span>
@@ -1000,7 +1000,7 @@ const PaymentFlowModal = ({ isOpen, onClose, isAdmin, activeInvoiceMonth, onRazo
                             </div>
                           )}
                           {utr.length === 0 && (
-                            <div className="flex items-center gap-2 text-[11px] text-muted-foreground/60">
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
                               <HiOutlineShieldCheck className="w-3.5 h-3.5" />
                               <span>UTR must be exactly 12 digits</span>
                             </div>

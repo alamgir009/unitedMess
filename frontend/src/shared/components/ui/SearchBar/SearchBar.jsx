@@ -76,6 +76,8 @@ const SearchBar = ({
     </div>
 
     <div
+      inert={showFilters ? undefined : ''}
+      aria-hidden={!showFilters || undefined}
       className={`overflow-hidden transition-all duration-300 ease-out ${
         showFilters ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
       }`}

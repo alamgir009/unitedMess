@@ -120,10 +120,11 @@
   }
 
   /* ─── Focus Ring ─── */
-  :focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
-    border-radius: var(--radius-sm);
+  :focus-visible,
+  .peer:focus-visible ~ .control-focus-indicator,
+  .control-focus-indicator:is(:has(> input:focus-visible)) {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
   }
 
   /* ─── Skip navigation ─── */
@@ -179,13 +180,13 @@
     :root {
       --border-default: hsl(215.4 16.3% 46.9%);
       --border-strong: hsl(215 14.3% 34.1%);
-      --text-muted: hsl(215.4 16.3% 46.9%);
+      --text-muted: var(--text-secondary);
       --text-disabled: hsl(215 20.2% 65.1%);
     }
     html.dark {
       --border-default: hsl(215 14.3% 34.1%);
       --border-strong: hsl(215.4 16.3% 46.9%);
-      --text-muted: hsl(215 20.2% 65.1%);
+      --text-muted: var(--text-secondary);
       --text-disabled: hsl(215.4 16.3% 46.9%);
     }
     :focus-visible {
@@ -366,7 +367,6 @@
       border-color var(--duration-fast) var(--ease-out),
       box-shadow var(--duration-fast) var(--ease-out),
       background var(--duration-fast) var(--ease-out);
-    outline: none;
     -webkit-appearance: none;
   }
   html.dark .input-base {

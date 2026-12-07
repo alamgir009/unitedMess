@@ -50,8 +50,7 @@ export const Checkbox = forwardRef(({
             'flex items-center justify-center',
             'border-[var(--input-border)] bg-[var(--input-bg)]',
             'group-hover:border-[var(--input-border-hover)]',
-            // Focus ring on peer-focus-visible
-            'peer-focus-visible:ring-[var(--focus-width,2px)] peer-focus-visible:ring-[var(--focus)] peer-focus-visible:ring-offset-[var(--focus-offset,2px)] peer-focus-visible:ring-offset-[var(--bg-elevated)]',
+            'control-focus-indicator peer-focus-visible:transition-none',
             (checked || indeterminate) && 'bg-[var(--brand)] border-[var(--brand)] text-[var(--text-on-brand)]',
             error && 'border-[var(--danger-text)]',
             disabled && 'bg-[var(--input-bg-disabled)] border-[var(--input-border)] text-[var(--text-disabled)]',

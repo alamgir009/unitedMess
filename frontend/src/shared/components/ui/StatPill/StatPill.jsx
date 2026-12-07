@@ -39,7 +39,7 @@ const StatPill = React.memo(({ icon: Icon, label, value, color, trend, compact, 
         )}
       </div>
       {sublabel && (
-        <p className="text-[10px] text-muted-foreground/60 truncate mt-0.5">{sublabel}</p>
+        <p className="text-xs text-muted-foreground truncate mt-0.5">{sublabel}</p>
       )}
     </div>
 

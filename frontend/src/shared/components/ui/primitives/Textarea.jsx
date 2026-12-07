@@ -12,18 +12,18 @@ export const textareaVariants = {
     'placeholder:text-[var(--text-muted)]',
     'transition-colors duration-[var(--duration-fast,120ms)] ease-out',
     'caret-[var(--brand)] min-h-[96px] py-2.5 px-3 resize-y',
-    'focus:outline-none focus-visible:outline-none focus-visible:ring-[var(--focus-width,2px)] focus-visible:ring-[var(--focus)] focus-visible:ring-offset-[var(--focus-offset,2px)] focus-visible:ring-offset-[var(--bg-elevated)]',
+    'focus-visible:aria-[invalid=false]:border-[var(--input-border-focus)]',
     'disabled:bg-[var(--input-bg-disabled)] disabled:text-[var(--text-disabled)] disabled:cursor-not-allowed disabled:opacity-75',
     'read-only:bg-[var(--bg-subtle)] read-only:text-[var(--text-secondary)] read-only:cursor-default',
   ),
   variants: {
-    default: 'bg-[var(--input-bg)] border-[var(--input-border)] hover:border-[var(--input-border-hover)]',
-    filled: 'bg-[var(--bg-surface)] border-transparent hover:border-[var(--input-border)] focus:bg-[var(--input-bg)]',
-    record: 'bg-[var(--bg-muted)] border-[var(--border-default)] hover:border-[var(--border-strong)]',
+    default: 'bg-[var(--input-bg)] border-[var(--input-border)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)]',
+    filled: 'bg-[var(--bg-surface)] border-[var(--input-border)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)] focus:bg-[var(--input-bg)]',
+    record: 'bg-[var(--bg-muted)] border-[var(--input-border)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)]',
   },
   states: {
-    error: 'border-[var(--input-border-error)] focus-visible:ring-[var(--danger-text)] text-[var(--text-primary)]',
-    success: 'border-[var(--success-border)] focus-visible:ring-[var(--success-text)]',
+    error: 'border-[var(--input-border-error)] text-[var(--text-primary)]',
+    success: 'border-[var(--success-border)]',
   },
 };
 

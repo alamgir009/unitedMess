@@ -48,7 +48,6 @@ export const Switch = forwardRef(({
         onKeyDown={handleKeyDown}
         className={cn(
           'relative inline-flex items-center shrink-0 w-11 h-6 p-0.5 rounded-full border transition-colors duration-[var(--duration-fast,120ms)] ease-out',
-          'focus:outline-none focus-visible:outline-none focus-visible:ring-[var(--focus-width,2px)] focus-visible:ring-[var(--focus)] focus-visible:ring-offset-[var(--focus-offset,2px)] focus-visible:ring-offset-[var(--bg-elevated)]',
           checked
             ? 'bg-[var(--brand)] border-[var(--brand)]'
             : 'bg-[var(--input-bg)] border-[var(--input-border)] group-hover:border-[var(--input-border-hover)]',

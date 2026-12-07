@@ -38,7 +38,7 @@ html.dark {
   --text-primary: hsl(216 12% 95%);       /* #F0F2F5 — 8.7:1 on #1E222C */
   --text-secondary: hsl(216 10% 72%);     /* #B0B8C8 — 7.2:1 on #1E222C */
   --text-tertiary: hsl(216 10% 55%);      /* #7E8A9E — 4.8:1 decorative */
-  --text-muted: hsl(216 10% 57%);
+  --text-muted: hsl(var(--muted-foreground));
   --text-disabled: hsl(228 11% 28%);      /* #363E50 */
   --text-on-brand: hsl(0 0% 100%);        /* #FFFFFF */
   --text-inverse: hsl(210 40% 98%);       /* #F8FAFC */
@@ -91,8 +91,8 @@ html.dark {
   /* ── Component inputs ── */
   --input-bg: hsl(222 18% 9%);            /* #13161C — recessed input well */
   --input-bg-disabled: hsl(225 12% 8%);   /* #111419 */
-  --input-border: hsl(224 12% 20%);       /* #282E3A — visible border */
-  --input-border-hover: hsl(228 11% 28%); /* #363E50 */
+  --input-border: var(--border-contrast);
+  --input-border-hover: var(--border-contrast-hover);
   --input-border-focus: hsl(217 91% 62%); /* #3B82F6 */
   --input-border-error: hsl(0 84% 60%);   /* #EF4444 */
 
@@ -137,7 +137,7 @@ html.dark {
   --secondary: 222 16% 12%;
   --secondary-foreground: 216 10% 80%;
   --muted: 222 16% 12%;
-  --muted-foreground: 216 10% 55%;
+  --muted-foreground: 216 10% 59%;
   --accent: 217 44% 16%;
   --accent-foreground: 217 91% 62%;
   --destructive: 0 84% 60%;
