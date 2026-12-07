@@ -77,7 +77,7 @@ const showUpdateToast = (source, newVersion, commit) => {
                 border: '1px solid hsl(var(--border))',
                 borderRadius: '12px',
                 padding: '12px 16px',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+                boxShadow: 'var(--shadow-lg)',
                 maxWidth: 'calc(100vw - 32px)',
             },
         }

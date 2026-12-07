@@ -11,12 +11,12 @@ const Card = forwardRef(({
   ...props
 }, ref) => {
   const variants = {
-    default: 'surface-elevated text-card-foreground border border-border card-base',
-    glass: 'bg-[var(--surface-elevated)]/80 text-foreground border border-border rounded-lg',
-    elevated: 'surface-elevated text-card-foreground border border-border card-elevated',
-    flat: 'surface-raised text-foreground border border-muted rounded-lg',
-    bordered: 'bg-transparent text-foreground border-2 border-border rounded-lg',
-    premium: 'surface-elevated text-card-foreground border border-strong card-premium',
+    default: 'card-base text-card-foreground',
+    glass: 'card-base bg-[var(--surface-elevated)]/80 text-foreground',
+    elevated: 'card-elevated text-card-foreground',
+    flat: 'card-flat text-foreground',
+    bordered: 'card-base text-foreground',
+    premium: 'card-premium text-card-foreground',
   };
 
   const paddings = {
@@ -28,11 +28,11 @@ const Card = forwardRef(({
   };
 
   const interactiveStyles = interactive
-    ? 'card-interactive hover:-translate-y-0.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+    ? 'card-interactive hover:-translate-y-0.5 cursor-pointer'
     : '';
 
   const selectedStyle = selected
-    ? 'ring-2 ring-primary border-primary'
+    ? 'ring-2 ring-primary focus-visible:ring-0'
     : '';
 
   return (
@@ -75,7 +75,7 @@ export const CardContent = ({ className = '', children, ...props }) => (
 );
 
 export const CardFooter = ({ className = '', children, ...props }) => (
-  <div className={cn('flex items-center pt-4 border-t border-border mt-4', className)} {...props}>
+  <div className={cn('flex items-center mt-4', className)} {...props}>
     {children}
   </div>
 );

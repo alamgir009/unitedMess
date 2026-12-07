@@ -14,7 +14,7 @@ import toast from 'react-hot-toast';
 import settingsService from '../../services/settings.service';
 import apiClient from '@/services/api/client/apiClient';
 import MainLayout from '@/shared/components/layout/MainLayout/MainLayout';
-import { Button, Input } from '@/shared/components/ui';
+import { Button, Input, StatPill } from '@/shared/components/ui';
 import { cn } from '@/core/utils/helpers/string.helper';
 
 const CurrentBadge = ({ value, loading, prefix = '₹ ', suffix = '' }) => {
@@ -343,29 +343,30 @@ const SettingsPage = () => {
                     </div>
                 </header>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2 sm:gap-3">
-                    {cards.map(({ title, icon: Icon, currentValue, tone }) => (
-                        <div
-                            key={title}
-                            className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3.5 card-base transition-all duration-150 hover:border-primary/20"
-                        >
-                            <div className={`shrink-0 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg border ${tone.iconBg}`}>
-                                <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${tone.iconColor}`} strokeWidth={2} />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                                <p
-                                    className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate"
-                                    title={title}
-                                >
-                                    {title}
-                                </p>
-                                <p className="text-sm sm:text-base font-bold text-foreground tabular-nums tracking-tight mt-0.5 leading-tight">
-                                    {valuesLoading
-                                        ? <span className="inline-block h-4 w-12 rounded-md bg-muted animate-pulse align-middle" />
-                                        : `₹ ${typeof currentValue === 'number' ? currentValue.toLocaleString('en-IN') : '—'}`
-                                    }
-                                </p>
-                            </div>
+                <div
+                    role="status"
+                    aria-label="System settings summary"
+                    className="relative z-10 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 animate-fade-in-up"
+                >
+                    {cards.map(({ title, icon, currentValue, tone }) => (
+                        <div key={title} className="col-span-1">
+                            <StatPill
+                                icon={icon}
+                                label={title}
+                                value={
+                                    valuesLoading ? (
+                                        <span
+                                            className="inline-block h-5 w-14 rounded-md bg-muted animate-pulse align-middle"
+                                            aria-label="Loading"
+                                        />
+                                    ) : (
+                                        `₹${typeof currentValue === 'number' ? currentValue.toLocaleString('en-IN') : '—'}`
+                                    )
+                                }
+                                color={cn('border', tone.iconBg, tone.iconColor)}
+                                wrapLabel
+                                className="xl:px-3 2xl:px-4"
+                            />
                         </div>
                     ))}
                 </div>

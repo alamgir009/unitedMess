@@ -27,17 +27,17 @@ const ICONS = {
 };
 
 const toastVariantStyles = {
-  success: 'border-l-4 border-l-success bg-success-bg',
-  error: 'border-l-4 border-l-danger bg-danger-bg',
-  warning: 'border-l-4 border-l-warning bg-warning-bg',
-  info: 'border-l-4 border-l-info bg-info-bg',
+  success: 'bg-success-bg',
+  error: 'bg-danger-bg',
+  warning: 'bg-warning-bg',
+  info: 'bg-info-bg',
 };
 
 const toastIconStyles = {
-  success: 'text-success',
-  error: 'text-danger',
-  warning: 'text-warning',
-  info: 'text-info',
+  success: 'text-success-text',
+  error: 'text-danger-text',
+  warning: 'text-warning-text',
+  info: 'text-info-text',
 };
 
 const progressBarColors = {
@@ -71,7 +71,7 @@ ToastItem.displayName = 'ToastItem';
       onMouseLeave={() => setPaused(false)}
       className={cn(
         'relative flex items-start gap-3 p-4 pr-5',
-        'bg-card border border-border rounded-lg shadow-xl',
+        'bg-card rounded-lg shadow-xl dark:border dark:border-[color:var(--border-subtle)]',
         'w-80 max-w-[calc(100vw-2rem)]',
         toastVariantStyles[type],
         'overflow-hidden',

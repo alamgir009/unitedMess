@@ -57,10 +57,10 @@ const UpiLogo = memo(({ className, ...props }) => (
       fill="currentColor"
     />
     <path
-      fill="#008b43"
+      fill="var(--payment-mark-green)"
       d="M274245 55833l16344 32510-34365 32510 4087-14747 18794-17763-8941-17785z"
     />
-    <path fill="#e97208" d="M262762 55833l16343 32510-34395 32510z" />
+    <path fill="var(--upi-mark-orange)" d="M262762 55833l16343 32510-34395 32510z" />
   </svg>
 ));
 UpiLogo.displayName = 'UpiLogo';
@@ -102,13 +102,13 @@ const NpciLogo = memo(({ className, ...props }) => (
         <g>
           <path
             d="m 821.21002,309.76001 27.56,54.67999 -57.67999,54.68 z"
-            fill="#008B43"
+            fill="var(--payment-mark-green)"
           />
         </g>
         <g>
           <path
             d="m 801.98999,309.76001 27.56,54.67999 -57.83997,54.68 z"
-            fill="#F47921"
+            fill="var(--npci-mark-orange)"
           />
         </g>
       </g>
@@ -298,9 +298,9 @@ const UpiDisplay = memo(({ upiConfig, qrCodeError, onCopy, onQrError }) => {
 
       <div className="flex items-center justify-center gap-3 pt-3.5 border-t border-border/40 select-none">
         <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Secured by</span>
-        <UpiLogo className="h-3.5 w-auto text-[#1C1C1C] dark:text-white opacity-40 dark:opacity-60 hover:opacity-90 transition-opacity duration-200" aria-hidden="true" />
+        <UpiLogo className="h-3.5 w-auto text-foreground opacity-40 dark:opacity-60 hover:opacity-90 transition-opacity duration-200" aria-hidden="true" />
         <span className="h-2.5 w-[1px] bg-border/40" />
-        <NpciLogo className="h-3.5 w-auto text-[#1C1C1C] dark:text-white opacity-40 dark:opacity-60 hover:opacity-90 transition-opacity duration-200" aria-hidden="true" />
+        <NpciLogo className="h-3.5 w-auto text-foreground opacity-40 dark:opacity-60 hover:opacity-90 transition-opacity duration-200" aria-hidden="true" />
       </div>
     </div>
   );

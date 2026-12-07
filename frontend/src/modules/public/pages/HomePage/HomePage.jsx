@@ -314,9 +314,9 @@ const HeroCard = memo(() => {
       >
         <div className="flex items-center border-b border-border/50 px-3.5 py-2.5 sm:px-5 sm:py-3">
           <div className="flex items-center gap-2" aria-hidden="true">
-            <span className="h-3 w-3 rounded-full bg-[#FF5F56] border border-[#E0443E]/50 shadow-[0_0.5px_1px_rgba(0,0,0,0.12)]" />
-            <span className="h-3 w-3 rounded-full bg-[#FFBD2E] border border-[#DEA123]/50 shadow-[0_0.5px_1px_rgba(0,0,0,0.12)]" />
-            <span className="h-3 w-3 rounded-full bg-[#27C93F] border border-[#1AAB29]/50 shadow-[0_0.5px_1px_rgba(0,0,0,0.12)]" />
+            <span className="h-3 w-3 rounded-full bg-danger border border-danger-border shadow-xs" />
+            <span className="h-3 w-3 rounded-full bg-warning border border-warning-border shadow-xs" />
+            <span className="h-3 w-3 rounded-full bg-success border border-success-border shadow-xs" />
           </div>
         </div>
 
@@ -778,7 +778,7 @@ const HomePage = () => {
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16 content-visibility-auto">
         <InView>
           <div className="relative overflow-hidden rounded-xl border border-border/60 bg-gradient-to-br from-primary/[0.08] via-card/70 to-secondary/[0.08] p-5 sm:rounded-[2rem] sm:p-8 lg:p-10">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(37,99,235,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(124,58,237,0.15),transparent_50%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,hsl(var(--secondary)/0.15),transparent_50%)]" />
             <div className="relative grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-10">
               <div>
                 <Pill>Cross-platform</Pill>
@@ -857,7 +857,7 @@ const HomePage = () => {
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16 content-visibility-auto">
         <InView>
           <div className="relative overflow-hidden rounded-xl border border-border/60 p-6 text-center bg-gradient-to-br from-primary/10 via-secondary/10 to-transparent sm:rounded-[2rem] sm:p-10 lg:p-12">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.2),transparent_50%),radial-gradient(ellipse_at_bottom,rgba(124,58,237,0.16),transparent_50%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.2),transparent_50%),radial-gradient(ellipse_at_bottom,hsl(var(--secondary)/0.16),transparent_50%)]" />
             <div
               className="pointer-events-none absolute inset-0 flex items-center justify-center select-none overflow-hidden"
               aria-hidden

@@ -1,16 +1,6 @@
 /* Shared Analytics control treatment, including theme-specific physical depth. */
 :root {
-    --segmented-active-text: var(--brand, #2563eb);
-    --control-raised-shadow: var(--btn-elevated-shadow);
-    --control-top-highlight: var(--btn-top-highlight-light);
-    --control-recessed-shadow: var(--inset-well);
-}
-
-html.dark {
-    --segmented-active-text: var(--brand, #3b82f6);
-    --control-raised-shadow: var(--btn-elevated-shadow-dark);
-    --control-top-highlight: var(--btn-top-highlight-dark);
-    --control-recessed-shadow: var(--inset-inner);
+    --segmented-active-text: var(--brand-hover);
 }
 
 .segmented-control {
@@ -19,8 +9,7 @@ html.dark {
     gap: var(--space-1);
     padding: var(--space-1);
     background: var(--bg-muted);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--control-recessed-shadow);
+    border-radius: var(--radius-segmented);
 }
 
 .segmented-control.w-full,
@@ -36,14 +25,13 @@ html.dark {
     min-width: 0;
     min-height: 40px;
     padding: 0 var(--space-3);
-    border: 1px solid transparent;
-    border-radius: var(--radius-lg);
+    border-radius: calc(var(--radius-segmented) - var(--space-1));
     color: var(--text-primary);
     background: transparent;
     font-size: var(--text-label);
     font-weight: var(--weight-semibold);
     cursor: pointer;
-    transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+    transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .segmented-control.w-full .segmented-control-button,
@@ -58,27 +46,19 @@ html.dark {
     }
 }
 
-.segmented-control .segmented-control-button:hover:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]) {
-    background: var(--bg-subtle);
+@media (hover: hover) {
+    .segmented-control .segmented-control-button:hover:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]) {
+        background: var(--bg-subtle);
+    }
 }
 
 .segmented-control .segmented-control-button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
     background: var(--bg-elevated);
     color: var(--segmented-active-text);
-    border-color: var(--border-default);
-    box-shadow: var(--control-top-highlight), var(--control-raised-shadow);
-}
-
-html.dark .segmented-control .segmented-control-button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
-    border-color: rgba(255, 255, 255, 0.08);
 }
 
 .segmented-control .segmented-control-button:active:not(:disabled) {
     transform: translateY(1px);
-}
-
-.segmented-control .segmented-control-button:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]):active:not(:disabled) {
-    box-shadow: var(--control-top-highlight), var(--shadow-xs);
 }
 
 .segmented-control .segmented-control-button:focus-visible {
@@ -89,7 +69,6 @@ html.dark .segmented-control .segmented-control-button:is([aria-pressed="true"],
 .segmented-control .segmented-control-button:disabled {
     opacity: .6;
     cursor: not-allowed;
-    box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

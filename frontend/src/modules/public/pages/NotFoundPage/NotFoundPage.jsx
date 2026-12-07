@@ -22,45 +22,44 @@ function useIsDark() {
 // ── Design tokens — one object, two personalities ─────────────────────────────
 function useTokens(dark) {
   return useMemo(() => ({
-    pageBg:          dark ? '#050810'                              : '#f0f4f8',
-    terminalBg:      dark ? 'rgba(0,0,0,0.6)'                     : 'rgba(255,255,255,0.8)',
-    glowBg1:         dark ? 'rgba(0,255,180,0.04)'                 : 'rgba(0,160,120,0.06)',
-    glowBg2:         dark ? 'rgba(120,0,255,0.06)'                 : 'rgba(80,0,180,0.04)',
-    gridLine:        dark ? 'rgba(0,255,220,0.025)'                : 'rgba(0,140,120,0.07)',
-    radialOverlay:   dark ? 'radial-gradient(ellipse 70% 50% at 50% 60%, rgba(0,80,70,0.35) 0%, transparent 70%)'
-                          : 'radial-gradient(ellipse 70% 50% at 50% 60%, rgba(0,180,140,0.08) 0%, transparent 70%)',
-    scanline:        dark ? 'rgba(0,255,220,0.015)'                : 'rgba(0,120,90,0.02)',
+    pageBg:          'var(--not-found-base)',
+    terminalBg:      dark ? 'var(--bg-overlay)' : 'color-mix(in srgb, var(--surface-elevated) 80%, transparent)',
+    glowBg1:         'color-mix(in srgb, var(--not-found-accent) 6%, transparent)',
+    glowBg2:         'var(--blob-2)',
+    gridLine:        'color-mix(in srgb, var(--not-found-accent) 4%, transparent)',
+    radialOverlay:   'radial-gradient(ellipse 70% 50% at 50% 60%, color-mix(in srgb, var(--not-found-accent) 8%, transparent), transparent 70%)',
+    scanline:        'color-mix(in srgb, var(--not-found-accent) 2%, transparent)',
 
-    textPrimary:     dark ? '#e2f4f0'                              : '#0d2320',
-    textMuted:       dark ? 'rgba(180,220,215,0.55)'               : 'rgba(30,80,70,0.6)',
-    textLabel:       dark ? 'rgba(0,255,220,0.8)'                  : 'rgba(0,110,90,0.85)',
-    textLabelMid:    dark ? 'rgba(0,255,220,0.3)'                  : 'rgba(0,110,90,0.4)',
-    textTerminal:    dark ? 'rgba(0,255,220,0.7)'                  : 'rgba(0,120,90,0.85)',
-    textTerminalDim: dark ? 'rgba(0,255,220,0.35)'                 : 'rgba(0,120,90,0.4)',
+    textPrimary:     'var(--text-primary)',
+    textMuted:       'var(--text-muted)',
+    textLabel:       'var(--not-found-accent)',
+    textLabelMid:    'var(--text-muted)',
+    textTerminal:    'var(--not-found-accent)',
+    textTerminalDim: 'var(--text-muted)',
 
-    accent:          dark ? '#00ffdc'                              : '#00967a',
-    accentGlow:      dark ? 'rgba(0,255,220,0.35)'                 : 'rgba(0,150,122,0.25)',
-    accentBg:        dark ? 'rgba(0,255,220,0.06)'                 : 'rgba(0,150,122,0.08)',
-    accentBorder:    dark ? 'rgba(0,255,220,0.2)'                  : 'rgba(0,150,122,0.3)',
-    accentBorderHov: dark ? 'rgba(0,255,220,0.35)'                 : 'rgba(0,150,122,0.5)',
-    accentBtnBorder: dark ? 'rgba(0,255,220,0.5)'                  : 'rgba(0,150,122,0.6)',
-    accentBtnBg:     dark ? 'rgba(0,255,220,0.1)'                  : 'rgba(0,150,122,0.1)',
-    cursor:          dark ? '#00ffdc'                              : '#00967a',
+    accent:          'var(--not-found-accent)',
+    accentGlow:      'color-mix(in srgb, var(--not-found-accent) 30%, transparent)',
+    accentBg:        'color-mix(in srgb, var(--not-found-accent) 6%, transparent)',
+    accentBorder:    'color-mix(in srgb, var(--not-found-accent) 25%, transparent)',
+    accentBorderHov: 'color-mix(in srgb, var(--not-found-accent) 40%, transparent)',
+    accentBtnBorder: 'color-mix(in srgb, var(--not-found-accent) 50%, transparent)',
+    accentBtnBg:     'color-mix(in srgb, var(--not-found-accent) 10%, transparent)',
+    cursor:          'var(--not-found-accent)',
 
-    ringColor:       dark ? 'rgba(0,255,220,0.06)'                 : 'rgba(0,140,110,0.12)',
-    pulseColor:      dark ? 'rgba(0,255,220,0.3)'                  : 'rgba(0,150,120,0.3)',
-    orbitDot1:       dark ? '#00ffdc'                              : '#00967a',
-    orbitDot2:       dark ? '#ff6b9d'                              : '#e05580',
+    ringColor:       'color-mix(in srgb, var(--not-found-accent) 8%, transparent)',
+    pulseColor:      'color-mix(in srgb, var(--not-found-accent) 30%, transparent)',
+    orbitDot1:       'var(--not-found-accent)',
+    orbitDot2:       'var(--not-found-orbit-secondary)',
 
-    textStroke:      dark ? 'rgba(0,255,220,0.7)'                  : 'rgba(0,100,80,0.7)',
-    textShadow:      dark ? 'rgba(0,255,220,0.15)'                 : 'rgba(0,150,110,0.12)',
+    textStroke:      'color-mix(in srgb, var(--not-found-accent) 70%, transparent)',
+    textShadow:      'color-mix(in srgb, var(--not-found-accent) 15%, transparent)',
 
-    secBorder:       dark ? 'rgba(255,255,255,0.1)'                : 'rgba(0,80,60,0.15)',
-    secBg:           dark ? 'rgba(255,255,255,0.04)'               : 'rgba(0,80,60,0.04)',
-    secText:         dark ? 'rgba(180,220,215,0.7)'                : 'rgba(0,80,60,0.75)',
-    divider:         dark ? 'rgba(0,255,220,0.1)'                  : 'rgba(0,120,90,0.15)',
-    cardShadow:      dark ? 'none'                                 : '0 4px 24px rgba(0,0,0,0.07)',
-    toggleShadow:    dark ? '0 0 16px rgba(0,255,220,0.3)'         : '0 2px 12px rgba(0,0,0,0.1)',
+    secBorder:       'var(--border-muted)',
+    secBg:           'color-mix(in srgb, var(--surface-elevated) 24%, transparent)',
+    secText:         'var(--text-secondary)',
+    divider:         'var(--border-muted)',
+    cardShadow:      dark ? 'none' : 'var(--shadow-md)',
+    toggleShadow:    'var(--shadow-md)',
   }), [dark]);
 }
 
@@ -117,12 +116,12 @@ const GLOBAL_STYLES = `
     top: 0; left: 0; right: 0;
   }
   .glitch-text::before {
-    color: #0ff;
+    color: var(--not-found-accent);
     animation: noise 0.3s infinite linear alternate-reverse;
     opacity: 0;
   }
   .glitch-text::after {
-    color: #f0f;
+    color: var(--not-found-orbit-secondary);
     animation: noise 0.3s 0.1s infinite linear alternate-reverse;
     opacity: 0;
   }
@@ -283,7 +282,7 @@ const NotFoundPage = () => {
             className="rounded-xl px-5 py-4 mb-10 text-left backdrop-blur-md" style={{ background: t.terminalBg, border: `1px solid ${t.accentBorder}`, boxShadow: t.cardShadow, transition: 'all 0.4s' }}
           >
             <div className="flex gap-1.5 mb-3">
-              {['#ff5f57', '#febc2e', '#28c840'].map((c, i) => (
+              {['var(--danger)', 'var(--warning)', 'var(--success)'].map((c, i) => (
                 <div key={i} className="w-2.5 h-2.5 rounded-full" style={{ background: c }} />
               ))}
             </div>

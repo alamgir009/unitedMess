@@ -6,15 +6,15 @@ import Button from '../Button/Button';
 
 const iconToneStyles = {
   red: {
-    bg: 'bg-danger-bg border-danger-border',
+    bg: 'bg-danger-bg',
     icon: 'text-danger-text',
   },
   amber: {
-    bg: 'bg-warning-bg border-warning-border',
+    bg: 'bg-warning-bg',
     icon: 'text-warning-text',
   },
   blue: {
-    bg: 'bg-primary/10 border-primary/20',
+    bg: 'bg-primary/10',
     icon: 'text-primary',
   },
 };
@@ -88,7 +88,7 @@ const ConfirmDialog = memo(({
       <div className={cn('flex flex-col gap-4', isRecordDelete ? 'px-5 py-5 sm:px-6 sm:py-6' : 'items-center')}>
         <div className={cn('flex', isRecordDelete ? 'items-start gap-3.5' : 'flex-col items-center gap-4')}>
           <div className={cn(
-            'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border',
+            'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
             tone.bg,
           )}>
             <Icon aria-hidden="true" className={cn(isRecordDelete ? 'h-5 w-5' : 'h-6 w-6', tone.icon)} />

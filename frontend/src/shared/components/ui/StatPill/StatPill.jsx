@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/core/utils/helpers/string.helper';
 
-const StatPill = React.memo(({ icon: Icon, label, value, color, trend, compact, sublabel }) => (
+const StatPill = React.memo(({ icon: Icon, label, value, color, trend, compact, sublabel, wrapLabel = false, className }) => (
   <div
     className={cn(
       'flex items-start justify-between gap-2.5 rounded-lg border border-border',
@@ -12,13 +12,18 @@ const StatPill = React.memo(({ icon: Icon, label, value, color, trend, compact, 
       'transform-gpu hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md',
       'motion-reduce:hover:translate-y-0',
       compact ? 'px-2.5 py-2' : 'px-3.5 py-3 sm:px-4 sm:py-3.5',
+      className,
     )}
   >
     <div className="min-w-0 flex-1">
-      <p className={cn(
-        'font-semibold uppercase tracking-wider text-muted-foreground line-clamp-2 sm:line-clamp-1 leading-snug mb-0.5',
-        compact ? 'text-[10px]' : 'text-xs',
-      )}>
+      <p
+        className={cn(
+          'font-semibold uppercase tracking-wider text-muted-foreground leading-snug mb-0.5',
+          wrapLabel ? 'line-clamp-2' : 'line-clamp-2 sm:line-clamp-1',
+          compact ? 'text-[10px]' : 'text-xs',
+        )}
+        title={typeof label === 'string' ? label : undefined}
+      >
         {label}
       </p>
       <div className="flex items-center gap-2">

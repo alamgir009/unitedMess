@@ -20,7 +20,8 @@ const VirtualizedTable = ({
       <div
         style={style}
         className={cn(
-          'flex items-center border-b border-border transition-colors',
+          'flex items-center transition-colors',
+          index < rows.length - 1 && 'border-b border-[color:var(--border-subtle)]',
           onRowClick && 'cursor-pointer hover:bg-muted/40',
           index % 2 === 0 ? 'bg-transparent' : 'bg-muted/10',
         )}
@@ -50,9 +51,9 @@ const VirtualizedTable = ({
   if (rows.length === 0) return null;
 
   return (
-    <div className={cn('border border-border rounded-lg overflow-x-auto surface-elevated shadow-sm', className)}>
+    <div className={cn('rounded-lg overflow-x-auto surface-elevated shadow-sm', className)}>
       <div
-        className="flex items-center border-b border-border surface-raised text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+        className="flex items-center border-b border-[color:var(--border-subtle)] surface-raised text-xs font-semibold uppercase tracking-widest text-muted-foreground"
         style={{ height: headerHeight }}
       >
         {columns.map((col) => (

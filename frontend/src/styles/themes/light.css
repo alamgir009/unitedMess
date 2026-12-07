@@ -4,7 +4,6 @@ html.light {
 
   /* ── Brand ── */
   --brand: hsl(221 83% 53%);              /* #2563EB (blue-600) */
-  --brand-rgb: 37, 99, 235;
   --brand-hover: hsl(224 76% 48%);        /* #1D4ED8 (blue-700) */
   --brand-active: hsl(226 71% 40%);       /* #1E40AF (blue-800) */
   --brand-subtle: hsl(214 100% 97%);      /* #EFF6FF (blue-50) */
@@ -96,6 +95,18 @@ html.light {
   --input-border-hover: var(--border-contrast-hover);
   --input-border-focus: hsl(221 83% 53%); /* #2563EB */
   --input-border-error: hsl(0 72% 51%);   /* #DC2626 */
+  --input-focus-halo: color-mix(in srgb, var(--focus) 20%, transparent);
+  --input-error-halo: color-mix(in srgb, var(--input-border-error) 12%, transparent);
+
+  --analytics-market-amount: #3730a3;
+  --analytics-market-count: #115e59;
+  --analytics-meal-amount: #6b21a8;
+  --analytics-meal-count: #713f12;
+  --analytics-trend-amount: #075985;
+
+  --not-found-base: #f0f4f8;
+  --not-found-accent: #006b57;
+  --not-found-orbit-secondary: #e05580;
 
   /* ── Shadows ── */
   --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.05);

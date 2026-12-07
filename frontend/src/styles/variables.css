@@ -31,6 +31,8 @@
   --radius-xl: clamp(12px, 1.6vw, 16px);
   --radius-2xl: clamp(16px, 2.2vw, 20px);
   --radius-full: 9999px;
+  --radius-surface: 16px;
+  --radius-segmented: 12px;
 
   /* === ELEVATION / SHADOW === */
   --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
@@ -67,6 +69,13 @@
   --surface-raised: var(--bg-surface);
   --surface-elevated: var(--bg-elevated, var(--bg-base));
   --surface-overlay: var(--bg-elevated, var(--bg-base));
+  --border-subtle: var(--border-muted);
+  --switch-track-hover: color-mix(in srgb, var(--input-border) 90%, var(--text-primary));
+
+  --media-caption-scrim: linear-gradient(to top, hsl(0 0% 0% / 0.8), hsl(0 0% 0% / 0.3) 45%, transparent 75%);
+  --payment-mark-green: #008b43;
+  --upi-mark-orange: #e97208;
+  --npci-mark-orange: #f47921;
 
   /* === Z-INDEX SCALE === */
   --z-base: 0;

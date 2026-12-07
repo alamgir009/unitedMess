@@ -29,12 +29,12 @@ import { cn } from '@/core/utils/helpers/string.helper';
    ───────────────────────────────────────────────────────────── */
 
 const TONES = {
-    success: 'bg-success-bg text-success-text ring-1 ring-success-border',
-    warning: 'bg-warning-bg text-warning-text ring-1 ring-warning-border',
-    info:    'bg-info-bg text-info-text ring-1 ring-info-border',
-    refund:  'bg-refund-bg text-refund-text ring-1 ring-refund-border',
-    danger:  'bg-danger-bg text-danger-text ring-1 ring-danger-border',
-    neutral: 'bg-muted/60 text-muted-foreground ring-1 ring-border/40',
+    success: 'bg-success-bg text-success-text',
+    warning: 'bg-warning-bg text-warning-text',
+    info:    'bg-info-bg text-info-text',
+    refund:  'bg-refund-bg text-refund-text',
+    danger:  'bg-danger-bg text-danger-text',
+    neutral: 'bg-muted text-muted-foreground',
 };
 
 const STATUS_MAP = {
@@ -69,8 +69,8 @@ export const StatusBadge = memo(({ status, label, className }) => {
         <span
             className={cn(
                 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full',
-                'text-[10px] font-bold uppercase tracking-wider leading-none select-none',
-                'ring-1',
+                'text-xs font-bold uppercase tracking-wider leading-4 select-none',
+                'forced-colors:border forced-colors:border-[color:CanvasText]',
                 TONES[cfg.tone],
                 className,
             )}

@@ -47,11 +47,11 @@ export const Switch = forwardRef(({
         name={name}
         onKeyDown={handleKeyDown}
         className={cn(
-          'relative inline-flex items-center shrink-0 w-11 h-6 p-0.5 rounded-full border transition-colors duration-[var(--duration-fast,120ms)] ease-out',
+          'relative inline-flex items-center shrink-0 w-11 h-6 p-0.5 rounded-full',
           checked
-            ? 'bg-[var(--brand)] border-[var(--brand)]'
-            : 'bg-[var(--input-bg)] border-[var(--input-border)] group-hover:border-[var(--input-border-hover)]',
-          disabled && 'bg-[var(--input-bg-disabled)] border-[var(--input-border)] cursor-not-allowed',
+            ? 'bg-[var(--brand)]'
+            : 'bg-[var(--input-border)] [@media(hover:hover)]:group-hover:bg-[var(--switch-track-hover)]',
+          disabled && 'bg-[var(--input-bg-disabled)] cursor-not-allowed',
         )}
         {...props}
       >
@@ -59,7 +59,7 @@ export const Switch = forwardRef(({
           aria-hidden="true"
           className={cn(
             'inline-block w-5 h-5 rounded-full bg-[var(--text-on-brand)] shadow-sm pointer-events-none transform transition-transform duration-[var(--duration-fast,120ms)] ease-out',
-            checked ? 'translate-x-5' : 'translate-x-0 bg-[var(--text-muted)] group-hover:bg-[var(--text-secondary)]',
+             checked ? 'translate-x-5' : 'translate-x-0 bg-[var(--bg-elevated)]',
             disabled && 'bg-[var(--text-disabled)]',
           )}
         />

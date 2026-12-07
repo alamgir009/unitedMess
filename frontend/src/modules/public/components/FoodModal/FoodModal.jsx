@@ -39,7 +39,7 @@ const FoodModal = memo(({ food, onClose }) => {
             className="absolute inset-0 pointer-events-none"
             style={{
               backgroundImage:
-                'linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 45%, transparent 75%)',
+                'var(--media-caption-scrim)',
             }}
           />
 

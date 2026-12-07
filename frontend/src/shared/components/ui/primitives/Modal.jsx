@@ -245,11 +245,11 @@ export const Modal = ({
       className={cn(
         'relative w-full modal-gpu',
         !useSheet && sizeMap[size],
-        'bg-[var(--bg-elevated)] border border-[var(--border-default)]',
+        'bg-[var(--bg-elevated)] dark:border dark:border-[color:var(--border-subtle)]',
         'flex flex-col overflow-hidden',
         useSheet
-          ? 'rounded-t-[var(--radius-2xl)] shadow-xl animate-fade-in-up'
-          : 'rounded-[var(--radius-xl)] shadow-xl modal-animate',
+          ? 'rounded-t-[var(--radius-surface)] shadow-xl animate-fade-in-up'
+          : 'rounded-[var(--radius-surface)] shadow-xl modal-animate',
         exiting && !useSheet && 'modal-exit',
         !exiting && !useSheet && 'modal-enter',
         className,
@@ -273,7 +273,7 @@ export const Modal = ({
       {(title || headerContent) && (
         <div
           data-modal-header="true"
-          className="flex items-center justify-between shrink-0 border-b border-[var(--border-default)] px-5 py-4 sm:px-6 sm:py-5"
+          className="flex items-center justify-between shrink-0 px-5 py-4 sm:px-6 sm:py-5"
         >
           <div className="flex items-center gap-3 min-w-0">
             {accentColor !== 'none' && (
@@ -347,7 +347,7 @@ export const Modal = ({
         <div
           data-modal-footer="true"
           className={cn(
-            'flex items-center justify-end gap-3 shrink-0 border-t border-[var(--border-default)] px-5 pt-3 sm:px-6 sm:pb-6 sm:pt-4',
+            'flex items-center justify-end gap-3 shrink-0 px-5 pt-3 sm:px-6 sm:pb-6 sm:pt-4',
             useSheet ? 'pb-[max(1.25rem,env(safe-area-inset-bottom))]' : 'pb-5',
           )}
         >

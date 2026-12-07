@@ -123,11 +123,11 @@ export const GuestMealField = React.memo(({
       aria-labelledby={labelId}
       aria-disabled={disabled || undefined}
       className={cn(
-        'min-h-[56px] p-3 rounded-[var(--radius-md)] border transition-[border-color,background-color] duration-[180ms] ease-out',
+        'min-h-[56px] p-3 rounded-[var(--radius-surface)]',
         'flex flex-col min-[400px]:flex-row min-[400px]:items-center justify-between gap-3',
         isActive
-          ? 'border-[var(--brand)] bg-[var(--brand-subtle)]'
-          : 'border-[var(--border-contrast)] bg-[var(--bg-elevated)]',
+          ? 'bg-[var(--brand-subtle)] [outline:var(--focus-width)_solid_var(--focus)]'
+          : 'bg-[var(--bg-muted)]',
         disabled && 'opacity-60 cursor-not-allowed',
         className,
       )}
@@ -167,10 +167,9 @@ export const GuestMealField = React.memo(({
             className={cn(
               'min-h-[44px] h-11 px-4 w-full min-[400px]:w-auto min-[400px]:ml-auto',
               'inline-flex items-center justify-center gap-2',
-              'rounded-[var(--radius-md)] border border-[var(--border-contrast)] bg-[var(--bg-elevated)]',
+              'rounded-[var(--radius-xs)] bg-[var(--bg-elevated)]',
               'text-sm font-medium text-[var(--text-primary)] select-none',
-              'hover:border-[var(--brand)] hover:text-[var(--brand)] hover:bg-[var(--accent-subtle)] active:bg-[var(--brand-subtle)]',
-              'transition-[background-color,border-color,color] duration-[180ms] ease-out',
+              '[@media(hover:hover)]:hover:text-[var(--brand)] [@media(hover:hover)]:hover:bg-[var(--accent-subtle)] active:bg-[var(--brand-subtle)]',
               'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-elevated)]',
             )}
@@ -180,7 +179,7 @@ export const GuestMealField = React.memo(({
           </button>
         ) : (
           <div
-            className="inline-flex items-center shrink-0 rounded-[var(--radius-md)] border border-[var(--border-contrast)] bg-[var(--bg-elevated)] overflow-hidden"
+            className="inline-flex items-center shrink-0 gap-1 rounded-[var(--radius-xs)] bg-[var(--bg-elevated)]"
           >
             <button
               type="button"
@@ -221,8 +220,7 @@ export const GuestMealField = React.memo(({
               onKeyDown={handleKeyDown}
               className={cn(
                 'w-12 h-11 min-h-[44px] text-center font-semibold text-sm tabular-nums',
-                'text-[var(--text-primary)] bg-transparent border-x border-[var(--border-contrast)]',
-                'focus:outline-none focus-visible:bg-[var(--bg-muted)] select-all',
+                'text-[var(--text-primary)] bg-[var(--input-bg)] rounded-[var(--radius-xs)] border border-[color:var(--input-border)] select-all',
                 disabled && 'cursor-not-allowed opacity-60',
               )}
             />

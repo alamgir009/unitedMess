@@ -4,9 +4,9 @@ import { cn } from '@/core/utils/helpers/string.helper';
 export const TabsList = ({ children, variant = 'underline', className = '' }) => {
 TabsList.displayName = 'TabsList';
   const wrapperStyles = {
-    underline: 'flex border-b border-border gap-1 overflow-x-auto no-scrollbar',
+    underline: 'flex p-1 gap-1 overflow-x-auto no-scrollbar',
     pill: 'flex bg-muted p-1 rounded-lg gap-1 overflow-x-auto no-scrollbar',
-    glass: 'flex bg-card/60 p-1 rounded-lg gap-1 border border-border overflow-x-auto no-scrollbar',
+    glass: 'flex bg-card/60 p-1 rounded-lg gap-1 overflow-x-auto no-scrollbar',
   };
   return (
     <div role="tablist" className={cn(wrapperStyles[variant], className)}>
@@ -27,26 +27,26 @@ export const TabsTrigger = ({
 }) => {
 TabsTrigger.displayName = 'TabsTrigger';
   const baseStyles = [
-    'inline-flex items-center justify-center gap-2 px-4 py-2',
+    'relative inline-flex items-center justify-center gap-2 px-4 py-2',
     'text-sm font-medium whitespace-nowrap',
-    'transition-all duration-150',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+    'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[var(--focus-width)] after:scale-x-0 after:bg-[var(--focus)]',
+    'after:transition-transform after:duration-150 after:ease-[var(--ease-out)] motion-reduce:after:transition-none',
     'disabled:pointer-events-none disabled:opacity-50',
     'touch-target',
   ];
 
     const variants = {
       underline: {
-        base: 'text-muted-foreground hover:text-foreground border-b-2 border-transparent rounded-none -mb-[1px]',
-        active: 'text-foreground border-primary font-semibold',
+        base: 'text-muted-foreground hover:text-foreground rounded-none',
+        active: 'text-foreground font-semibold',
       },
       pill: {
         base: 'text-muted-foreground hover:text-foreground rounded-lg',
-        active: 'bg-background text-foreground shadow-sm rounded-lg font-semibold relative before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:h-4 before:w-[3px] before:rounded-r-full before:bg-primary',
+        active: 'text-foreground font-semibold',
       },
       glass: {
         base: 'text-muted-foreground hover:text-foreground rounded-lg',
-        active: 'surface-elevated text-foreground shadow-sm rounded-lg font-semibold border border-border-default',
+        active: 'text-foreground font-semibold',
       },
     };
 
@@ -61,6 +61,7 @@ TabsTrigger.displayName = 'TabsTrigger';
       className={cn(
         baseStyles,
         variants[variant].base,
+        isActive && 'after:scale-x-100',
         isActive && variants[variant].active,
         className,
       )}
@@ -79,7 +80,7 @@ return (
     aria-labelledby={labelledBy}
     hidden={!isActive}
     tabIndex={0}
-    className={cn('focus:outline-none', className)}
+    className={className}
   >
     {isActive && <div className="animate-fade-in">{children}</div>}
   </div>

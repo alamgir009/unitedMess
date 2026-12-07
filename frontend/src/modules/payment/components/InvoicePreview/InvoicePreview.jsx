@@ -486,7 +486,7 @@ const InvoicePreview = ({
     if (!invoice) return null;
 
     return (
-        <div className="invoice-print mx-auto w-full bg-background dark:bg-[#151820] rounded-xl border border-border/50 overflow-hidden shadow-sm">
+        <div className="invoice-print mx-auto w-full bg-background dark:bg-[var(--bg-raised)] rounded-xl border border-border/50 overflow-hidden shadow-sm">
 
             {/* ═══════════════════════════════════════════════════
                HEADER — Issuer + BILLED TO | Invoice meta (IST)

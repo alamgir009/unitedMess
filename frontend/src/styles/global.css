@@ -237,44 +237,43 @@
 
   /* ─── Card Variants ─── */
   .card-base {
-    background: var(--surface-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    background: var(--surface-raised);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--elevation-1);
   }
 
   .card-elevated {
     background: var(--surface-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-surface);
     box-shadow: var(--shadow-md);
   }
 
   .card-premium {
     background: var(--surface-elevated);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-surface);
     box-shadow: var(--shadow-lg);
   }
 
   .card-flat {
     background: var(--surface-raised);
-    border: 1px solid var(--border-muted);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-surface);
   }
 
   .card-interactive {
     background: var(--surface-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-surface);
     box-shadow: var(--shadow-sm);
     transition: box-shadow var(--duration-base) var(--ease-out),
-                transform var(--duration-base) var(--ease-out),
-                border-color var(--duration-base) var(--ease-out);
+                transform var(--duration-base) var(--ease-out);
   }
   .card-interactive:hover {
     box-shadow: var(--shadow-md);
-    border-color: hsl(var(--ring) / 0.3);
+  }
+
+  @media (forced-colors: active) {
+    .card-base, .card-elevated, .card-premium, .card-flat, .card-interactive {
+      border: 1px solid CanvasText;
+    }
   }
 
   /* ─── Time-of-day navbar dark-mode gradient ─── */
@@ -285,19 +284,21 @@
   /* ─── Active/selected surface indicator ─── */
   .active-surface {
     background: var(--accent-subtle);
-    box-shadow: inset 3px 0 0 var(--accent-primary);
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: 0;
+  }
+  .active-surface:focus-visible {
+    outline-offset: var(--focus-offset);
   }
 
   /* ─── Glass surfaces ─── */
   .glass {
     background: var(--surface-elevated);
-    border: 1px solid var(--border-default);
     box-shadow: var(--shadow-sm);
   }
 
   .glass-heavy {
     background: var(--surface-raised);
-    border: 1px solid var(--border-strong);
     box-shadow: var(--shadow-md);
   }
 
@@ -369,26 +370,15 @@
       background var(--duration-fast) var(--ease-out);
     -webkit-appearance: none;
   }
-  html.dark .input-base {
-    box-shadow: var(--inset-inner);
-  }
   .input-base::placeholder { color: var(--text-muted); }
   .input-base:hover { border-color: var(--input-border-hover); }
   .input-base:focus {
     border-color: var(--input-border-focus);
-    box-shadow: var(--inset-inner), 0 0 0 3px rgba(var(--brand-rgb), 0.20);
-  }
-  html.dark .input-base:focus {
-    border-color: var(--input-border-focus);
-    box-shadow: var(--inset-inner), 0 0 0 3px rgba(var(--brand-rgb), 0.22);
+    box-shadow: var(--inset-inner), 0 0 0 3px var(--input-focus-halo);
   }
   .input-base[aria-invalid="true"] {
     border-color: var(--input-border-error);
-    box-shadow: var(--inset-inner), 0 0 0 3px rgba(220, 38, 38, 0.12);
-  }
-  html.dark .input-base[aria-invalid="true"] {
-    border-color: var(--input-border-error);
-    box-shadow: var(--inset-inner), 0 0 0 3px rgba(239, 68, 68, 0.18);
+    box-shadow: var(--inset-inner), 0 0 0 3px var(--input-error-halo);
   }
   .input-base:disabled {
     background: var(--input-bg-disabled);
@@ -481,13 +471,13 @@
   }
   .table-base thead th {
     background: var(--bg-muted);
-    color: var(--text-tertiary);
+    color: var(--text-muted);
     font-size: var(--text-caption);
     font-weight: var(--weight-semibold);
     letter-spacing: var(--tracking-wider);
     text-transform: uppercase;
     padding: var(--space-3) var(--space-4);
-    border-bottom: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-subtle);
     text-align: left;
     white-space: nowrap;
   }
@@ -498,10 +488,11 @@
     border-top-right-radius: var(--radius-md);
   }
   .table-base tbody tr {
-    border-bottom: 1px solid var(--border-muted);
     transition: background var(--duration-fast) var(--ease-out);
   }
-  .table-base tbody tr:last-child { border-bottom: none; }
+  .table-base tbody tr:not(:last-child) > td {
+    border-bottom: 1px solid var(--border-subtle);
+  }
   .table-base tbody tr:hover { background: var(--bg-raised); }
   .table-base tbody td {
     padding: var(--space-3) var(--space-4);
@@ -521,16 +512,16 @@
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
     background: var(--surface-elevated);
-    border: 1px solid var(--border-default);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
     min-width: 300px;
     max-width: 420px;
   }
-  .toast-success { border-left: 3px solid var(--success); }
-  .toast-warning { border-left: 3px solid var(--warning); }
-  .toast-danger  { border-left: 3px solid var(--danger);  }
-  .toast-info    { border-left: 3px solid var(--info);    }
+  html.dark .toast-base { border: 1px solid var(--border-subtle); }
+  .toast-success { background: var(--success-bg); }
+  .toast-warning { background: var(--warning-bg); }
+  .toast-danger  { background: var(--danger-bg); }
+  .toast-info    { background: var(--info-bg); }
 
   /* ─── Searchbar ─── */
   .searchbar-base {
@@ -563,12 +554,12 @@
   .searchbar-base input:focus {
     background: var(--surface-elevated);
     border-color: var(--input-border-focus);
-    box-shadow: 0 0 0 3px rgba(var(--brand-rgb), 0.20);
+    box-shadow: 0 0 0 3px var(--input-focus-halo);
   }
   html.dark .searchbar-base input:focus {
     background: var(--surface-elevated);
     border-color: var(--input-border-focus);
-    box-shadow: var(--inset-inner), 0 0 0 3px rgba(var(--brand-rgb), 0.22);
+    box-shadow: var(--inset-inner), 0 0 0 3px var(--input-focus-halo);
   }
   .searchbar-base .searchbar-kbd {
     position: absolute;
@@ -644,7 +635,7 @@
     border: 1px solid var(--border-strong);
   }
   .border-subtle {
-    border: 1px solid var(--border-muted);
+    border: 1px solid var(--border-subtle);
   }
 
   /* ─── Inset depth utility ─── */
