@@ -14,6 +14,8 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scrollbar-gutter: stable;
   }
@@ -228,5 +230,34 @@
       outline: 3px solid var(--focus);
       outline-offset: 3px;
     }
+  }
+}
+
+/* ─── Mobile & Small-Device Zoom Lock (Pinch, Double-Tap & Input Focus) ───── */
+@media (max-width: 1023px), (pointer: coarse) {
+  html,
+  body,
+  #root,
+  [role='dialog'] {
+    touch-action: pan-x pan-y;
+  }
+
+  a,
+  button,
+  summary,
+  label,
+  [role='button'],
+  [role='tab'],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  /* Keep focusable form controls >= 16px on mobile/touch so iOS Safari never auto-zooms */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='button']):not([type='submit']):not([type='reset']),
+  select,
+  textarea {
+    font-size: var(--fs-input-touch);
   }
 }

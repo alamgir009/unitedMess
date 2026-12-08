@@ -1,7 +1,10 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from '@/app/App'
+import { registerMobileZoomLock } from '@/core/utils/mobileZoomLock'
 import '@/styles/global.css'
+
+registerMobileZoomLock()
 
 // Register merged service worker (handles VAPID web push + FCM background messages)
 if ('serviceWorker' in navigator) {
