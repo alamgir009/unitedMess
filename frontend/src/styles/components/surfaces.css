@@ -556,7 +556,6 @@
   .border-subtle  { border: 1px solid var(--border-subtle); }
 
   .navbar-depth  { border-bottom: 1px solid var(--navbar-border); }
-  .sidebar-depth { border-right: 1px solid var(--sidebar-border); }
 }
 
 @media print {

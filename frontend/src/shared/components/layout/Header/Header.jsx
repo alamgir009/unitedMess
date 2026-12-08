@@ -16,7 +16,7 @@ const Header = memo(({ onMenuClick }) => {
 
   return (
     <header
-      className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-3 bg-[var(--sidebar-bg)] px-4 sm:px-6 lg:px-8"
+      className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-3 border-b border-[color:var(--navbar-border)] bg-[var(--sidebar-bg)] px-4 sm:px-6 lg:px-8"
     >
       {/* Mobile sidebar trigger */}
       <Button

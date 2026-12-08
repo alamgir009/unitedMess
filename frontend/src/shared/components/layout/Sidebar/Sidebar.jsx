@@ -65,13 +65,13 @@ const Sidebar = ({ isOpen, onClose }) => {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 w-64 bg-[var(--sidebar-bg)] text-foreground sidebar-depth lg:shadow-none',
+          'fixed inset-y-0 left-0 w-64 border-r border-[color:var(--sidebar-border)] bg-[var(--sidebar-bg)] text-foreground max-lg:[box-shadow:var(--elevation-4)]',
           'z-50 transition-all duration-[var(--duration-slow)] transform lg:translate-x-0 lg:static lg:inset-auto lg:flex lg:flex-col lg:z-auto lg:transition-none',
           isOpen ? 'translate-x-0' : '-translate-x-full',
         )}
         aria-label="Main navigation"
       >
-        <div className="flex h-16 shrink-0 items-center justify-between px-6">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-[color:var(--sidebar-border)] px-6">
             <div className="flex items-center gap-1.5">
               <img
                 src="/assets/icons/resize_logo.png"
@@ -111,7 +111,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           ))}
         </nav>
 
-        <div className="px-4 py-4 space-y-1">
+        <div className="border-t border-[color:var(--sidebar-border)] px-4 py-4 space-y-1">
           {user?.role === 'admin' && (
             <>
               <NavLink to="/unresolved-bills" className={linkClass} aria-label="Unresolved Bills">

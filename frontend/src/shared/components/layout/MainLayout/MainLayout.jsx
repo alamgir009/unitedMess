@@ -19,8 +19,7 @@ const MainLayout = ({ children, paddingClass = "p-4 sm:p-6 lg:p-8" }) => {
                     <main
                         id="main-content"
                         className={cn(
-                            "flex-1 overflow-y-auto bg-background overscroll-contain",
-                            "border-t border-[color:var(--shell-content-border)] lg:border-l rounded-none",
+                            "flex-1 overflow-y-auto bg-background overscroll-contain rounded-none",
                             paddingClass
                         )}
                         tabIndex={-1}

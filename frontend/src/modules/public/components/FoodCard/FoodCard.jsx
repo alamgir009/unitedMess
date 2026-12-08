@@ -1,6 +1,5 @@
 import { memo } from 'react';
-import { HiOutlineFire, HiOutlineClock } from 'react-icons/hi2';
-import { TbToolsKitchen2 } from 'react-icons/tb';
+import { HiOutlineFire, HiOutlineClock, HiOutlineChevronRight } from 'react-icons/hi2';
 
 import FoodImage from '../FoodImage/FoodImage';
 import Stars from '../Stars/Stars';
@@ -10,49 +9,54 @@ const FoodCard = memo(({ food, onSelect }) => (
     <button
         type="button"
         onClick={() => onSelect(food)}
-        className="group relative flex w-full flex-col rounded-2xl border border-border bg-card text-left overflow-hidden motion-safe:transition-colors motion-safe:duration-150 hover:border-border-strong cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring contain-content"
+        className="group relative flex w-full flex-col overflow-hidden rounded-[var(--radius-2xl)] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-left [box-shadow:var(--elevation-1)] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-[180ms] ease-out hover:border-[var(--border-strong)] hover:[box-shadow:var(--elevation-3)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-base)] contain-content"
     >
-        <div className="relative aspect-[4/3] w-full min-h-[180px] overflow-hidden bg-muted rounded-t-2xl shrink-0">
+        <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]">
             <FoodImage
                 src={food.image}
                 alt={food.name}
-                className="w-full h-full object-cover object-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+                className="h-full w-full object-cover object-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
             />
 
             {food.tag && (
-                <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 text-white text-[10px] font-bold uppercase tracking-wider border border-white/15 pointer-events-none">
+                <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-caption font-semibold text-[var(--text-primary)] [box-shadow:var(--elevation-1)]">
                     {food.tag}
                 </span>
             )}
-
-            <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/80 text-white text-[10px] font-semibold border border-white/15 pointer-events-none">
-                {CAT_ICONS[food.category]}
-                {food.category}
-            </span>
         </div>
 
-        <div className="p-4 flex w-full flex-col gap-2 flex-1">
-            <div className="flex items-start justify-between gap-2">
-                <h3 className="font-bold text-foreground text-sm sm:text-base line-clamp-1 leading-tight">{food.name}</h3>
+        <div className="flex w-full flex-1 flex-col gap-2.5 p-4">
+            <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex min-w-0 items-center gap-1.5 text-caption font-medium text-[var(--text-secondary)]">
+                    <span className="shrink-0 text-[var(--text-tertiary)]" aria-hidden="true">
+                        {CAT_ICONS[food.category]}
+                    </span>
+                    <span className="truncate">{food.category}</span>
+                </span>
                 <Stars rating={food.rating} />
             </div>
 
-            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed flex-1">
+            <h3 className="line-clamp-1 text-base font-semibold leading-snug tracking-tight text-[var(--text-primary)] motion-safe:transition-colors group-hover:text-[var(--brand-hover)]">
+                {food.name}
+            </h3>
+
+            <p className="min-h-[2.625rem] line-clamp-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
                 {food.description}
             </p>
 
-            <div className="flex items-center gap-3 pt-2 border-t border-border text-xs text-muted-foreground">
+            <div className="mt-auto flex items-center gap-2.5 border-t border-[var(--border-subtle)] pt-3 text-caption font-medium tabular-nums text-[var(--text-secondary)]">
                 <span className="inline-flex items-center gap-1">
-                    <HiOutlineFire className="w-3.5 h-3.5 text-warning-text" />
+                    <HiOutlineFire className="h-3.5 w-3.5 shrink-0 text-[var(--warning-text)]" aria-hidden="true" />
                     {food.cal} kcal
                 </span>
-                <span className="w-px h-3 bg-border" aria-hidden="true" />
+                <span className="h-3 w-px bg-[var(--border-default)]" aria-hidden="true" />
                 <span className="inline-flex items-center gap-1">
-                    <HiOutlineClock className="w-3.5 h-3.5 text-info-text" />
+                    <HiOutlineClock className="h-3.5 w-3.5 shrink-0 text-[var(--info-text)]" aria-hidden="true" />
                     {food.prep}
                 </span>
-                <span className="ml-auto text-primary text-xs font-semibold flex items-center gap-0.5 opacity-0 group-hover:opacity-100 motion-safe:transition-opacity motion-safe:duration-150">
-                    View <TbToolsKitchen2 className="w-3.5 h-3.5" />
+                <span className="ml-auto inline-flex items-center gap-0.5 font-semibold text-[var(--text-tertiary)] motion-safe:transition-colors group-hover:text-[var(--brand-hover)]">
+                    Details
+                    <HiOutlineChevronRight className="h-3.5 w-3.5 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
             </div>
         </div>
