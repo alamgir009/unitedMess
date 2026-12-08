@@ -10,7 +10,7 @@ const PercentChange = memo(function PercentChange({ value }) {
     const Icon = number > 0 ? ArrowUpRight : number < 0 ? ArrowDownRight : Minus;
     const label = number === 0 ? 'No change versus previous month' : `${number > 0 ? 'Increase' : 'Decrease'} of ${Math.abs(number)} percent versus previous month`;
     return <span className="analytics-delta" data-direction={direction} aria-label={label}>
-        <Icon size={16} aria-hidden="true" />
+        <Icon size={14} strokeWidth={2.2} aria-hidden="true" />
         <span>{number > 0 ? '+' : ''}{value}%</span>
     </span>;
 });

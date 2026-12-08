@@ -116,11 +116,11 @@ html.dark {
   --switch-track-hover: var(--border-contrast-hover);
 
   /* ── Analytics Chart Palette ── */
-  --analytics-market-amount: #a5b4fc;
-  --analytics-market-count: #5eead4;
-  --analytics-meal-amount: #d8b4fe;
-  --analytics-meal-count: #fde68a;
-  --analytics-trend-amount: #93c5fd;
+  --analytics-market-amount: hsl(217 91% 65%);
+  --analytics-market-count: hsl(158 64% 52%);
+  --analytics-meal-amount: hsl(258 88% 72%);
+  --analytics-meal-count: hsl(38 92% 60%);
+  --analytics-trend-amount: hsl(217 91% 65%);
 
   /* ── Static Elevation Shadows (Dark) ── */
   --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.35);

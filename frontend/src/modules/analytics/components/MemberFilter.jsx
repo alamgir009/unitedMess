@@ -29,11 +29,11 @@ const MemberFilter = memo(function MemberFilter({ value, onChange }) {
         const timer = setTimeout(() => setQuery(search.trim().toLowerCase()), 300);
         return () => clearTimeout(timer);
     }, [search]);
-    return <div className="w-full sm:w-80 min-w-0" onFocusCapture={() => setActive(true)}>
-        <label htmlFor="analytics-member" className="block text-sm font-medium mb-2">Member</label>
+    return <div className="w-full min-w-0" onFocusCapture={() => setActive(true)}>
+        <label htmlFor="analytics-member" className="block text-caption font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Member</label>
         <Combobox value={value} by="_id" onChange={(member) => { onChange(member || ALL_MEMBERS); setSearch(''); }} onClose={() => { setSearch(''); setQuery(''); setActive(false); }}>
             <div className="analytics-member-field relative flex items-center">
-                <Users size={17} aria-hidden="true" className="analytics-input-icon analytics-secondary" />
+                <Users size={16} aria-hidden="true" className="analytics-input-icon analytics-secondary" />
                 <ComboboxInput id="analytics-member" className="analytics-input analytics-member-input w-full" displayValue={(member) => member?.name || 'All members'}
                     onChange={(event) => { setActive(true); setSearch(event.target.value); }}
                     onKeyDown={(event) => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') setActive(true); }} maxLength={100} autoComplete="off" placeholder="Search name or email" />
@@ -44,11 +44,11 @@ const MemberFilter = memo(function MemberFilter({ value, onChange }) {
             </div>
             <ComboboxOptions className="analytics-member-options" anchor="bottom start">
                 <ComboboxOption value={ALL_MEMBERS} className="analytics-member-option">
-                    <Users size={17} aria-hidden="true" className="shrink-0" /><span className="flex-1 font-medium">All members</span>{!value._id && <Check size={16} aria-hidden="true" />}
+                    <Users size={16} aria-hidden="true" className="shrink-0 analytics-option-accent" /><span className="flex-1 font-medium">All members</span>{!value._id && <Check size={16} aria-hidden="true" className="shrink-0 analytics-option-accent" />}
                 </ComboboxOption>
                 {members.map((member) => <ComboboxOption key={member._id} value={member} className="analytics-member-option">
                     <span className="min-w-0 flex-1"><span className="block truncate font-medium">{member.name}</span><span className="block truncate text-xs analytics-secondary">{member.email}</span></span>
-                    {value._id === member._id && <Check size={16} aria-hidden="true" />}
+                    {value._id === member._id && <Check size={16} aria-hidden="true" className="shrink-0 analytics-option-accent" />}
                 </ComboboxOption>)}
                 <div className="px-3 py-2 text-xs analytics-secondary" role="status">
                     {loading || search.trim() !== query ? 'Searching active members…' : error ? 'Members could not be loaded.' : members.length === 0 ? 'No matching active members.' : 'Search by name or email. Up to 50 matches.'}

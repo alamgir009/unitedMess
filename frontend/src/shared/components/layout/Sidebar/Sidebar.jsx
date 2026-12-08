@@ -111,7 +111,8 @@ const Sidebar = ({ isOpen, onClose }) => {
           ))}
         </nav>
 
-        <div className="border-t border-[color:var(--sidebar-border)] px-4 py-4 space-y-1">
+        <div className="mx-4 border-t border-[color:var(--sidebar-border)]" role="separator" />
+        <div className="px-4 py-4 space-y-1">
           {user?.role === 'admin' && (
             <>
               <NavLink to="/unresolved-bills" className={linkClass} aria-label="Unresolved Bills">

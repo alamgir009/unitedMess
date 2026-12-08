@@ -73,12 +73,12 @@ export default memo(function ReportActions({ report, memberId, enabled }) {
         setEmailOpen(true);
     };
     if (!enabled) return null;
-    const item = 'flex w-full items-center gap-2 rounded-md px-3 py-3 text-left text-sm data-[focus]:bg-[var(--btn-ghost-hover-fill)] data-[focus]:text-[var(--text-primary)]';
+    const item = 'flex w-full items-center gap-2.5 rounded-[var(--radius-md)] px-3 py-2.5 min-h-[40px] text-left text-sm font-medium text-[var(--text-primary)] data-[focus]:bg-[var(--btn-ghost-hover-fill)] data-[focus]:text-[var(--text-primary)]';
     return <div className="min-w-0">
         <div className="inline-flex items-stretch" role="group" aria-label="Report">
-            <Button variant="secondary" className="rounded-r-none min-w-[112px]" aria-label="Download PDF" title="Download PDF for the current member filter and three-month range" isLoading={pending} disabled={pending} onClick={() => void download()}><Download size={16} aria-hidden="true" />Report</Button>
-            <Menu><MenuButton ref={opener} as={Button} variant="secondary" disabled={pending} className="rounded-l-none px-3" aria-label="Report actions"><ChevronDown size={16} aria-hidden="true" /></MenuButton>
-                <MenuItems anchor={{ to: 'bottom end', padding: 'var(--space-3)' }} className="analytics-month-options focus:outline-none" style={{ width: 'min(20rem, calc(100vw - var(--space-6)))' }}>
+            <Button variant="secondary" className="rounded-r-none border-r-0 min-w-[108px]" aria-label="Download PDF" title="Download PDF for the current member filter and three-month range" isLoading={pending} disabled={pending} onClick={() => void download()}><Download size={16} aria-hidden="true" />Report</Button>
+            <Menu><MenuButton ref={opener} as={Button} variant="secondary" disabled={pending} className="rounded-l-none px-2.5" aria-label="Report actions"><ChevronDown size={16} aria-hidden="true" /></MenuButton>
+                <MenuItems anchor={{ to: 'bottom end', padding: 'var(--space-3)' }} className="analytics-month-options analytics-report-menu focus:outline-none">
                     <MenuItem><button className={item} onClick={() => void download()}><Download size={16} aria-hidden="true" />Download PDF</button></MenuItem>
                     <MenuItem><button className={item} onClick={() => openEmail()}><Mail size={16} aria-hidden="true" />Email PDF</button></MenuItem>
                     <MenuItem><button className={item} onClick={() => void download('both')}><Download size={16} aria-hidden="true" />Download Market + Meal PDF</button></MenuItem>
