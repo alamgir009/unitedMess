@@ -201,9 +201,16 @@ const MealPage = () => {
     }, []);
 
     const handleSelectAll = useCallback((mealsArray) => {
+        const ids = mealsArray.map((m) => m._id);
         setSelectedIds((prev) => {
-            if (prev.size === mealsArray.length) return new Set();
-            return new Set(mealsArray.map((m) => m._id));
+            const allInListSelected = ids.length > 0 && ids.every((id) => prev.has(id));
+            const next = new Set(prev);
+            if (allInListSelected) {
+                ids.forEach((id) => next.delete(id));
+            } else {
+                ids.forEach((id) => next.add(id));
+            }
+            return next;
         });
     }, []);
 
@@ -307,13 +314,14 @@ const MealPage = () => {
                     </header>
 
                     {/* Stats */}
-                    <MealStatsBar meals={meals || []} isAdmin={isAdmin} />
+                    <MealStatsBar meals={meals || []} isAdmin={isAdmin} totalCount={pagination?.total || 0} />
 
                     {/* Dining Roster */}
                     <div
                         className="card-base overflow-hidden"
                     >
                         <button
+                            type="button"
                             onClick={() => setIsRosterOpen(p => !p)}
                             className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left group"
                             aria-expanded={isRosterOpen}
@@ -333,26 +341,23 @@ const MealPage = () => {
                                 </div>
                             </div>
 
-                            <div
-                                className="text-muted-foreground group-hover:text-foreground transition-transform duration-200"
-                                style={{ transform: isRosterOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
-                            >
-                                <HiOutlineChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />
-                            </div>
+                            <HiOutlineChevronDown
+                                aria-hidden="true"
+                                className={`w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground group-hover:text-foreground transition-transform duration-200 motion-reduce:transition-none shrink-0 ${isRosterOpen ? 'rotate-180' : ''}`}
+                            />
                         </button>
 
                         <div
-                            className="overflow-hidden transition-all duration-300 ease-out"
-                            style={{
-                                maxHeight: isRosterOpen ? '2000px' : '0px',
-                                opacity: isRosterOpen ? 1 : 0,
-                                transitionTimingFunction: 'cubic-bezier(0.33, 1, 0.68, 1)',
-                            }}
+                            inert={isRosterOpen ? undefined : ''}
+                            aria-hidden={!isRosterOpen || undefined}
+                            className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${isRosterOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
                         >
-                            <div className="px-4 pb-4 sm:px-5 sm:pb-5 contain-content">
-                                <MealPolling selectedDate={selectedDate} />
-                    </div>
-                    </div>
+                            <div className="overflow-hidden">
+                                <div className="px-4 pb-4 sm:px-5 sm:pb-5 contain-content">
+                                    <MealPolling selectedDate={selectedDate} />
+                                </div>
+                            </div>
+                        </div>
                 </div>
 
                     {/* Search + Filter Bar */}
@@ -429,43 +434,40 @@ const MealPage = () => {
                                         </p>
                                     </div>
                                 </div>
-                                <div
-                                    className="text-muted-foreground group-hover:text-foreground transition-transform duration-200 shrink-0"
-                                    style={{ transform: isHistoryOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
-                                >
-                                    <HiOutlineChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />
-                                </div>
+                                <HiOutlineChevronDown
+                                    aria-hidden="true"
+                                    className={`w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground group-hover:text-foreground transition-transform duration-200 motion-reduce:transition-none shrink-0 ${isHistoryOpen ? 'rotate-180' : ''}`}
+                                />
                             </button>
                             <div
-                                className="overflow-hidden transition-all duration-300 ease-out"
-                                style={{
-                                    maxHeight: isHistoryOpen ? '9999px' : '0px',
-                                    opacity: isHistoryOpen ? 1 : 0,
-                                    transitionTimingFunction: 'cubic-bezier(0.33, 1, 0.68, 1)',
-                                }}
+                                inert={isHistoryOpen ? undefined : ''}
+                                aria-hidden={!isHistoryOpen || undefined}
+                                className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${isHistoryOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
                             >
-                                <div className="px-4 pb-4 sm:px-5 sm:pb-5 contain-content">
-                                    <div className="pt-3 border-t border-border/40 space-y-4">
-                                        {isFiltered && meals?.length > 0 && (
-                                            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-primary/5 border border-primary/15 text-primary text-xs font-medium">
-                                                <HiOutlineInformationCircle className="w-4 h-4 flex-shrink-0" />
-                                                Filtering within the current page ({meals.length} records). Clear filters to browse all pages.
-                                            </div>
-                                        )}
-                                        <MealList
-                                            meals={filtered}
-                                            viewMode={viewMode}
-                                            onEdit={openEdit}
-                                            onDelete={handleDeleteRequest}
-                                            isAdmin={isAdmin}
-                                            selectedIds={selectedIds}
-                                            onToggleSelect={handleToggleSelect}
-                                            onSelectAll={handleSelectAll}
-                                            onBulkDeleteRequest={handleBulkDeleteRequest}
-                                        />
-                                        {!isFiltered && (
-                                            <Pagination pagination={pagination} onPageChange={handlePageChange} onLimitChange={handleLimitChange} />
-                                        )}
+                                <div className="overflow-hidden">
+                                    <div className="px-4 pb-4 sm:px-5 sm:pb-5 contain-content">
+                                        <div className="pt-3 border-t border-border/40 space-y-4">
+                                            {isFiltered && meals?.length > 0 && (
+                                                <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-primary/5 border border-primary/15 text-primary text-xs font-medium">
+                                                    <HiOutlineInformationCircle className="w-4 h-4 flex-shrink-0" />
+                                                    Filtering within the current page ({meals.length} records). Clear filters to browse all pages.
+                                                </div>
+                                            )}
+                                            <MealList
+                                                meals={filtered}
+                                                viewMode={viewMode}
+                                                onEdit={openEdit}
+                                                onDelete={handleDeleteRequest}
+                                                isAdmin={isAdmin}
+                                                selectedIds={selectedIds}
+                                                onToggleSelect={handleToggleSelect}
+                                                onSelectAll={handleSelectAll}
+                                                onBulkDeleteRequest={handleBulkDeleteRequest}
+                                            />
+                                            {!isFiltered && (
+                                                <Pagination pagination={pagination} onPageChange={handlePageChange} onLimitChange={handleLimitChange} />
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             </div>

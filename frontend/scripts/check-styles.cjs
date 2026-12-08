@@ -87,6 +87,23 @@ for (const abs of walk(SRC)) {
     if (rel === 'src/shared/components/ui/SearchBar/SearchBar.jsx' && /\bmax-h-\[500px\]/.test(line)) {
       violations.push(`${rel}:${lineNo} layout-triggering max-h transition in SearchBar`);
     }
+
+    // 5. Tokenized record cards and admin views must not use inline CSS style={}
+    const isTokenizedRecordCardSurface =
+      rel.startsWith('src/shared/components/ui/RecordCard/') ||
+      rel.includes('/MealStatsBar/') ||
+      rel.includes('/MealList/') ||
+      rel.includes('/AdminMealView/') ||
+      rel.includes('/MarketStatsBar/') ||
+      rel.includes('/MarketList/') ||
+      rel.includes('/AdminMarketView/') ||
+      rel.includes('/PaymentStatsBar/') ||
+      rel.includes('/PaymentList/') ||
+      rel.includes('/AdminPaymentView/');
+
+    if (isJs && isTokenizedRecordCardSurface && /\bstyle=\{\{?/.test(line)) {
+      violations.push(`${rel}:${lineNo} inline style attribute in tokenized record card surface`);
+    }
   });
 }
 

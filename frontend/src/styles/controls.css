@@ -44,7 +44,7 @@
 :root :is(input, select, textarea, .ui-control, .record-field)[aria-invalid="true"]:focus-visible { border-color: var(--danger-text); outline-color: var(--danger-text); }
 :root :is(input, select, textarea, .ui-control, .record-field)[data-state="success"] { border-color: var(--success-text); }
 :root [data-state="success"]:focus-visible { outline-color: var(--success-text); }
-:root :is(input[type="checkbox"], input[type="radio"]) {
+:root :is(input[type="checkbox"], input[type="radio"]):not([data-primitive="checkbox"]) {
   accent-color: var(--brand);
   width: 20px;
   height: 20px;

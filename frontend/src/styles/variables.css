@@ -198,6 +198,23 @@
   --control-font-size-lg: var(--fs-body-lg, 16px);
   --touch-target-min: 44px;
 
+  /* === CHECKBOX TOKENS (4px base grid) === */
+  --checkbox-size-sm: var(--space-4);                 /* 16px: cards, list rows, selection toolbars */
+  --checkbox-size-md: var(--space-5);                 /* 20px: forms, modals, settings */
+  --checkbox-icon-sm: var(--space-3);                 /* 12px: optical fit inside 16px box */
+  --checkbox-icon-md: 14px;                           /* 14px: optical fit inside 20px box */
+  --checkbox-border-width: 1.5px;
+  --checkbox-radius: var(--radius-xs);                /* 4px per circular-shape allow-list */
+  --checkbox-gap-sm: var(--space-2);                  /* 8px */
+  --checkbox-gap-md: var(--space-3);                  /* 12px */
+
+  /* === SELECTION TOOLBAR TOKENS === */
+  --selection-bar-min-height: var(--touch-target-min); /* 44px: fits 32px sm button without height jump */
+  --selection-bar-padding-x: var(--space-4);           /* 16px: aligns checkbox column with card px-4 */
+  --selection-bar-padding-y: var(--space-1);           /* 4px */
+  --selection-bar-gap: var(--space-3);                 /* 12px */
+  --selection-bar-radius: var(--radius-lg);            /* 8px -> 12px fluid */
+
   /* === FOCUS TOKENS === */
   --focus: var(--brand);
   --focus-width: 2px;

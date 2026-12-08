@@ -6,287 +6,360 @@ import {
     HiOutlinePencilSquare,
     HiOutlineTrash,
     HiOutlineUser,
-    HiOutlineEnvelope,
     HiOutlineCreditCard,
-    HiOutlineChatBubbleBottomCenterText,
     HiOutlineDocumentText,
     HiOutlineShieldCheck,
     HiOutlineIdentification,
 } from 'react-icons/hi2';
 import { Button, StatusBadge } from '@/shared/components/ui';
+import {
+    RecordCardFooter,
+    RecordCardHeader,
+    RecordCardShell,
+    RecordEmptyState,
+    RecordMemberStrip,
+    RecordRemarks,
+    RecordRowShell,
+} from '@/shared/components/ui/RecordCard/RecordCard';
+import { isRefundPayment } from '@shared/utils/paymentAmount';
+import { formatSignedRupees } from '@/core/utils/helpers/currency.helper';
 import { formatSmartDateTime } from '@/core/utils/helpers/date.helper';
 
 const TYPE = {
     mess_bill: { label: 'Mess Bill', cls: 'bg-info-bg text-info-text ring-1 ring-info-border' },
     gas_bill:  { label: 'Gas Bill',  cls: 'bg-warning-bg text-warning-text ring-1 ring-warning-border' },
-    other:     { label: 'Other',     cls: 'bg-muted/60 text-muted-foreground ring-border/40' },
+    other:     { label: 'Other',     cls: 'bg-[var(--bg-muted)] text-muted-foreground ring-1 ring-[var(--border-subtle)]' },
 };
 
 const methodLabel = (m) => ({ cash: 'Cash', online: 'Online', razorpay: 'Razorpay', upi_manual: 'Manual UPI' }[m] || m);
 
 const PaymentCard = memo(React.forwardRef(({ payment, onEdit, onDelete, onViewInvoice, onVerify, isAdmin, canEdit }, ref) => {
     const date   = formatSmartDateTime(payment.paymentDate, payment.createdAt);
-    const typeC  = TYPE[payment.type]     || TYPE.other;
-    const amount = Number(payment.amount ?? 0);
-    const isRefund = payment.status === 'refunded';
+    const typeC  = TYPE[payment.type] || TYPE.other;
+    const rawAmount = Number(payment.amount ?? 0);
+    const amount = Number.isFinite(rawAmount) ? rawAmount : 0;
+    const isRefund = isRefundPayment(payment);
+    const signedDisplay = formatSignedRupees(isRefund ? -Math.abs(amount) : amount);
+    const isSettled = payment.status === 'completed' || payment.status === 'refunded';
 
     return (
-        <article
-            ref={ref}
-            className="group relative flex flex-col h-full rounded-xl bg-card border border-border/40 overflow-hidden depth-top hover:shadow-md hover:border-border/80 transition-[box-shadow,border-color,transform] duration-200 contain-content"
-        >
-            <div className="flex items-start justify-between px-4 pt-3.5">
-                <span className={`inline-flex items-center px-2.5 py-[3px] rounded-md text-[10px] font-bold uppercase tracking-wider ring-1 ${typeC.cls}`}>
-                    {typeC.label}
-                </span>
-                <div className="text-right leading-none">
-                    <p className="text-[11px] font-semibold text-foreground">{date.primary}</p>
-                    <p className="text-[10px] text-muted-foreground/70 mt-0.5">{date.secondary}</p>
-                </div>
-            </div>
+        <RecordCardShell ref={ref}>
+            <RecordCardHeader
+                left={
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${typeC.cls}`}>
+                        {typeC.label}
+                    </span>
+                }
+                date={date}
+            />
 
-            <div className="flex items-center gap-2.5 px-4 mt-3 flex-wrap">
-                <div className={`flex items-baseline gap-0.5 px-2.5 py-1 rounded-lg ring-1 ${
-                    isRefund
-                        ? 'bg-violet-50 dark:bg-violet-500/10 ring-violet-200/80 dark:ring-violet-500/20'
-                        : 'bg-indigo-50 dark:bg-indigo-500/10 ring-indigo-200/80 dark:ring-indigo-500/20'
-                }`}>
-                    <span className={`text-sm font-bold ${isRefund ? 'text-violet-500' : 'text-indigo-500'}`}>{isRefund ? '-₹' : '₹'}</span>
-                    <span className={`text-lg font-black tabular-nums ${isRefund ? 'text-violet-700 dark:text-violet-300' : 'text-indigo-700 dark:text-indigo-300'}`}>
-                        {Math.abs(amount).toLocaleString('en-IN')}
+            <div className="flex items-center gap-2 px-4 mt-3 flex-wrap">
+                <div
+                    className={`inline-flex items-baseline px-2.5 py-1 rounded-[var(--radius-md)] ring-1 ${
+                        isRefund
+                            ? 'bg-refund-bg text-refund-text ring-refund-border'
+                            : 'bg-tint text-tint-text ring-primary/20'
+                    }`}
+                >
+                    <span className="text-lg font-bold tabular-nums leading-none">
+                        {signedDisplay}
                     </span>
                 </div>
                 <StatusBadge status={payment.status} />
             </div>
 
-            {isAdmin && payment.user && (
-                <div                         className="mx-4 mt-3 rounded-xl bg-muted/80 dark:bg-white/[0.04] border border-border/30 px-3 py-2 space-y-1.5">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                        <HiOutlineUser className="w-3 h-3 text-muted-foreground/70 flex-shrink-0" />
-                        <span className="text-xs font-semibold text-foreground truncate">{payment.user?.name}</span>
-                    </div>
-                    {payment.user?.email && (
-                        <div className="flex items-center gap-1.5 min-w-0">
-                            <HiOutlineEnvelope className="w-3 h-3 text-muted-foreground/60 flex-shrink-0" />
-                            <span className="text-[11px] text-muted-foreground truncate">{payment.user.email}</span>
-                        </div>
-                    )}
-                </div>
-            )}
+            {isAdmin && <RecordMemberStrip user={payment.user} />}
 
-            <div className="flex items-center gap-3 px-4 mt-2.5 flex-wrap">
-                <div className="flex items-center gap-1">
-                    <HiOutlineCalendarDays className="w-3.5 h-3.5 text-muted-foreground/50" />
-                    <span className="text-xs text-foreground/75 font-medium">{payment.month}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                    <HiOutlineCreditCard className="w-3.5 h-3.5 text-muted-foreground/50" />
-                    <span className="text-xs text-foreground/75 font-medium">{methodLabel(payment.paymentMethod)}</span>
-                </div>
+            <div className="flex items-center gap-x-3 gap-y-1.5 px-4 mt-3 flex-wrap text-xs text-muted-foreground min-w-0">
+                {payment.month && (
+                    <span className="inline-flex items-center gap-1">
+                        <HiOutlineCalendarDays className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+                        <span className="text-foreground font-medium">{payment.month}</span>
+                    </span>
+                )}
+                {payment.paymentMethod && (
+                    <span className="inline-flex items-center gap-1">
+                        <HiOutlineCreditCard className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+                        <span className="text-foreground font-medium">{methodLabel(payment.paymentMethod)}</span>
+                    </span>
+                )}
                 {payment.paymentMethod === 'upi_manual' && (payment.utr || payment.transactionId) && (
-                    <div className="flex items-center gap-1">
-                        <HiOutlineIdentification className="w-3.5 h-3.5 text-muted-foreground/50" />
-                        <span className="text-xs font-mono font-medium text-foreground/80">{payment.utr || payment.transactionId}</span>
-                    </div>
+                    <span className="inline-flex items-center gap-1 min-w-0">
+                        <HiOutlineIdentification className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+                        <span className="font-mono font-medium text-foreground break-all">
+                            {payment.utr || payment.transactionId}
+                        </span>
+                    </span>
                 )}
             </div>
 
-            {payment.remarks && (
-                <div className="flex items-start gap-1.5 mx-4 mt-2 min-w-0">
-                    <HiOutlineChatBubbleBottomCenterText className="w-3.5 h-3.5 mt-[1px] text-muted-foreground/50 flex-shrink-0" />
-                    <p className="text-[11px] italic text-muted-foreground/60 leading-relaxed line-clamp-2">&ldquo;{payment.remarks}&rdquo;</p>
-                </div>
-            )}
+            <RecordRemarks remarks={payment.remarks} />
 
-            <div className="flex-1 min-h-[10px]" />
-
-            <div className="mx-4 mt-3 h-px bg-border/40" />
-
-            <div className="flex items-center gap-2 px-4 py-3">
+            <RecordCardFooter>
                 {canEdit ? (
                     <>
                         {payment.paymentMethod === 'upi_manual' && payment.status === 'pending_verification' ? (
-                            <Button variant="primary" size="sm"
+                            <Button
+                                variant="primary"
+                                size="sm"
                                 onClick={() => onVerify?.(payment)}
-                                className="text-xs flex-1">
-                                <HiOutlineShieldCheck className="w-3.5 h-3.5 mr-1" />
+                                className="flex-1 min-w-[84px]"
+                            >
+                                <HiOutlineShieldCheck className="w-4 h-4" aria-hidden="true" />
                                 Verify
                             </Button>
                         ) : (
                             <>
                                 {payment.type === 'mess_bill' && (
-                                    <Button variant="secondary" size="sm"
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
                                         onClick={() => onViewInvoice?.(payment)}
-                                        className="text-xs">
-                                        <HiOutlineDocumentText className="w-3.5 h-3.5 mr-1" />
+                                        className="shrink-0"
+                                    >
+                                        <HiOutlineDocumentText className="w-4 h-4" aria-hidden="true" />
                                         Invoice
                                     </Button>
                                 )}
-                                <Button variant="secondary" size="sm" onClick={() => onEdit(payment)} className="flex-1 text-xs">
-                                    <HiOutlinePencilSquare className="w-4 h-4 mr-1" /> Edit
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => onEdit(payment)}
+                                    className="flex-1 min-w-[76px]"
+                                >
+                                    <HiOutlinePencilSquare className="w-4 h-4" aria-hidden="true" />
+                                    Edit
                                 </Button>
                             </>
                         )}
-                        <Button variant="danger" size="sm" iconOnly onClick={() => onDelete(payment)} aria-label="Delete">
-                            <HiOutlineTrash className="w-4 h-4" />
+                        <Button
+                            variant="danger"
+                            size="sm"
+                            iconOnly
+                            onClick={() => onDelete(payment)}
+                            aria-label="Delete"
+                        >
+                            <HiOutlineTrash className="w-4 h-4" aria-hidden="true" />
                         </Button>
                     </>
                 ) : (
                     <>
                         {payment.type === 'mess_bill' && (
-                            <Button variant="secondary" size="sm" onClick={() => onViewInvoice?.(payment)}
-                                className="flex-1 text-xs">
-                                <HiOutlineDocumentText className="w-3.5 h-3.5 mr-1" />
-                                {payment.status === 'completed' ? 'Invoice' : 'View Bill'}
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => onViewInvoice?.(payment)}
+                                className="flex-1 min-w-[88px]"
+                            >
+                                <HiOutlineDocumentText className="w-4 h-4" aria-hidden="true" />
+                                {isSettled ? 'Invoice' : 'View Bill'}
                             </Button>
                         )}
-                        <Button variant="brand-subtle" size="sm" onClick={() => onEdit(payment)} className="flex-1 text-xs">
-                            <HiOutlineReceiptRefund className="w-4 h-4 mr-1" /> View
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onEdit(payment)}
+                            className="flex-1 min-w-[76px]"
+                        >
+                            <HiOutlineReceiptRefund className="w-4 h-4" aria-hidden="true" />
+                            View
                         </Button>
                     </>
                 )}
-            </div>
-        </article>
+            </RecordCardFooter>
+        </RecordCardShell>
     );
 }));
 PaymentCard.displayName = 'PaymentCard';
 
 const PaymentRow = memo(React.forwardRef(({ payment, onEdit, onDelete, onViewInvoice, onVerify, isAdmin, canEdit }, ref) => {
     const date   = formatSmartDateTime(payment.paymentDate, payment.createdAt);
-    const typeC  = TYPE[payment.type]     || TYPE.other;
-    const amount = Number(payment.amount ?? 0);
-    const isRefund = payment.status === 'refunded';
+    const typeC  = TYPE[payment.type] || TYPE.other;
+    const rawAmount = Number(payment.amount ?? 0);
+    const amount = Number.isFinite(rawAmount) ? rawAmount : 0;
+    const isRefund = isRefundPayment(payment);
+    const signedDisplay = formatSignedRupees(isRefund ? -Math.abs(amount) : amount);
 
     return (
-        <div
+        <RecordRowShell
             ref={ref}
-            className="group relative flex items-center gap-3 px-3 py-2.5 rounded-xl bg-card border border-border/40 hover:bg-muted/20 transition-colors duration-200 depth-top overflow-hidden contain-content"
-        >
-            <div className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${
+            iconClassName={
                 isRefund
-                    ? 'bg-violet-50 dark:bg-violet-400/10 text-violet-600 dark:text-violet-400'
-                    : 'bg-indigo-50 dark:bg-indigo-400/10 text-indigo-600 dark:text-indigo-400'
-            }`}>
-                <HiOutlineCurrencyRupee className="w-4 h-4" />
-            </div>
-
-            <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
-                {isAdmin && payment.user && (
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <div className="flex items-center gap-1">
-                            <HiOutlineUser className="w-2.5 h-2.5 text-muted-foreground/60" />
-                            <span className="text-xs font-semibold text-foreground">{payment.user?.name}</span>
-                        </div>
-                        {payment.user?.email && (
-                            <span className="text-[11px] text-muted-foreground/60 truncate hidden sm:block">
-                                {payment.user.email}
+                    ? 'bg-refund-bg text-refund-text ring-1 ring-refund-border'
+                    : 'bg-tint text-tint-text ring-1 ring-primary/20'
+            }
+            icon={
+                isRefund
+                    ? <HiOutlineReceiptRefund className="w-4 h-4" aria-hidden="true" />
+                    : <HiOutlineCurrencyRupee className="w-4 h-4" aria-hidden="true" />
+            }
+            body={
+                <>
+                    {isAdmin && payment.user && (
+                        <div className="flex items-center gap-2 flex-wrap min-w-0">
+                            <span className="inline-flex items-center gap-1 min-w-0">
+                                <HiOutlineUser className="w-3 h-3 text-muted-foreground shrink-0" aria-hidden="true" />
+                                <span className="text-xs font-semibold text-foreground truncate">{payment.user?.name}</span>
                             </span>
+                            {payment.user?.email && (
+                                <span className="text-[11px] text-muted-foreground truncate hidden sm:inline">
+                                    {payment.user.email}
+                                </span>
+                            )}
+                        </div>
+                    )}
+                    <div className="flex items-center gap-1.5 flex-wrap text-xs">
+                        <span className="inline-flex items-center gap-1">
+                            <HiOutlineCalendarDays className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+                            <span className="font-medium text-foreground">{date.primary}</span>
+                            {date.secondary && (
+                                <span className="text-muted-foreground hidden sm:inline">· {date.secondary}</span>
+                            )}
+                        </span>
+                        <span className="text-muted-foreground/40" aria-hidden="true">·</span>
+                        <span className={`font-bold tabular-nums ${isRefund ? 'text-refund-text' : 'text-tint-text'}`}>
+                            {signedDisplay}
+                        </span>
+                        <span className="text-muted-foreground/40" aria-hidden="true">·</span>
+                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${typeC.cls}`}>
+                            {typeC.label}
+                        </span>
+                        {payment.paymentMethod && (
+                            <>
+                                <span className="text-muted-foreground/40 hidden sm:inline" aria-hidden="true">·</span>
+                                <span className="hidden sm:inline text-muted-foreground font-medium">
+                                    {methodLabel(payment.paymentMethod)}
+                                </span>
+                            </>
+                        )}
+                        {payment.paymentMethod === 'upi_manual' && (payment.utr || payment.transactionId) && (
+                            <>
+                                <span className="text-muted-foreground/40" aria-hidden="true">·</span>
+                                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-muted-foreground">
+                                    <HiOutlineIdentification className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                    {payment.utr || payment.transactionId}
+                                </span>
+                            </>
                         )}
                     </div>
-                )}
-                <div className="flex items-center gap-1.5 flex-wrap text-xs">
-                    <div className="flex items-center gap-1">
-                        <HiOutlineCalendarDays className="w-3 h-3 text-muted-foreground/60" />
-                        <span className="font-medium text-foreground">{date.primary}</span>
-                        <span className="text-muted-foreground/50 hidden sm:inline">· {date.secondary}</span>
-                    </div>
-                    <span className="text-muted-foreground/25">·</span>
-                    <div className="flex items-center gap-1">
-                        <span className={`font-black tabular-nums ${isRefund ? 'text-violet-700 dark:text-violet-300' : 'text-indigo-700 dark:text-indigo-300'}`}>
-                            {isRefund ? '-' : ''}₹{Math.abs(amount).toLocaleString('en-IN')}
-                        </span>
-                    </div>
-                    <span className="text-muted-foreground/25">·</span>
-                    <span className={`text-[10px] font-bold px-2 py-[3px] rounded-full ring-1 ${typeC.cls}`}>{typeC.label}</span>
-                    {payment.paymentMethod === 'upi_manual' && (payment.utr || payment.transactionId) && (
+                </>
+            }
+            trailingBadge={<StatusBadge status={payment.status} className="max-md:hidden shrink-0" />}
+            actions={
+                <>
+                    {canEdit && payment.paymentMethod === 'upi_manual' && payment.status === 'pending_verification' ? (
+                        <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => onVerify?.(payment)}
+                            aria-label="Verify UPI payment"
+                        >
+                            <HiOutlineShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                            Verify
+                        </Button>
+                    ) : (
                         <>
-                            <span className="text-muted-foreground/25">·</span>
-                            <span className="flex items-center gap-1 text-[10px] font-mono text-muted-foreground">
-                                <HiOutlineIdentification className="w-3 h-3" />
-                                {payment.utr || payment.transactionId}
-                            </span>
+                            {payment.type === 'mess_bill' && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    iconOnly
+                                    onClick={() => onViewInvoice?.(payment)}
+                                    title="View Invoice"
+                                    aria-label="View Invoice"
+                                >
+                                    <HiOutlineDocumentText className="w-4 h-4" aria-hidden="true" />
+                                </Button>
+                            )}
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                iconOnly
+                                onClick={() => onEdit(payment)}
+                                title={canEdit ? 'Edit payment' : 'View payment'}
+                                aria-label={canEdit ? 'Edit' : 'View'}
+                            >
+                                <HiOutlinePencilSquare className="w-4 h-4" aria-hidden="true" />
+                            </Button>
                         </>
                     )}
-                </div>
-            </div>
-
-            <StatusBadge status={payment.status} className="max-md:hidden flex-shrink-0" />
-
-            <div className="flex items-center gap-1.5 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity duration-150 flex-shrink-0 pl-1">
-                {canEdit && payment.paymentMethod === 'upi_manual' && payment.status === 'pending_verification' ? (
-                    <Button variant="primary" size="sm"
-                        onClick={() => onVerify?.(payment)}
-                        aria-label="Verify UPI payment"
-                        className="text-xs">
-                        <HiOutlineShieldCheck className="w-3.5 h-3.5 mr-1" />
-                        Verify
-                    </Button>
-                ) : (
-                    <>
-                        {payment.type === 'mess_bill' && (
-                            <Button variant="icon" size="sm" iconOnly
-                                onClick={() => onViewInvoice?.(payment)}
-                                aria-label="View Invoice">
-                                <HiOutlineDocumentText className="w-4 h-4" />
-                            </Button>
-                        )}
-                        <Button variant="icon" size="sm" iconOnly onClick={() => onEdit(payment)} aria-label={canEdit ? 'Edit' : 'View'}>
-                            <HiOutlinePencilSquare className="w-4 h-4" />
+                    {canEdit && (
+                        <Button
+                            variant="danger"
+                            size="sm"
+                            iconOnly
+                            onClick={() => onDelete(payment)}
+                            title="Delete payment"
+                            aria-label="Delete"
+                        >
+                            <HiOutlineTrash className="w-4 h-4" aria-hidden="true" />
                         </Button>
-                    </>
-                )}
-                {canEdit && (
-                    <Button variant="danger" size="sm" iconOnly onClick={() => onDelete(payment)} aria-label="Delete">
-                        <HiOutlineTrash className="w-4 h-4" />
-                    </Button>
-                )}
-            </div>
-        </div>
+                    )}
+                </>
+            }
+        />
     );
 }));
 PaymentRow.displayName = 'PaymentRow';
 
-const EmptyState = ({ hasFilters = false }) => (
-    <div className="col-span-full flex flex-col items-center gap-3 py-16 select-none">
-        <div className="w-12 h-12 rounded-xl bg-muted/60 dark:bg-white/[0.04] border border-border/50 flex items-center justify-center">
-            <HiOutlineCurrencyRupee className="w-5 h-5 text-muted-foreground/30" />
-        </div>
-        <div className="text-center">
-            <p className="text-sm font-semibold text-foreground">
-                {hasFilters ? 'No matching payment records' : 'No payment records found'}
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5 max-w-[200px] mx-auto leading-relaxed">
-                {hasFilters
-                    ? 'Try adjusting your search or filter criteria.'
-                    : 'Record your first payment to get started.'}
-            </p>
-        </div>
-    </div>
-);
+const PaymentList = ({
+    payments = [],
+    onEdit,
+    onDelete,
+    onViewInvoice,
+    onVerify,
+    isAdmin = false,
+    viewMode = 'grid',
+    hasActiveFilters = false,
+}) => {
+    if (payments.length === 0) {
+        return (
+            <RecordEmptyState
+                icon={HiOutlineCurrencyRupee}
+                title={hasActiveFilters ? 'No matching payment records' : 'No payment records found'}
+                description={
+                    hasActiveFilters
+                        ? 'Try adjusting your search or filter criteria.'
+                        : 'Record your first payment to get started.'
+                }
+            />
+        );
+    }
 
-const PaymentList = ({ payments = [], onEdit, onDelete, onViewInvoice, onVerify, isAdmin = false, viewMode = 'grid', hasActiveFilters = false }) => {
-    if (payments.length === 0) return <EmptyState hasFilters={hasActiveFilters} />;
+    if (viewMode === 'list') {
+        return (
+            <div className="flex flex-col gap-2.5">
+                {payments.map((p) => (
+                    <PaymentRow
+                        key={p._id}
+                        payment={p}
+                        onEdit={onEdit}
+                        onDelete={onDelete}
+                        onViewInvoice={onViewInvoice}
+                        onVerify={onVerify}
+                        isAdmin={isAdmin}
+                        canEdit={isAdmin}
+                    />
+                ))}
+            </div>
+        );
+    }
 
     return (
-        <>
-            {viewMode === 'list' ? (
-                <div className="flex flex-col gap-2">
-                    {payments.map((p) => (
-                        <PaymentRow key={p._id} payment={p}
-                            onEdit={onEdit} onDelete={onDelete} onViewInvoice={onViewInvoice} onVerify={onVerify}
-                            isAdmin={isAdmin} canEdit={isAdmin} />
-                    ))}
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                    {payments.map((p) => (
-                        <PaymentCard key={p._id} payment={p}
-                            onEdit={onEdit} onDelete={onDelete} onViewInvoice={onViewInvoice} onVerify={onVerify}
-                            isAdmin={isAdmin} canEdit={isAdmin} />
-                    ))}
-                </div>
-            )}
-        </>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+            {payments.map((p) => (
+                <PaymentCard
+                    key={p._id}
+                    payment={p}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                    onViewInvoice={onViewInvoice}
+                    onVerify={onVerify}
+                    isAdmin={isAdmin}
+                    canEdit={isAdmin}
+                />
+            ))}
+        </div>
     );
 };
 

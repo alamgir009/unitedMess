@@ -5,32 +5,31 @@ import {
     HiOutlineClock,
     HiOutlineUserGroup,
     HiOutlineReceiptRefund,
+    HiOutlineScale,
 } from 'react-icons/hi2';
 import StatPill from '@/shared/components/ui/StatPill/StatPill';
+import { summarizePayments } from '@shared/utils/paymentAmount';
+import { fmt, formatSignedRupees } from '@/core/utils/helpers/currency.helper';
 import { cn } from '@/core/utils/helpers/string.helper';
 
 const COLORS = {
-    primary: 'bg-primary/10 text-primary border border-primary/10',
+    primary: 'bg-tint text-tint-text border border-primary/20',
     success: 'bg-success-bg text-success-text border border-success-border',
     warning: 'bg-warning-bg text-warning-text border border-warning-border',
+    refund: 'bg-refund-bg text-refund-text border border-refund-border',
     info: 'bg-info-bg text-info-text border border-info-border',
     neutral: 'bg-muted text-muted-foreground border border-border',
 };
 
 const PaymentStatsBar = React.memo(({ payments = [], isAdmin, totalCount = 0 }) => {
     const stats = useMemo(() => {
-        let totalPaid = 0;
-        let totalRefunded = 0;
+        const summary = summarizePayments(payments);
         let pendingCount = 0;
         const userIds = new Set();
 
         for (let i = 0; i < payments.length; i++) {
             const p = payments[i];
-            if (p.status === 'completed') {
-                totalPaid += p.amount || 0;
-            } else if (p.status === 'refunded') {
-                totalRefunded += Math.abs(p.amount || 0);
-            } else if (p.status === 'pending' || p.status === 'pending_verification') {
+            if (p.status === 'pending' || p.status === 'pending_verification') {
                 pendingCount += 1;
             }
             if (isAdmin) {
@@ -39,29 +38,38 @@ const PaymentStatsBar = React.memo(({ payments = [], isAdmin, totalCount = 0 }) 
             }
         }
 
+        const isPaginated = totalCount > payments.length;
+
         const items = [
             {
                 icon: HiOutlineCurrencyRupee,
                 label: 'Total Records',
-                sublabel: totalCount > payments.length ? `${payments.length} on this page` : undefined,
-                value: totalCount || payments.length,
+                sublabel: isPaginated ? `${payments.length} on this page` : undefined,
+                value: (totalCount || payments.length).toLocaleString('en-IN'),
                 color: COLORS.neutral,
             },
             {
                 icon: HiOutlineCheckCircle,
                 label: 'Total Paid',
-                sublabel: totalCount > payments.length ? 'This page only' : undefined,
-                value: `\u20B9${totalPaid.toLocaleString('en-IN')}`,
+                sublabel: isPaginated ? 'This page only' : undefined,
+                value: `\u20B9${fmt(summary.paid)}`,
                 color: COLORS.success,
             },
         ];
 
-        if (totalRefunded > 0) {
+        if (summary.refunded > 0) {
             items.push({
                 icon: HiOutlineReceiptRefund,
                 label: 'Refunded',
-                sublabel: totalCount > payments.length ? 'This page only' : undefined,
-                value: `\u20B9${totalRefunded.toLocaleString('en-IN')}`,
+                sublabel: isPaginated ? 'This page only' : undefined,
+                value: `-\u20B9${fmt(summary.refunded)}`,
+                color: COLORS.refund,
+            });
+            items.push({
+                icon: HiOutlineScale,
+                label: 'Net Settled',
+                sublabel: 'Paid − Refunded',
+                value: formatSignedRupees(summary.net),
                 color: COLORS.info,
             });
         }
@@ -70,8 +78,8 @@ const PaymentStatsBar = React.memo(({ payments = [], isAdmin, totalCount = 0 }) 
             items.push({
                 icon: HiOutlineClock,
                 label: 'Pending',
-                sublabel: totalCount > payments.length ? 'This page only' : undefined,
-                value: pendingCount,
+                sublabel: summary.pending > 0 ? `\u20B9${fmt(summary.pending)} awaiting` : (isPaginated ? 'This page only' : undefined),
+                value: pendingCount.toLocaleString('en-IN'),
                 color: COLORS.warning,
             });
         }
@@ -80,7 +88,8 @@ const PaymentStatsBar = React.memo(({ payments = [], isAdmin, totalCount = 0 }) 
             items.push({
                 icon: HiOutlineUserGroup,
                 label: 'Members',
-                value: userIds.size,
+                sublabel: isPaginated ? 'This page only' : undefined,
+                value: userIds.size.toLocaleString('en-IN'),
                 color: COLORS.primary,
             });
         }
@@ -92,7 +101,7 @@ const PaymentStatsBar = React.memo(({ payments = [], isAdmin, totalCount = 0 }) 
         'grid gap-3 sm:gap-4 items-stretch',
         stats.length === 2 && 'grid-cols-2 max-w-2xl',
         stats.length === 3 && 'grid-cols-2 md:grid-cols-3',
-        stats.length >= 4 && 'grid-cols-2 lg:grid-cols-4'
+        stats.length >= 4 && 'grid-cols-2 lg:grid-cols-4',
     );
 
     return (

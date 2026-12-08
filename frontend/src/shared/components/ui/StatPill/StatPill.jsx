@@ -5,10 +5,10 @@ const StatPill = React.memo(({ icon: Icon, label, value, color, trend, compact, 
   <div
     className={cn(
       'flex items-start justify-between gap-2.5 rounded-[var(--radius-surface)]',
-      'surface-raised text-card-foreground',
+      'bg-card text-card-foreground border border-[var(--border-subtle)]',
       '[box-shadow:var(--elevation-1)] overflow-hidden min-w-0 h-full',
       'min-h-[72px] sm:min-h-[80px]',
-      'transition-shadow duration-[var(--duration-base)] ease-out motion-reduce:transition-none',
+      'transition-[box-shadow,border-color] duration-[var(--duration-base)] ease-out motion-reduce:transition-none',
       compact ? 'px-2.5 py-2' : 'px-3.5 py-3 sm:px-4 sm:py-3.5',
       className,
     )}

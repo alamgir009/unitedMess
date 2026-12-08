@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
     HiOutlineSun,
     HiOutlineMoon,
@@ -6,14 +6,21 @@ import {
     HiOutlineSparkles,
     HiOutlineUserGroup,
     HiOutlineCalendarDays,
-    HiOutlineChatBubbleBottomCenterText,
     HiOutlinePencilSquare,
     HiOutlineTrash,
     HiOutlineUser,
-    HiOutlineEnvelope,
     HiOutlineSquares2X2,
 } from 'react-icons/hi2';
 import { Button, Checkbox as SharedCheckbox } from '@/shared/components/ui';
+import {
+    RecordCardFooter,
+    RecordCardHeader,
+    RecordCardShell,
+    RecordEmptyState,
+    RecordMemberStrip,
+    RecordRemarks,
+    RecordRowShell,
+} from '@/shared/components/ui/RecordCard/RecordCard';
 import { formatSmartDateTime } from '@/core/utils/helpers/date.helper';
 
 const TYPE = {
@@ -21,31 +28,28 @@ const TYPE = {
         Icon: HiOutlineSun,
         label: 'Day',
         pill: 'bg-slot-day-bg text-slot-day-text ring-1 ring-slot-day-border',
-        bar: 'bg-slot-day',
     },
     night: {
         Icon: HiOutlineMoon,
         label: 'Night',
         pill: 'bg-slot-night-bg text-slot-night-text ring-1 ring-slot-night-border',
-        bar: 'bg-slot-night',
     },
     both: {
         Icon: HiOutlineSparkles,
         label: 'Both',
         pill: 'bg-slot-both-bg text-slot-both-text ring-1 ring-slot-both-border',
-        bar: 'bg-slot-both',
     },
     off: {
         Icon: HiOutlineNoSymbol,
         label: 'Off',
         pill: 'bg-slot-off-bg text-slot-off-text ring-1 ring-slot-off-border',
-        bar: 'bg-slot-off',
     },
 };
 
 const Checkbox = React.memo(({ checked, indeterminate, onChange, 'aria-label': ariaLabel, stopPropagation }) => (
-    <span onClick={(e) => { if (stopPropagation) e.stopPropagation(); }} className="inline-flex shrink-0">
+    <span onClick={(e) => { if (stopPropagation) e.stopPropagation(); }} className="inline-flex items-center shrink-0">
         <SharedCheckbox
+            size="sm"
             checked={checked}
             indeterminate={indeterminate}
             onChange={onChange}
@@ -59,94 +63,69 @@ const MealCard = React.memo(React.forwardRef(({ meal, onEdit, onDelete, isAdmin,
     const cfg = TYPE[meal.type] || TYPE.both;
     const { Icon } = cfg;
     const date = formatSmartDateTime(meal.date, meal.createdAt);
+    const totalMeals = Number(meal.mealCount) || 0;
+    const guestCount = Number(meal.guestCount) || 0;
 
     const handleCheckboxChange = useCallback(() => {
         onToggleSelect(meal._id);
     }, [onToggleSelect, meal._id]);
 
     const handleCardClick = useCallback((e) => {
-        // Only toggle when clicking the card body, not buttons/inputs/labels
         if (e.target.closest('button, input, a, label')) return;
         onToggleSelect(meal._id);
     }, [onToggleSelect, meal._id]);
 
     return (
-        <article
+        <RecordCardShell
             ref={ref}
+            selected={isSelected}
             onClick={handleCardClick}
-            className={`group relative flex flex-col rounded-xl bg-card border overflow-hidden depth-top hover:shadow-md transition-[box-shadow,border-color,transform] duration-150 cursor-default contain-content ${isSelected ? 'ring-2 ring-primary/40 border-primary/30' : 'border-border/50'}`}
+            className="cursor-default"
         >
-            <div className="flex items-start justify-between px-4 pt-3.5">
-                <div className="flex items-center gap-2">
-                    <Checkbox
-                        checked={isSelected}
-                        onChange={handleCheckboxChange}
-                        aria-label={`Select meal on ${date.primary}`}
-                        stopPropagation
-                    />
-                    <span className={`inline-flex items-center gap-1 px-2 py-[3px] rounded-md text-[10px] font-bold uppercase tracking-widest ${cfg.pill}`}>
-                        <Icon className="w-2.5 h-2.5" />
-                        {cfg.label}
+            <RecordCardHeader
+                left={
+                    <>
+                        <Checkbox
+                            checked={isSelected}
+                            onChange={handleCheckboxChange}
+                            aria-label={`Select meal on ${date.primary}`}
+                            stopPropagation
+                        />
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] leading-4 font-bold uppercase tracking-wider ${cfg.pill}`}>
+                            <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
+                            {cfg.label}
+                        </span>
+                    </>
+                }
+                date={date}
+            />
+
+            <div className="flex items-center gap-2 px-4 mt-3 flex-wrap">
+                <div className="inline-flex items-baseline gap-1.5 px-2.5 py-1 rounded-[var(--radius-md)] bg-[var(--bg-muted)] ring-1 ring-[var(--border-subtle)]">
+                    <span className="text-lg font-bold tabular-nums text-foreground leading-none">{totalMeals}</span>
+                    <span className="text-xs font-medium text-muted-foreground">
+                        {totalMeals !== 1 ? 'meals' : 'meal'}
                     </span>
                 </div>
-                <div className="text-right leading-none">
-                    <p className="text-[11px] font-semibold text-foreground">{date.primary}</p>
-                    <p className="text-[10px] text-muted-foreground/70 mt-0.5">{date.secondary}</p>
-                </div>
-            </div>
-
-            {isAdmin && meal.user && (
-                <div className="mx-4 mt-3 rounded-xl bg-muted/50 dark:bg-white/[0.03] border border-border/50 px-3 py-2 flex flex-col gap-1.5">
-                    <div className="flex items-center gap-2 min-w-0">
-                        <HiOutlineUser className="w-3 h-3 text-muted-foreground/70 flex-shrink-0" />
-                        <span className="text-xs font-semibold text-foreground truncate">{meal.user.name}</span>
-                    </div>
-                    {meal.user.email && (
-                        <div className="flex items-center gap-2 min-w-0">
-                            <HiOutlineEnvelope className="w-3 h-3 text-muted-foreground/60 flex-shrink-0" />
-                            <span className="text-[11px] text-muted-foreground truncate">{meal.user.email}</span>
-                        </div>
-                    )}
-                </div>
-            )}
-
-            <div className="flex items-center gap-1.5 px-4 mt-3 flex-wrap">
-                <div className="flex items-baseline gap-1 px-2.5 py-1 rounded-lg bg-muted/60 dark:bg-white/[0.04] ring-1 ring-border/60">
-                    <span className="text-sm font-black tabular-nums text-foreground leading-none">{meal.mealCount}</span>
-                    <span className="text-[10px] font-medium text-muted-foreground">
-                        {meal.mealCount !== 1 ? 'meals' : 'meal'}
+                {guestCount > 0 && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warning-bg text-warning-text ring-1 ring-warning-border text-xs font-semibold tabular-nums">
+                        <HiOutlineUserGroup className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        +{guestCount} guest
                     </span>
-                </div>
-                {meal.isGuestMeal && meal.guestCount > 0 && (
-                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/10 ring-1 ring-amber-200 dark:ring-amber-500/20">
-                        <HiOutlineUserGroup className="w-3 h-3 text-amber-500" />
-                        <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 tabular-nums">+{meal.guestCount}</span>
-                        <span className="text-[10px] text-amber-500/80">guest</span>
-                    </div>
                 )}
             </div>
 
-            {meal.remarks && (
-                <div className="flex items-start gap-1.5 mx-4 mt-2 min-w-0">
-                    <HiOutlineChatBubbleBottomCenterText className="w-3 h-3 mt-[1px] text-muted-foreground/50 flex-shrink-0" />
-                    <p className="text-[11px] italic text-muted-foreground/60 leading-relaxed line-clamp-2">
-                        &ldquo;{meal.remarks}&rdquo;
-                    </p>
-                </div>
-            )}
+            {isAdmin && <RecordMemberStrip user={meal.user} />}
+            <RecordRemarks remarks={meal.remarks} />
 
-            <div className="flex-1 min-h-[10px]" />
-
-            <div className="mx-4 mt-3 h-px bg-border/40" />
-
-            <div className="flex items-center gap-2 px-4 py-3 min-h-[52px]">
+            <RecordCardFooter>
                 <Button
                     variant="secondary"
                     size="sm"
                     onClick={(e) => { e.stopPropagation(); onEdit(meal); }}
-                    className="flex-1 font-bold text-xs"
+                    className="flex-1 min-w-[76px]"
                 >
-                    <HiOutlinePencilSquare className="w-4 h-4" />
+                    <HiOutlinePencilSquare className="w-4 h-4" aria-hidden="true" />
                     Edit
                 </Button>
                 <Button
@@ -156,10 +135,10 @@ const MealCard = React.memo(React.forwardRef(({ meal, onEdit, onDelete, isAdmin,
                     onClick={(e) => { e.stopPropagation(); onDelete(meal); }}
                     aria-label="Delete meal"
                 >
-                    <HiOutlineTrash className="w-4 h-4" />
+                    <HiOutlineTrash className="w-4 h-4" aria-hidden="true" />
                 </Button>
-            </div>
-        </article>
+            </RecordCardFooter>
+        </RecordCardShell>
     );
 }));
 MealCard.displayName = 'MealCard';
@@ -168,183 +147,185 @@ const MealRow = React.memo(React.forwardRef(({ meal, onEdit, onDelete, isAdmin, 
     const cfg = TYPE[meal.type] || TYPE.both;
     const { Icon } = cfg;
     const date = formatSmartDateTime(meal.date, meal.createdAt);
+    const totalMeals = Number(meal.mealCount) || 0;
+    const guestCount = Number(meal.guestCount) || 0;
 
     const handleCheckboxChange = useCallback(() => {
         onToggleSelect(meal._id);
     }, [onToggleSelect, meal._id]);
 
     return (
-        <div
+        <RecordRowShell
             ref={ref}
-            className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl bg-card border hover:bg-muted/20 transition-[box-shadow,border-color,background-color] duration-150 depth-top overflow-hidden cursor-default contain-content ${isSelected ? 'ring-2 ring-primary/40 border-primary/30' : 'border-border/50'}`}
-        >
-            <Checkbox
-                checked={isSelected}
-                onChange={handleCheckboxChange}
-                aria-label={`Select meal on ${date.primary}`}
-                stopPropagation
-            />
-
-            <div className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${cfg.pill}`}>
-                <Icon className="w-3.5 h-3.5" />
-            </div>
-
-            <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
-                {isAdmin && meal.user && (
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <div className="flex items-center gap-1">
-                            <HiOutlineUser className="w-2.5 h-2.5 text-muted-foreground/60" />
-                            <span className="text-xs font-semibold text-foreground">{meal.user.name}</span>
-                        </div>
-                        {meal.user.email && (
-                            <span className="text-[11px] text-muted-foreground/60 truncate hidden sm:block">
-                                {meal.user.email}
+            selected={isSelected}
+            leading={
+                <Checkbox
+                    checked={isSelected}
+                    onChange={handleCheckboxChange}
+                    aria-label={`Select meal on ${date.primary}`}
+                    stopPropagation
+                />
+            }
+            iconClassName={cfg.pill}
+            icon={<Icon className="w-4 h-4" aria-hidden="true" />}
+            body={
+                <>
+                    {isAdmin && meal.user && (
+                        <div className="flex items-center gap-2 flex-wrap min-w-0">
+                            <span className="inline-flex items-center gap-1 min-w-0">
+                                <HiOutlineUser className="w-3 h-3 text-muted-foreground shrink-0" aria-hidden="true" />
+                                <span className="text-xs font-semibold text-foreground truncate">{meal.user.name}</span>
                             </span>
-                        )}
-                    </div>
-                )}
-                <div className="flex items-center gap-1.5 flex-wrap text-xs">
-                    <div className="flex items-center gap-1">
-                        <HiOutlineCalendarDays className="w-3 h-3 text-muted-foreground/60" />
-                        <span className="font-medium text-foreground">{date.primary}</span>
-                        <span className="text-muted-foreground/50 hidden sm:inline">· {date.secondary}</span>
-                    </div>
-                    <span className="text-muted-foreground/25">·</span>
-                    <div className="flex items-center gap-1">
-                        <HiOutlineSquares2X2 className="w-3 h-3 text-muted-foreground/60" />
-                        <span className="font-bold text-foreground tabular-nums">{meal.mealCount}</span>
-                        <span className="text-muted-foreground/70 text-[11px]">{meal.mealCount !== 1 ? 'meals' : 'meal'}</span>
-                    </div>
-                    {meal.isGuestMeal && meal.guestCount > 0 && (
-                        <>
-                            <span className="text-muted-foreground/25">·</span>
-                            <div className="flex items-center gap-1">
-                                <HiOutlineUserGroup className="w-3 h-3 text-amber-500" />
-                                <span className="font-semibold text-amber-600 dark:text-amber-400 text-[11px] tabular-nums">+{meal.guestCount}</span>
-                            </div>
-                        </>
+                            {meal.user.email && (
+                                <span className="text-[11px] text-muted-foreground truncate hidden sm:inline">
+                                    {meal.user.email}
+                                </span>
+                            )}
+                        </div>
                     )}
-                    {meal.remarks && (
-                        <>
-                            <span className="text-muted-foreground/25 hidden sm:inline">·</span>
-                            <div className="hidden sm:flex items-center gap-1 min-w-0">
-                                <HiOutlineChatBubbleBottomCenterText className="w-3 h-3 text-muted-foreground/40 flex-shrink-0" />
-                                <span className="text-[11px] italic text-muted-foreground/50 truncate max-w-[160px]">
+                    <div className="flex items-center gap-1.5 flex-wrap text-xs">
+                        <span className="inline-flex items-center gap-1">
+                            <HiOutlineCalendarDays className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+                            <span className="font-medium text-foreground">{date.primary}</span>
+                            {date.secondary && (
+                                <span className="text-muted-foreground hidden sm:inline">· {date.secondary}</span>
+                            )}
+                        </span>
+                        <span className="text-muted-foreground/40" aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1">
+                            <HiOutlineSquares2X2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+                            <span className="font-bold text-foreground tabular-nums">{totalMeals}</span>
+                            <span className="text-muted-foreground">{totalMeals !== 1 ? 'meals' : 'meal'}</span>
+                        </span>
+                        {guestCount > 0 && (
+                            <>
+                                <span className="text-muted-foreground/40" aria-hidden="true">·</span>
+                                <span className="inline-flex items-center gap-1 font-semibold text-warning-text tabular-nums">
+                                    <HiOutlineUserGroup className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                    +{guestCount}
+                                </span>
+                            </>
+                        )}
+                        {meal.remarks && (
+                            <>
+                                <span className="text-muted-foreground/40 hidden sm:inline" aria-hidden="true">·</span>
+                                <span className="hidden sm:inline italic text-muted-foreground truncate max-w-[180px]">
                                     &ldquo;{meal.remarks}&rdquo;
                                 </span>
-                            </div>
-                        </>
-                    )}
-                </div>
-            </div>
-
-            <span className={`hidden md:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2 py-[3px] rounded-md flex-shrink-0 ${cfg.pill}`}>
-                <Icon className="w-2.5 h-2.5" />
-                {cfg.label}
-            </span>
-
-            <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150 flex-shrink-0 pl-1">
-                <Button
-                    variant="icon"
-                    size="sm"
-                    iconOnly
-                    onClick={(e) => { e.stopPropagation(); onEdit(meal); }}
-                    title="Edit"
-                    aria-label="Edit meal"
-                >
-                    <HiOutlinePencilSquare className="w-4 h-4" />
-                </Button>
-                <Button
-                    variant="danger"
-                    size="sm"
-                    iconOnly
-                    onClick={(e) => { e.stopPropagation(); onDelete(meal); }}
-                    title="Delete"
-                    aria-label="Delete meal"
-                >
-                    <HiOutlineTrash className="w-4 h-4" />
-                </Button>
-            </div>
-        </div>
+                            </>
+                        )}
+                    </div>
+                </>
+            }
+            trailingBadge={
+                <span className={`hidden md:inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shrink-0 ${cfg.pill}`}>
+                    <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    {cfg.label}
+                </span>
+            }
+            actions={
+                <>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        iconOnly
+                        onClick={(e) => { e.stopPropagation(); onEdit(meal); }}
+                        title="Edit meal"
+                        aria-label="Edit meal"
+                    >
+                        <HiOutlinePencilSquare className="w-4 h-4" aria-hidden="true" />
+                    </Button>
+                    <Button
+                        variant="danger"
+                        size="sm"
+                        iconOnly
+                        onClick={(e) => { e.stopPropagation(); onDelete(meal); }}
+                        title="Delete meal"
+                        aria-label="Delete meal"
+                    >
+                        <HiOutlineTrash className="w-4 h-4" aria-hidden="true" />
+                    </Button>
+                </>
+            }
+        />
     );
 }));
 MealRow.displayName = 'MealRow';
 
-const SelectAllCheckbox = React.memo(({ checked, indeterminate, onChange, allSelected }) => {
-    return (
-        <div className="flex items-center gap-2.5 px-1 py-1.5">
-            <Checkbox
-                checked={checked}
-                indeterminate={indeterminate}
-                onChange={onChange}
-                aria-label={allSelected ? 'Deselect all meals' : 'Select all meals'}
-                stopPropagation
-            />
-            <span
-                onClick={onChange}
-                className="text-xs font-semibold text-foreground/80 select-none cursor-pointer whitespace-nowrap hover:text-foreground transition-colors"
-            >
-                {allSelected ? 'Deselect All' : 'Select All'}
-            </span>
-        </div>
-    );
-});
+const SelectAllCheckbox = React.memo(({ checked, indeterminate, onChange, allSelected }) => (
+    <SharedCheckbox
+        size="sm"
+        checked={checked}
+        indeterminate={indeterminate}
+        onChange={onChange}
+        aria-label={allSelected ? 'Deselect all meals' : 'Select all meals'}
+        label={allSelected ? 'Deselect All' : 'Select All'}
+    />
+));
 SelectAllCheckbox.displayName = 'SelectAllCheckbox';
 
-const EmptyState = React.memo(() => (
-    <div className="col-span-full flex flex-col items-center gap-3 py-16 select-none">
-        <div className="w-12 h-12 rounded-xl bg-muted/60 dark:bg-white/[0.04] border border-border/50 flex items-center justify-center">
-            <HiOutlineSparkles className="w-5 h-5 text-muted-foreground/30" />
-        </div>
-        <div className="text-center">
-            <p className="text-sm font-semibold text-foreground">No meals found</p>
-            <p className="text-xs text-muted-foreground mt-0.5 max-w-[200px] mx-auto leading-relaxed">
-                Adjust your filters or add a new meal entry.
-            </p>
-        </div>
-    </div>
-));
-EmptyState.displayName = 'EmptyState';
-
-const MealList = ({ meals = [], onEdit, onDelete, isAdmin = false, viewMode = 'grid', selectedIds = new Set(), onToggleSelect = () => {}, onSelectAll = () => {}, onBulkDeleteRequest = () => {} }) => {
-    const allSelected = meals.length > 0 && selectedIds.size === meals.length;
-    const someSelected = selectedIds.size > 0 && !allSelected;
-    const hasSelection = selectedIds.size > 0;
+const MealList = ({
+    meals = [],
+    onEdit,
+    onDelete,
+    isAdmin = false,
+    viewMode = 'grid',
+    selectedIds = new Set(),
+    onToggleSelect = () => {},
+    onSelectAll = () => {},
+    onBulkDeleteRequest = () => {},
+}) => {
+    const selectedCount = useMemo(
+        () => meals.reduce((count, meal) => (selectedIds.has(meal._id) ? count + 1 : count), 0),
+        [meals, selectedIds],
+    );
+    const allSelected = meals.length > 0 && selectedCount === meals.length;
+    const someSelected = selectedCount > 0 && !allSelected;
+    const hasSelection = selectedCount > 0;
 
     const handleSelectAllClick = useCallback(() => {
         onSelectAll(meals);
     }, [onSelectAll, meals]);
 
     if (meals.length === 0) {
-        return <EmptyState />;
+        return (
+            <RecordEmptyState
+                icon={HiOutlineSparkles}
+                title="No meals found"
+                description="Adjust your filters or add a new meal entry."
+            />
+        );
     }
 
     const selectionBar = (
-        <div className={`flex flex-wrap items-center gap-2 px-3 py-2 sm:py-1.5 rounded-xl border mb-3 depth-top transition-all duration-200 ${
-            hasSelection
-                ? 'bg-primary/[0.04] border-primary/15'
-                : 'bg-muted/30 border-border/40'
-        }`}>
-            <SelectAllCheckbox
-                checked={allSelected}
-                indeterminate={someSelected}
-                onChange={handleSelectAllClick}
-                allSelected={allSelected}
-            />
-            {hasSelection && (
-                <span className="text-[11px] font-medium text-foreground/70 whitespace-nowrap">
-                    {selectedIds.size} / {meals.length} selected
-                </span>
-            )}
-            {hasSelection && <div className="flex-1 min-w-[8px] hidden sm:block" />}
+        <div
+            className={`flex flex-wrap items-center justify-between gap-x-[var(--selection-bar-gap)] gap-y-[var(--space-2)] min-h-[var(--selection-bar-min-height)] px-[var(--selection-bar-padding-x)] py-[var(--space-2)] sm:py-[var(--selection-bar-padding-y)] rounded-[var(--selection-bar-radius)] border mb-[var(--space-3)] [box-shadow:var(--elevation-1)] transition-colors duration-[var(--duration-fast)] ${
+                hasSelection
+                    ? 'bg-tint border-primary/20'
+                    : 'bg-[var(--bg-muted)] border-[var(--border-subtle)]'
+            }`}
+        >
+            <div className="flex items-center gap-[var(--selection-bar-gap)] min-w-0">
+                <SelectAllCheckbox
+                    checked={allSelected}
+                    indeterminate={someSelected}
+                    onChange={handleSelectAllClick}
+                    allSelected={allSelected}
+                />
+                {hasSelection && (
+                    <span className="text-xs font-medium leading-4 text-[var(--text-secondary)] whitespace-nowrap tabular-nums">
+                        {selectedCount} / {meals.length} selected
+                    </span>
+                )}
+            </div>
             {hasSelection && (
                 <Button
                     variant="danger"
                     size="sm"
                     onClick={onBulkDeleteRequest}
-                    className="w-full sm:w-auto justify-center"
+                    className="w-full sm:w-auto justify-center shrink-0"
                 >
-                    <HiOutlineTrash className="w-3.5 h-3.5" />
+                    <HiOutlineTrash className="w-3.5 h-3.5" aria-hidden="true" />
                     Delete Selected
                 </Button>
             )}
@@ -355,7 +336,7 @@ const MealList = ({ meals = [], onEdit, onDelete, isAdmin = false, viewMode = 'g
         return (
             <div>
                 {selectionBar}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2.5">
                     {meals.map((meal) => (
                         <MealRow
                             key={meal._id}
@@ -375,7 +356,7 @@ const MealList = ({ meals = [], onEdit, onDelete, isAdmin = false, viewMode = 'g
     return (
         <div>
             {selectionBar}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
                 {meals.map((meal) => (
                     <MealCard
                         key={meal._id}

@@ -6,13 +6,13 @@ import StatPill from '@/shared/components/ui/StatPill/StatPill';
 import { cn } from '@/core/utils/helpers/string.helper';
 
 const COLORS = {
-    primary: 'bg-primary/10 text-primary border border-primary/10',
+    primary: 'bg-tint text-tint-text border border-primary/20',
     success: 'bg-success-bg text-success-text border border-success-border',
     warning: 'bg-warning-bg text-warning-text border border-warning-border',
     neutral: 'bg-muted text-muted-foreground border border-border',
 };
 
-const MealStatsBar = React.memo(({ meals = [], isAdmin }) => {
+const MealStatsBar = React.memo(({ meals = [], isAdmin, totalCount = 0 }) => {
     const stats = useMemo(() => {
         let totalMeals = 0;
         let guestMeals = 0;
@@ -20,25 +20,34 @@ const MealStatsBar = React.memo(({ meals = [], isAdmin }) => {
 
         for (let i = 0; i < meals.length; i++) {
             const m = meals[i];
-            totalMeals += m.mealCount || 0;
-            guestMeals += m.guestCount || 0;
+            const count = Number(m?.mealCount);
+            const guest = Number(m?.guestCount);
+            if (Number.isFinite(count) && count > 0) totalMeals += count;
+            if (Number.isFinite(guest) && guest > 0) guestMeals += guest;
             if (isAdmin) {
                 const uid = typeof m.user === 'object' ? m.user?._id : m.user;
                 if (uid) userIds.add(uid);
             }
         }
 
+        const ownMeals = Math.max(0, totalMeals - guestMeals);
+        const isPaginated = totalCount > meals.length;
+
         const items = [
             {
                 icon: ReceiptText,
                 label: 'Total Records',
-                value: meals.length,
+                sublabel: isPaginated ? `${meals.length} on this page` : undefined,
+                value: (totalCount || meals.length).toLocaleString('en-IN'),
                 color: COLORS.neutral,
             },
             {
                 icon: IoFastFoodOutline,
                 label: 'Total Meals',
-                value: totalMeals,
+                sublabel: guestMeals > 0
+                    ? `${ownMeals.toLocaleString('en-IN')} own + ${guestMeals.toLocaleString('en-IN')} guest`
+                    : isPaginated ? 'This page only' : undefined,
+                value: totalMeals.toLocaleString('en-IN'),
                 color: COLORS.success,
             },
         ];
@@ -47,7 +56,8 @@ const MealStatsBar = React.memo(({ meals = [], isAdmin }) => {
             items.push({
                 icon: HiOutlineUserGroup,
                 label: 'Guest Meals',
-                value: guestMeals,
+                sublabel: 'Included in total',
+                value: guestMeals.toLocaleString('en-IN'),
                 color: COLORS.warning,
             });
         }
@@ -56,19 +66,20 @@ const MealStatsBar = React.memo(({ meals = [], isAdmin }) => {
             items.push({
                 icon: HiOutlineUserGroup,
                 label: 'Members',
-                value: userIds.size,
+                sublabel: isPaginated ? 'This page only' : undefined,
+                value: userIds.size.toLocaleString('en-IN'),
                 color: COLORS.primary,
             });
         }
 
         return items;
-    }, [meals, isAdmin]);
+    }, [meals, isAdmin, totalCount]);
 
     const gridLayoutClass = cn(
-        'grid gap-3 sm:gap-4',
+        'grid gap-3 sm:gap-4 items-stretch',
         stats.length === 2 && 'grid-cols-2 max-w-2xl',
         stats.length === 3 && 'grid-cols-2 md:grid-cols-3',
-        stats.length === 4 && 'grid-cols-2 lg:grid-cols-4'
+        stats.length >= 4 && 'grid-cols-2 lg:grid-cols-4',
     );
 
     return (

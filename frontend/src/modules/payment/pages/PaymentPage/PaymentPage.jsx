@@ -24,7 +24,7 @@ import {
 import { BsFileEarmarkPdf  } from "react-icons/bs";
 import toast from 'react-hot-toast';
 
-import { SkeletonCard, Button }              from '@/shared/components/ui';
+import { SkeletonCard, Button, StatusBadge } from '@/shared/components/ui';
 import MainLayout      from '@/shared/components/layout/MainLayout/MainLayout';
 import Pagination      from '@/shared/components/ui/Pagination/Pagination';
 
@@ -137,21 +137,19 @@ const BillsOverview = React.memo(({
     if (!hasInvoiceData && gasAmount <= 0 && !bothPaid) return null;
 
     return (
-        <div className="card-base !rounded-2xl overflow-hidden shadow-sm" role="region" aria-label="Bills Due">
+        <div className="rounded-[var(--radius-surface)] bg-card text-card-foreground border border-[var(--border-subtle)] [box-shadow:var(--elevation-1)] overflow-hidden" role="region" aria-label="Bills Due">
             {/* Header */}
-            <div className="px-5 py-4 border-b border-border/40 flex items-center justify-between">
+            <div className="px-4 sm:px-5 py-4 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-sm font-bold text-foreground">{hasRefundDue && !bothPaid ? 'Refund Owed' : 'Bills Due'}</p>
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-primary/8 text-primary">
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-[var(--radius-sm)] bg-tint text-tint-text">
                             {monthName}
                         </span>
                     </div>
                 </div>
                 {bothPaid ? (
-                    <span className="badge-success [&::before]:content-none px-2.5 py-1 rounded-md text-[clamp(0.625rem,0.5vw+0.5rem,0.8125rem)]">
-                        All Paid
-                    </span>
+                    <StatusBadge status="paid" label="All Paid" />
                 ) : hasRefundDue ? (
                     <div className="text-right" aria-live="polite">
                         <p className="text-overline text-refund-text">Refund Due</p>
@@ -166,31 +164,34 @@ const BillsOverview = React.memo(({
             </div>
 
             {/* Bill rows */}
-            <div className="divide-y divide-border/40">
+            <div className="divide-y divide-[var(--border-subtle)]">
                 {/* Mess Bill Row */}
-                <div className={`px-5 py-3 flex items-center justify-between gap-3 sm:gap-4 hover:bg-muted/30 transition-[background-color] duration-150 ease-out${messOverdue ? ' border-l-2 border-warning bg-warning/[0.03]' : ''}`}>
+                <div className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-3 sm:gap-4 hover:bg-[var(--bg-raised)] transition-colors duration-150 ease-out${messOverdue ? ' bg-warning-bg/40' : ''}`}>
                     <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 flex items-center justify-center rounded-lg bg-primary/8 text-primary shrink-0">
+                        <div className="w-9 h-9 flex items-center justify-center rounded-[var(--radius-md)] bg-tint text-tint-text shrink-0">
                             <HiOutlineCurrencyRupee className="w-4.5 h-4.5" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-sm font-semibold text-foreground">Mess Bill</p>
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <p className="text-sm font-semibold text-foreground">Mess Bill</p>
+                                {messOverdue && <StatusBadge status="overdue" />}
+                            </div>
                             <p className="text-xs text-muted-foreground truncate">Monthly mess fee</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0 justify-end">
                         <span className="text-[clamp(0.8125rem,0.5vw+0.6rem,1rem)] font-bold tabular-nums text-foreground whitespace-nowrap">{formatSignedRupees(messAmount)}</span>
                         {messRefundDue ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-refund-bg border border-refund-border text-refund-text">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-xs font-semibold bg-refund-bg border border-refund-border text-refund-text">
                                 <HiOutlineArrowPath className="w-3 h-3" />
                                 Refund
                             </span>
                         ) : messRefunded ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-refund-bg border border-refund-border text-refund-text">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-[var(--radius-sm)] text-xs font-semibold bg-refund-bg border border-refund-border text-refund-text">
                                 Refunded
                             </span>
                         ) : messPaid ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-success-bg text-success-text">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-[var(--radius-sm)] text-xs font-semibold bg-success-bg text-success-text">
                                 Paid
                             </span>
                         ) : (
@@ -211,29 +212,32 @@ const BillsOverview = React.memo(({
 
                 {/* Gas Bill Row */}
                 {(gasAmount > 0 || gasPaid || gasRefunded || gasRefundDue) && (
-                    <div className={`px-5 py-3 flex items-center justify-between gap-3 sm:gap-4 hover:bg-muted/30 transition-[background-color] duration-150 ease-out${gasOverdue ? ' border-l-2 border-warning bg-warning/[0.03]' : ''}`}>
+                    <div className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-3 sm:gap-4 hover:bg-[var(--bg-raised)] transition-colors duration-150 ease-out${gasOverdue ? ' bg-warning-bg/40' : ''}`}>
                         <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 flex items-center justify-center rounded-lg bg-warning/10 text-warning shrink-0">
+                            <div className="w-9 h-9 flex items-center justify-center rounded-[var(--radius-md)] bg-warning-bg text-warning-text shrink-0">
                                 <HiOutlineFire className="w-4.5 h-4.5" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold text-foreground">Gas Bill</p>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <p className="text-sm font-semibold text-foreground">Gas Bill</p>
+                                    {gasOverdue && <StatusBadge status="overdue" />}
+                                </div>
                                 <p className="text-xs text-muted-foreground truncate">Monthly gas share</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2 sm:gap-3 min-w-0 justify-end">
                             <span className="text-[clamp(0.8125rem,0.5vw+0.6rem,1rem)] font-bold tabular-nums text-foreground whitespace-nowrap">{formatSignedRupees(gasAmount)}</span>
                             {gasRefundDue ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-refund-bg border border-refund-border text-refund-text">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-xs font-semibold bg-refund-bg border border-refund-border text-refund-text">
                                     <HiOutlineArrowPath className="w-3 h-3" />
                                     Refund
                                 </span>
                             ) : gasRefunded ? (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-refund-bg border border-refund-border text-refund-text">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-[var(--radius-sm)] text-xs font-semibold bg-refund-bg border border-refund-border text-refund-text">
                                     Refunded
                                 </span>
                             ) : gasPaid ? (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-success-bg text-success-text">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-[var(--radius-sm)] text-xs font-semibold bg-success-bg text-success-text">
                                     Paid
                                 </span>
                             ) : (
@@ -256,7 +260,7 @@ const BillsOverview = React.memo(({
 
             {/* Footer — View Invoice */}
             {hasInvoiceData && (
-                <div className="px-5 py-3 border-t border-border/40">
+                <div className="px-4 sm:px-5 py-3 border-t border-[var(--border-subtle)]">
                     <Button
                         variant="secondary"
                         size="sm"

@@ -177,8 +177,15 @@ const MarketPage = () => {
         setIsSchedulerOpen((p) => !p);
     }, []);
 
-    /* ── Derived stats ── */
-    const totalAmount  = useMemo(() => markets?.reduce((s, m) => s + (m.amount || 0), 0) || 0, [markets]);
+    /* ── Derived stats (integer paise math avoids float drift) ── */
+    const totalAmount = useMemo(() => {
+        let paise = 0;
+        for (let i = 0; i < (markets?.length || 0); i++) {
+            const amt = Number(markets[i]?.amount);
+            if (Number.isFinite(amt)) paise += Math.round(amt * 100);
+        }
+        return paise / 100;
+    }, [markets]);
     const uniqueUsers  = useMemo(() =>
         isAdmin ? new Set(markets?.map(m => typeof m.user === 'object' ? m.user?._id : m.user) || []).size : 0,
     [markets, isAdmin]);
@@ -230,6 +237,7 @@ const MarketPage = () => {
                         totalAmount={totalAmount}
                         uniqueUsers={uniqueUsers}
                         isAdmin={isAdmin}
+                        totalCount={pagination?.total || 0}
                     />
 
                     {/* ── Error banner ── */}
@@ -318,37 +326,34 @@ const MarketPage = () => {
                                         </p>
                                     </div>
                                 </div>
-                                <div
-                                    className="text-muted-foreground group-hover:text-foreground transition-transform duration-200 shrink-0"
-                                    style={{ transform: isHistoryOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
-                                >
-                                    <HiOutlineChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />
-                                </div>
+                                <HiOutlineChevronDown
+                                    aria-hidden="true"
+                                    className={`w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground group-hover:text-foreground transition-transform duration-200 motion-reduce:transition-none shrink-0 ${isHistoryOpen ? 'rotate-180' : ''}`}
+                                />
                             </button>
                             <div
-                                className="overflow-hidden transition-all duration-300 ease-out"
-                                style={{
-                                    maxHeight: isHistoryOpen ? '9999px' : '0px',
-                                    opacity: isHistoryOpen ? 1 : 0,
-                                    transitionTimingFunction: 'cubic-bezier(0.33, 1, 0.68, 1)',
-                                }}
+                                inert={isHistoryOpen ? undefined : ''}
+                                aria-hidden={!isHistoryOpen || undefined}
+                                className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${isHistoryOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
                             >
-                                <div className="px-4 pb-4 sm:px-5 sm:pb-5 contain-content">
-                                    <div className="pt-3 border-t border-border/40 space-y-4">
-                                        <MarketList
-                                            markets={filtered}
-                                            viewMode={viewMode}
-                                            onEdit={openEdit}
-                                            onDelete={handleDeleteClick}
-                                            isAdmin={isAdmin}
-                                        />
-                                        {!hasActive && (
-                                            <Pagination
-                                                pagination={pagination}
-                                                onPageChange={handlePageChange}
-                                                onLimitChange={handleLimitChange}
+                                <div className="overflow-hidden">
+                                    <div className="px-4 pb-4 sm:px-5 sm:pb-5 contain-content">
+                                        <div className="pt-3 border-t border-border/40 space-y-4">
+                                            <MarketList
+                                                markets={filtered}
+                                                viewMode={viewMode}
+                                                onEdit={openEdit}
+                                                onDelete={handleDeleteClick}
+                                                isAdmin={isAdmin}
                                             />
-                                        )}
+                                            {!hasActive && (
+                                                <Pagination
+                                                    pagination={pagination}
+                                                    onPageChange={handlePageChange}
+                                                    onLimitChange={handleLimitChange}
+                                                />
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             </div>

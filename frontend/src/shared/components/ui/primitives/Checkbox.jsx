@@ -1,9 +1,27 @@
-import { forwardRef, useId } from 'react';
+import { forwardRef, useCallback, useEffect, useId, useRef } from 'react';
 import { cn } from '@/core/utils/helpers/string.helper';
 import { Check, Minus } from 'lucide-react';
 
+const CHECKBOX_SIZES = {
+  sm: {
+    box: 'w-[var(--checkbox-size-sm)] h-[var(--checkbox-size-sm)]',
+    icon: 'w-[var(--checkbox-icon-sm)] h-[var(--checkbox-icon-sm)]',
+    gap: 'gap-[var(--checkbox-gap-sm)]',
+    label: 'text-xs font-semibold leading-4',
+    touchMin: 'min-h-[var(--control-height-sm)] sm:min-h-0',
+  },
+  md: {
+    box: 'w-[var(--checkbox-size-md)] h-[var(--checkbox-size-md)]',
+    icon: 'w-[var(--checkbox-icon-md)] h-[var(--checkbox-icon-md)]',
+    gap: 'gap-[var(--checkbox-gap-md)]',
+    label: 'text-sm font-medium leading-5',
+    touchMin: 'min-h-[var(--touch-target-min)] sm:min-h-0',
+  },
+};
+
 export const Checkbox = forwardRef(({
   id: explicitId,
+  size = 'md',
   checked = false,
   indeterminate = false,
   onChange,
@@ -18,35 +36,61 @@ export const Checkbox = forwardRef(({
 }, ref) => {
   const reactId = useId();
   const id = explicitId || `checkbox-${reactId.replace(/:/g, '')}`;
+  const innerRef = useRef(null);
+
+  const setRefs = useCallback((node) => {
+    innerRef.current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+  }, [ref]);
+
+  useEffect(() => {
+    if (innerRef.current) {
+      innerRef.current.indeterminate = Boolean(indeterminate);
+    }
+  }, [indeterminate]);
+
+  const cfg = CHECKBOX_SIZES[size] || CHECKBOX_SIZES.md;
+  const hasDescription = Boolean(description);
+  const hasText = Boolean(label || description || error);
 
   return (
     <label
       htmlFor={id}
       className={cn(
-        'inline-flex items-start gap-3 min-h-[44px] py-1 cursor-pointer select-none group',
+        'inline-flex shrink-0 cursor-pointer select-none group',
+        hasText ? [cfg.gap, cfg.touchMin, hasDescription ? 'items-start py-[var(--space-1)]' : 'items-center'] : 'items-center justify-center',
         disabled && 'cursor-not-allowed opacity-60',
         className
       )}
     >
-      <div className="relative flex items-center justify-center w-6 h-6 min-w-[24px] mt-0.5">
+      <div
+        className={cn(
+          'relative flex items-center justify-center shrink-0',
+          cfg.box,
+          hasDescription && 'mt-0.5',
+        )}
+      >
         <input
-          ref={ref}
+          ref={setRefs}
           id={id}
           type="checkbox"
+          data-primitive="checkbox"
           name={name}
           value={value}
           checked={checked}
           disabled={disabled}
           onChange={onChange}
           aria-invalid={error ? 'true' : undefined}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10 disabled:cursor-not-allowed peer"
+          className="appearance-none m-0 p-0 border-0 absolute -top-2 -left-2 w-[calc(100%+var(--space-4))] h-[calc(100%+var(--space-4))] sm:inset-0 sm:w-full sm:h-full opacity-0 cursor-pointer z-10 disabled:cursor-not-allowed peer"
           {...props}
         />
 
         <div
           aria-hidden="true"
           className={cn(
-            'w-5 h-5 rounded-[var(--radius-xs)] border-[1.5px] transition-all duration-[var(--duration-fast,120ms)] ease-out pointer-events-none',
+            cfg.box,
+            'rounded-[var(--checkbox-radius)] border-[length:var(--checkbox-border-width)] transition-all duration-[var(--duration-fast,120ms)] ease-out pointer-events-none',
             'flex items-center justify-center',
             'border-[var(--input-border)] bg-[var(--input-bg)]',
             '[@media(hover:hover)]:group-hover:border-[var(--input-border-hover)]',
@@ -57,22 +101,22 @@ export const Checkbox = forwardRef(({
           )}
         >
           {indeterminate ? (
-            <Minus className="w-3.5 h-3.5 stroke-[3]" />
+            <Minus className={cn(cfg.icon, 'stroke-[3]')} />
           ) : checked ? (
-            <Check className="w-3.5 h-3.5 stroke-[3]" />
+            <Check className={cn(cfg.icon, 'stroke-[3]')} />
           ) : null}
         </div>
       </div>
 
-      {(label || description) && (
+      {hasText && (
         <div
           className={cn(
-            'flex flex-col cursor-pointer justify-center min-h-[24px] pt-0.5',
+            'flex flex-col cursor-pointer justify-center',
             disabled && 'cursor-not-allowed text-[var(--text-disabled)]',
           )}
         >
           {label && (
-            <span className="text-sm font-medium text-[var(--text-primary)] leading-tight">
+            <span className={cn(cfg.label, 'text-[var(--text-primary)]')}>
               {label}
             </span>
           )}
