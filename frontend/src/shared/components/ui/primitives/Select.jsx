@@ -6,7 +6,7 @@ import { useFieldContext } from './Field';
 
 export const selectVariants = {
   base: cn(
-    'w-full min-w-0 box-border appearance-none',
+    'w-full min-w-0 box-border appearance-none select-reset',
     'rounded-[var(--radius-md)] border text-left',
     'font-sans text-[16px] sm:text-sm text-[var(--text-primary)]',
     'transition-colors duration-[var(--duration-fast,120ms)] ease-out',
@@ -20,9 +20,9 @@ export const selectVariants = {
     record: 'bg-[var(--bg-muted)] border-[var(--input-border)] [@media(hover:hover)]:aria-[invalid=false]:hover:border-[var(--input-border-hover)]',
   },
   sizes: {
-    sm: 'h-[var(--control-height-sm)] pl-2.5 pr-8 py-0 text-[16px] sm:text-sm sm:leading-5',
-    md: 'h-[var(--control-height-md)] pl-3 pr-9 py-0 text-[16px] sm:text-sm sm:leading-5',
-    lg: 'h-[var(--control-height-lg)] pl-4 pr-10 py-0 text-base leading-6',
+    sm: 'h-[var(--control-height-sm)] pl-2.5 pr-8 text-[16px] sm:text-sm',
+    md: 'h-[var(--control-height-md)] pl-3 pr-9 text-[16px] sm:text-sm',
+    lg: 'h-[var(--control-height-lg)] pl-4 pr-10 text-base',
   },
   states: {
     error: 'border-[var(--input-border-error)] [@media(hover:hover)]:hover:border-[var(--input-border-error)] text-[var(--text-primary)]',

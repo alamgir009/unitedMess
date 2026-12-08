@@ -16,7 +16,7 @@ const FoodImage = memo(({ src, alt, className }) => {
         <div className="relative w-full h-full overflow-hidden bg-muted/30">
             {/* Shimmer skeleton shown until image loads */}
             {!loaded && (
-                <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-muted via-muted/50 to-muted" />
+                <div className="absolute inset-0 bg-muted" />
             )}
 
             <img
@@ -25,8 +25,7 @@ const FoodImage = memo(({ src, alt, className }) => {
                 loading="lazy"
                 decoding="async"
                 onLoad={() => setLoaded(true)}
-                className={`${className} transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
-                style={{ objectFit: 'cover' }}
+                className={`${className} object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
             />
         </div>
     );

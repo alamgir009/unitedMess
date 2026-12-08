@@ -106,10 +106,10 @@ KeyedBlock.displayName = 'KeyedBlock';
 /** Premium card for summary statistics */
 const StatCard = memo(({ icon: Icon, label, value, subLabel, accent = false }) => (
     <div
-        className={`flex-1 min-w-[150px] p-5 rounded-2xl border backdrop-blur-sm transition-all duration-300 hover:shadow-lg ${
+        className={`flex-1 min-w-[150px] p-5 rounded-2xl border transition-colors duration-200 ${
             accent
-                ? 'bg-primary/10 border-primary/20 shadow-primary/5'
-                : 'bg-card/80 border-border shadow-muted-foreground/5'
+                ? 'bg-tint border-tint-border shadow-sm'
+                : 'bg-card border-border shadow-sm'
         }`}
     >
         <div className="flex items-start gap-3">
@@ -173,7 +173,7 @@ LineItem.displayName = 'LineItem';
 const SectionDivider = memo(({ label }) => (
     <div className="flex items-center gap-3 pt-6 pb-3 first:pt-0">
         <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground">{label}</span>
-        <div className="flex-1 h-px bg-gradient-to-r from-border to-transparent" />
+        <div className="flex-1 h-px bg-border" />
     </div>
 ));
 SectionDivider.displayName = 'SectionDivider';
@@ -904,7 +904,7 @@ const MessBillInvoice = ({
                         {/* ── Header with accent bar ── */}
                         <div className="relative z-10 flex items-center justify-between px-4 py-4 sm:px-6 sm:py-5 border-b border-border">
                             <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-1 h-5 rounded-full bg-gradient-to-b from-primary to-primary/70" />
+                                <div className="w-1 h-5 rounded-full bg-primary" />
                                 <h2 className="truncate text-base font-semibold sm:text-lg text-foreground">
                                     Email Invoice to All
                                 </h2>

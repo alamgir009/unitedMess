@@ -63,7 +63,7 @@ const PartialPaymentBanner = ({ remainingAmount, paidAmount, totalPayable, onPay
         <div className="rounded-xl border border-warning-border bg-warning-bg overflow-hidden">
             <div className="h-1.5 bg-warning-bg w-full">
                 <div
-                    className="h-full bg-gradient-to-r from-warning to-warning rounded-full transition-all duration-700 ease-out"
+                    className="h-full bg-warning rounded-full transition-[width] duration-300 ease-out"
                     style={{ width: `${paidPercent}%` }}
                 />
             </div>

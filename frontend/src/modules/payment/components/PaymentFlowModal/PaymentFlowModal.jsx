@@ -356,7 +356,7 @@ const AdminUpiForm = memo(({
       </label>
     </div>
     <div className="flex gap-3 pt-2">
-      <Button variant="glass" size="md" fullWidth onClick={onCancel}>
+      <Button variant="outline" size="md" fullWidth onClick={onCancel}>
         Cancel
       </Button>
       <Button variant="primary" size="md" fullWidth isLoading={savingUpiConfig}>
@@ -378,7 +378,7 @@ const SuccessView = ({ onClose }) => (
         Your UTR reference has been received. The admin will verify and update your bill shortly.
       </p>
     </div>
-    <Button variant="glass" size="md" onClick={onClose}>
+    <Button variant="outline" size="md" onClick={onClose}>
       Close
     </Button>
   </div>
@@ -725,7 +725,7 @@ const PaymentFlowModal = ({ isOpen, onClose, isAdmin, activeInvoiceMonth, onRazo
                     <p className="text-xs text-muted-foreground mt-0.5">
                       Check your connection and try again.
                     </p>
-                    <Button variant="glass" size="md" onClick={fetchMonths} className="mt-4">
+                    <Button variant="secondary" size="md" onClick={fetchMonths} className="mt-4">
                       Try again
                     </Button>
                   </div>
@@ -857,7 +857,7 @@ const PaymentFlowModal = ({ isOpen, onClose, isAdmin, activeInvoiceMonth, onRazo
                       </div>
                     </div>
 
-                    <div className="bg-card/50 border border-border/60 rounded-2xl p-6 text-center space-y-5">
+                    <div className="card-flat p-6 text-center space-y-5">
                       <p className="text-xs text-muted-foreground leading-relaxed max-w-xs mx-auto">
                         You will be redirected to Razorpay&apos;s secure checkout environment to complete the payment.
                       </p>
@@ -958,7 +958,7 @@ const PaymentFlowModal = ({ isOpen, onClose, isAdmin, activeInvoiceMonth, onRazo
                           />
                           {isAdmin && (
                             <Button
-                              variant="glass"
+                              variant="outline"
                               size="md"
                               fullWidth
                               onClick={() => setIsAdminUpiEdit(true)}

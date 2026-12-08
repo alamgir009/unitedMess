@@ -16,7 +16,7 @@ const Header = memo(({ onMenuClick }) => {
 
   return (
     <header
-      className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-3 navbar-depth lg:shadow-none bg-[var(--sidebar-bg)] px-4 sm:px-6 lg:px-8 transition-colors duration-200"
+      className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-3 bg-[var(--sidebar-bg)] px-4 sm:px-6 lg:px-8"
     >
       {/* Mobile sidebar trigger */}
       <Button
@@ -76,7 +76,7 @@ const Header = memo(({ onMenuClick }) => {
           <Menu as="div" className="relative">
             <Menu.Button className="header-control inline-flex items-center gap-x-3 border-0 pr-3 pl-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <span className="sr-only">Open user menu</span>
-              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold overflow-hidden flex-shrink-0">
+              <div className="h-8 w-8 rounded-full bg-tint text-tint-text flex items-center justify-center font-semibold overflow-hidden flex-shrink-0">
                 {user?.image ? (
                   <img
                     src={user.image}
@@ -128,7 +128,7 @@ const Header = memo(({ onMenuClick }) => {
                       }}
                       className={cn(
                         active ? 'bg-danger-bg' : '',
-                        'block px-3 py-2.5 text-sm leading-6 text-danger transition-colors rounded-[var(--btn-radius-sm)]',
+                        'block px-3 py-2.5 text-sm leading-6 text-danger-text transition-colors rounded-[var(--btn-radius-sm)]',
                       )}
                     >
                       Sign out

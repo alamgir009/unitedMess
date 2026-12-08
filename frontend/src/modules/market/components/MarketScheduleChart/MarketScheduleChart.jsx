@@ -170,11 +170,11 @@ const MarketScheduleChart = ({ schedule, isLoading, isCollapsed, onToggle }) => 
                                 onClick={scrollToToday}
                                 className="
                                     relative z-10 pointer-events-auto flex-shrink-0
-                                    px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs font-medium
-                                    bg-emerald-500/10 text-emerald-500
-                                    border border-emerald-400/25
-                                    hover:bg-emerald-500/15
-                                    transition-colors
+                                    px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs font-semibold
+                                    bg-success-bg text-success-text
+                                    border border-success-border
+                                    hover:opacity-90
+                                    transition-opacity
                                 "
                             >
                                 Today
@@ -183,8 +183,9 @@ const MarketScheduleChart = ({ schedule, isLoading, isCollapsed, onToggle }) => 
 
                         <div
                             aria-hidden="true"
-                            className="text-muted-foreground group-hover:text-foreground transition-colors flex-shrink-0 ml-1 transition-transform duration-200"
-                            style={{ transform: isCollapsed ? 'rotate(0deg)' : 'rotate(180deg)' }}
+                            className={`text-muted-foreground group-hover:text-foreground flex-shrink-0 ml-1 transition-transform duration-200 ${
+                                isCollapsed ? 'rotate-0' : 'rotate-180'
+                            }`}
                         >
                             <HiOutlineChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
@@ -193,11 +194,9 @@ const MarketScheduleChart = ({ schedule, isLoading, isCollapsed, onToggle }) => 
 
                 <div
                     id={scheduleId}
-                    className="grid transition-all duration-300 ease-out"
-                    style={{
-                        gridTemplateRows: isCollapsed ? '0fr' : '1fr',
-                        transitionTimingFunction: 'cubic-bezier(0.33, 1, 0.68, 1)',
-                    }}
+                    className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+                        isCollapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'
+                    }`}
                 >
                     <div className="overflow-hidden">
                         <div
@@ -227,34 +226,28 @@ const MarketScheduleChart = ({ schedule, isLoading, isCollapsed, onToggle }) => 
                                                 className={`
                                                     relative group min-w-[140px] flex-shrink-0 overflow-hidden
                                                     rounded-xl p-4 flex flex-col items-center
-                                                    border transition-all duration-200 select-none
+                                                    border transition-colors duration-150 select-none
                                                     scroll-snap-align-start
                                                     ${isToday
-                                                        ? 'bg-gradient-to-b from-emerald-500/15 via-emerald-500/8 to-transparent dark:from-emerald-500/20 dark:via-emerald-500/10 dark:to-transparent border-emerald-500/60 dark:border-emerald-400/60 border-b-emerald-600/70 dark:border-b-emerald-500/40 shadow-[0_4px_14px_-2px_rgba(16,185,129,0.25),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_4px_16px_-2px_rgba(16,185,129,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]'
-                                                        : 'bg-gradient-to-b from-white via-card to-card/90 dark:from-white/[0.06] dark:via-white/[0.02] dark:to-transparent border-border/70 dark:border-white/[0.08] border-b-border dark:border-b-black/40 dark:border-t-white/[0.12] shadow-[0_1px_3px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.07)] hover:-translate-y-0.5 hover:shadow-[0_6px_16px_-2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,1)] dark:hover:border-white/[0.18] dark:hover:shadow-[0_6px_18px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                                                        ? 'bg-success-bg border-success-border shadow-sm'
+                                                        : 'bg-surface border-border hover:bg-surface-hover shadow-sm'
                                                     }
                                                 `}
                                             >
-                                                {/* Specular top light rim */}
-                                                <span
-                                                    aria-hidden="true"
-                                                    className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/20 to-transparent"
-                                                />
-
                                                 <p className={`text-[10px] uppercase tracking-wider font-semibold 
-                                                    ${isToday ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`}>
+                                                    ${isToday ? 'text-success-text' : 'text-muted-foreground'}`}>
                                                     {dateObj.toLocaleDateString(undefined, { weekday: 'short' })}
                                                 </p>
 
                                                 <p className={`text-base font-bold mt-0.5 tabular-nums
-                                                    ${isToday ? 'text-emerald-700 dark:text-emerald-300' : 'text-foreground'}`}>
+                                                    ${isToday ? 'text-success-text' : 'text-foreground'}`}>
                                                     {dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                                                 </p>
 
                                                 {day.user ? (
                                                     <>
-                                                        <div className={`mt-3 w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center text-base font-semibold shadow-xs
-                                                            ${isToday ? 'border-emerald-500/40 ring-2 ring-emerald-500/20' : 'border-border/60 bg-muted/40'}`}>
+                                                        <div className={`mt-3 w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center text-base font-semibold
+                                                            ${isToday ? 'border-success-border bg-surface text-success-text' : 'border-border bg-muted text-foreground'}`}>
                                                             {day.user.image ? (
                                                                 <img
                                                                     src={day.user.image}

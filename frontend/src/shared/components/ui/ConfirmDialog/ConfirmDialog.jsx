@@ -6,20 +6,20 @@ import Button from '../Button/Button';
 
 const iconToneStyles = {
   red: {
-    bg: 'bg-danger-bg',
+    bg: 'bg-danger-bg border border-danger-border',
     icon: 'text-danger-text',
   },
   amber: {
-    bg: 'bg-warning-bg',
+    bg: 'bg-warning-bg border border-warning-border',
     icon: 'text-warning-text',
   },
   blue: {
-    bg: 'bg-primary/10',
-    icon: 'text-primary',
+    bg: 'bg-tint border border-tint-border',
+    icon: 'text-tint-text',
   },
 };
 
-const actionClassName = 'h-auto min-h-[44px] whitespace-normal px-2 py-2 text-center [overflow-wrap:anywhere] sm:min-h-10';
+const actionClassName = 'h-auto min-h-[44px] whitespace-normal px-4 py-2 text-center [overflow-wrap:anywhere] sm:min-h-10 sm:min-w-[104px]';
 
 const ConfirmDialog = memo(({
   isOpen,
@@ -43,17 +43,13 @@ const ConfirmDialog = memo(({
   const summaryId = useId();
   const tone = iconToneStyles[iconColor] || iconToneStyles.red;
   const isRecordDelete = appearance === 'record-delete';
-  const actionClasses = isRecordDelete ? 'h-auto min-h-11 min-w-0 whitespace-normal px-2 py-2 text-center [overflow-wrap:anywhere] sm:min-h-11' : actionClassName;
   const footer = (
-    <div className={cn(
-      'grid w-full grid-cols-2 gap-2.5',
-      isRecordDelete && 'bg-[var(--bg-surface)] px-5 py-4 sm:px-6',
-    )}>
+    <div className="grid w-full grid-cols-2 gap-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3.5 sm:flex sm:items-center sm:justify-end sm:px-6">
       <Button
         variant="secondary"
         onClick={onClose}
         disabled={isConfirming}
-        className={actionClasses}
+        className={actionClassName}
       >
         {cancelLabel}
       </Button>
@@ -62,7 +58,7 @@ const ConfirmDialog = memo(({
         onClick={onConfirm}
         isLoading={isConfirming}
         aria-label={isRecordDelete && isConfirming ? 'Deleting…' : undefined}
-        className={actionClasses}
+        className={actionClassName}
       >
         {isConfirming ? 'Processing…' : confirmLabel}
       </Button>
@@ -82,29 +78,23 @@ const ConfirmDialog = memo(({
       isStacked={isStacked}
       showCloseButton={false}
       closeOnOverlayClick={!isRecordDelete && !isConfirming}
-      className={isRecordDelete ? 'max-w-[26rem] [&>[data-modal-body]]:p-0 [&>[data-modal-footer]]:p-0' : undefined}
+      className="max-w-[26rem] [&>[data-modal-body]]:p-0 [&>[data-modal-footer]]:p-0"
       footer={footer}
     >
-      <div className={cn('flex flex-col gap-4', isRecordDelete ? 'px-5 py-5 sm:px-6 sm:py-6' : 'items-center')}>
-        <div className={cn('flex', isRecordDelete ? 'items-start gap-3.5' : 'flex-col items-center gap-4')}>
+      <div className="flex flex-col gap-4 px-5 py-5 sm:px-6 sm:py-6">
+        <div className="flex items-start gap-3.5">
           <div className={cn(
-            'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
+            'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
             tone.bg,
           )}>
-            <Icon aria-hidden="true" className={cn(isRecordDelete ? 'h-5 w-5' : 'h-6 w-6', tone.icon)} />
+            <Icon aria-hidden="true" className={cn('h-5 w-5', tone.icon)} />
           </div>
 
-          <div className={cn('min-w-0 space-y-1', !isRecordDelete && 'text-center')}>
-            <h3 id={titleId} className={cn(
-              'break-words font-bold tracking-tight text-foreground',
-              isRecordDelete ? 'text-lg leading-snug' : 'text-base',
-            )}>
+          <div className="min-w-0 flex-1 space-y-1">
+            <h3 id={titleId} className="break-words text-[17px] font-semibold leading-snug tracking-tight text-foreground">
               {title}
             </h3>
-            <p id={descriptionId} className={cn(
-              'text-pretty leading-relaxed text-[var(--text-secondary)]',
-              isRecordDelete ? 'text-sm' : 'text-xs',
-            )}>
+            <p id={descriptionId} className="text-pretty text-sm leading-relaxed text-[var(--text-secondary)]">
               {description}
             </p>
           </div>
@@ -115,7 +105,11 @@ const ConfirmDialog = memo(({
             {itemSummary}
           </div>
         )}
-        {error && <p role="alert" className="break-words rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger-text">{error}</p>}
+        {error && (
+          <p role="alert" className="break-words rounded-[var(--radius-md)] border border-danger-border bg-danger-bg px-3.5 py-2.5 text-sm text-danger-text">
+            {error}
+          </p>
+        )}
       </div>
     </Modal>
   );

@@ -59,10 +59,8 @@ const DateNumber = memo(({
         <span
           className={cn(
             'inline-flex items-center justify-center w-5 h-5 sm:w-7 sm:h-7 rounded-full',
-            'bg-gradient-to-br from-[var(--accent-primary)] to-[var(--brand)] text-white font-bold',
+            'bg-[var(--today-circle)] text-white font-bold',
             'text-[10px] sm:text-xs',
-            'shadow-md shadow-[var(--accent-primary)]/30',
-            'ring-2 ring-white/30 dark:ring-white/15',
             'tabular-nums leading-none shrink-0',
           )}
           aria-label={`Today, ${day}`}

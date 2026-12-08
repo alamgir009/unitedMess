@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { cn } from '@/core/utils/helpers/string.helper';
 
 export const TabsList = ({ children, variant = 'underline', className = '' }) => {
-TabsList.displayName = 'TabsList';
+  TabsList.displayName = 'TabsList';
   const wrapperStyles = {
-    underline: 'flex p-1 gap-1 overflow-x-auto no-scrollbar',
-    pill: 'flex bg-muted p-1 rounded-lg gap-1 overflow-x-auto no-scrollbar',
-    glass: 'flex bg-card/60 p-1 rounded-lg gap-1 overflow-x-auto no-scrollbar',
+    underline: 'flex border-b border-border gap-1 overflow-x-auto no-scrollbar',
+    pill: 'flex bg-muted p-1 rounded-lg border border-border gap-1 overflow-x-auto no-scrollbar',
   };
   return (
-    <div role="tablist" className={cn(wrapperStyles[variant], className)}>
+    <div role="tablist" className={cn(wrapperStyles[variant] || wrapperStyles.underline, className)}>
       {children}
     </div>
   );
@@ -25,30 +24,27 @@ export const TabsTrigger = ({
   id,
   controls,
 }) => {
-TabsTrigger.displayName = 'TabsTrigger';
+  TabsTrigger.displayName = 'TabsTrigger';
   const baseStyles = [
     'relative inline-flex items-center justify-center gap-2 px-4 py-2',
     'text-sm font-medium whitespace-nowrap',
-    'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[var(--focus-width)] after:scale-x-0 after:bg-[var(--focus)]',
-    'after:transition-transform after:duration-150 after:ease-[var(--ease-out)] motion-reduce:after:transition-none',
+    'transition-colors duration-150 motion-reduce:transition-none',
     'disabled:pointer-events-none disabled:opacity-50',
     'touch-target',
   ];
 
-    const variants = {
-      underline: {
-        base: 'text-muted-foreground hover:text-foreground rounded-none',
-        active: 'text-foreground font-semibold',
-      },
-      pill: {
-        base: 'text-muted-foreground hover:text-foreground rounded-lg',
-        active: 'text-foreground font-semibold',
-      },
-      glass: {
-        base: 'text-muted-foreground hover:text-foreground rounded-lg',
-        active: 'text-foreground font-semibold',
-      },
-    };
+  const variants = {
+    underline: {
+      base: 'text-muted-foreground hover:text-foreground rounded-none after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[var(--focus-width)] after:scale-x-0 after:bg-[var(--focus)] after:transition-transform after:duration-150',
+      active: 'text-foreground font-semibold after:scale-x-100',
+    },
+    pill: {
+      base: 'text-muted-foreground hover:text-foreground rounded-md',
+      active: 'bg-card text-foreground font-semibold shadow-xs',
+    },
+  };
+
+  const v = variants[variant] || variants.underline;
 
   return (
     <button
@@ -60,9 +56,8 @@ TabsTrigger.displayName = 'TabsTrigger';
       onClick={onClick}
       className={cn(
         baseStyles,
-        variants[variant].base,
-        isActive && 'after:scale-x-100',
-        isActive && variants[variant].active,
+        v.base,
+        isActive && v.active,
         className,
       )}
     >
@@ -72,18 +67,18 @@ TabsTrigger.displayName = 'TabsTrigger';
 };
 
 export const TabsContent = ({ children, isActive, id, labelledBy, className = '' }) => {
-TabsContent.displayName = 'TabsContent';
-return (
-  <div
-    role="tabpanel"
-    id={id}
-    aria-labelledby={labelledBy}
-    hidden={!isActive}
-    tabIndex={0}
-    className={className}
-  >
-    {isActive && <div className="animate-fade-in">{children}</div>}
-  </div>
+  TabsContent.displayName = 'TabsContent';
+  return (
+    <div
+      role="tabpanel"
+      id={id}
+      aria-labelledby={labelledBy}
+      hidden={!isActive}
+      tabIndex={0}
+      className={className}
+    >
+      {isActive && <div className="animate-fade-in">{children}</div>}
+    </div>
   );
 };
 

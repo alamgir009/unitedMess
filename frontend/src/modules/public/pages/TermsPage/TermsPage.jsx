@@ -10,9 +10,9 @@ import Reveal from '@/shared/components/ui/Reveal/Reveal';
 
 const Section = ({ title, Icon, children, delay = 0 }) => (
     <Reveal delay={delay}>
-        <div className="relative group rounded-2xl border border-border bg-card/40 p-6 backdrop-blur-md transition-all duration-300 hover:border-primary/30 hover:bg-primary/[0.02] sm:p-8">
+        <div className="relative group rounded-2xl border border-border bg-card p-6 transition-colors duration-200 hover:border-border-strong sm:p-8 shadow-sm">
             <div className="flex items-center gap-4 mb-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-tint border border-tint-border text-tint-text">
                     <Icon className="h-6 w-6" />
                 </div>
                 <h2 className="text-xl font-bold tracking-tight text-foreground">{title}</h2>
@@ -28,41 +28,26 @@ const TermsPage = () => {
     const shouldReduceMotion = useReducedMotion();
 
     return (
-        <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden pt-28 pb-20">
-            {/* Ambient Background */}
-            <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-                <div
-                    className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full opacity-30 blur-[100px]"
-                    style={{ background: 'var(--blob-1)' }}
-                />
-                <div
-                    className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full opacity-20 blur-[120px]"
-                    style={{ background: 'var(--blob-3)' }}
-                />
-            </div>
-
+        <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden pt-24 pb-20">
             <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6">
                 {/* Header */}
-                <div className="text-center mb-16">
+                <div className="text-center mb-12">
                     <motion.div
-                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-card/80 backdrop-blur-sm text-[11px] font-bold uppercase tracking-widest text-primary mb-6"
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-card text-[11px] font-bold uppercase tracking-widest text-primary mb-6"
                     >
                         <HiOutlineScale className="w-4 h-4" />
                         Legal Framework
                     </motion.div>
 
                     <motion.h1
-                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="text-4xl font-black tracking-tighter sm:text-5xl md:text-6xl mb-6"
+                        className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl mb-6"
                     >
                         Terms of{' '}
-                        <span
-                            className="text-transparent bg-clip-text"
-                            style={{ backgroundImage: 'var(--gradient-text)' }}
-                        >
+                        <span className="text-primary">
                             Service
                         </span>
                     </motion.h1>

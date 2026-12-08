@@ -335,10 +335,7 @@ const ProfilePage = () => {
             <div className="max-w-5xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-4">
 
                 {/* ── 1. Fintech Grade Header Card (Seamless on Mobile & Desktop) ── */}
-                <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm depth-top p-4 sm:p-6 lg:p-8 mb-4 sm:mb-6 lg:mb-8 transition-colors duration-200">
-                    {/* Top inset hairline with subtle white accent light */}
-                    <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/40 dark:via-white/15 to-transparent pointer-events-none" />
-
+                <div className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm p-4 sm:p-6 lg:p-8 mb-4 sm:mb-6 lg:mb-8 transition-colors duration-200">
                     <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
                         <div>
                             <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-foreground">

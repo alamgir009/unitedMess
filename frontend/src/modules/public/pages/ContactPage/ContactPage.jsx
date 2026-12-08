@@ -13,7 +13,7 @@ const ContactMethod = ({ Icon, title, value, href, delay }) => (
     <Reveal delay={delay}>
         <a 
             href={href}
-            className="flex items-center gap-4 p-4 rounded-2xl border border-border bg-card/40 backdrop-blur-md transition-all duration-300 hover:border-primary/30 hover:bg-primary/[0.02] group"
+            className="flex items-center gap-4 p-4 rounded-2xl border border-border bg-card transition-colors duration-200 hover:border-border-strong hover:bg-surface-hover group"
         >
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary transition-transform group-hover:scale-105">
                 <Icon className="h-6 w-6" />
@@ -42,35 +42,27 @@ const ContactPage = () => {
     };
 
     return (
-        <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden pt-28 pb-20">
-            {/* Ambient Background */}
-            <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-                <div className="absolute top-[20%] left-[-10%] w-[40%] h-[40%] rounded-full opacity-30 blur-[100px]"
-                    style={{ background: 'var(--blob-2)' }} />
-                <div className="absolute bottom-[20%] right-[-10%] w-[40%] h-[40%] rounded-full opacity-20 blur-[120px]"
-                    style={{ background: 'var(--blob-1)' }} />
-            </div>
-
+        <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden pt-24 pb-20">
             <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
                 {/* Header */}
-                <div className="text-center mb-16">
+                <div className="text-center mb-12">
                     <motion.div
-                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-card/80 backdrop-blur-sm text-[11px] font-bold uppercase tracking-widest text-primary mb-6"
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-card text-[11px] font-bold uppercase tracking-widest text-primary mb-6"
                     >
                         <HiOutlineChatBubbleLeftRight className="w-4 h-4" />
                         Get In Touch
                     </motion.div>
                     <motion.h1
-                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="text-4xl font-black tracking-tighter sm:text-5xl md:text-6xl mb-6"
+                        className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl mb-6"
                     >
-                        How can we <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'var(--gradient-text)' }}>Help?</span>
+                        How can we <span className="text-primary">Help?</span>
                     </motion.h1>
                     <motion.p
-                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+                        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed"
                     >
@@ -81,7 +73,7 @@ const ContactPage = () => {
                 <div className="grid lg:grid-cols-2 gap-12 items-start">
                     {/* Left: Contact Form */}
                     <Reveal delay={0.1}>
-                        <div className="relative rounded-3xl border border-border bg-card/40 p-8 backdrop-blur-md">
+                        <div className="relative rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm">
                             <form onSubmit={handleSubmit} className="space-y-6">
                                 <div className="grid sm:grid-cols-2 gap-6">
                                     <div className="space-y-1.5">

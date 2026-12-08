@@ -17,18 +17,27 @@ const fmt = (n) =>
 /* ─────────────────────────────────────────────
    InvoiceCard — large financial metric tile
 ───────────────────────────────────────────── */
-const GRADIENT_MAP = {
-    amber: 'from-amber-500  to-orange-500  dark:from-amber-400  dark:to-orange-400',
-    blue: 'from-blue-600   to-indigo-600  dark:from-blue-400   dark:to-indigo-400',
-    emerald: 'from-emerald-600 to-teal-500  dark:from-emerald-400 dark:to-teal-400',
-    indigo: 'from-indigo-600 to-violet-600 dark:from-indigo-400  dark:to-violet-400',
+const ICON_MAP = {
+    amber: 'bg-warning-bg text-warning-text border-warning-border',
+    blue: 'bg-tint text-tint-text border-tint-border',
+    emerald: 'bg-success-bg text-success-text border-success-border',
+    indigo: 'bg-tint text-tint-text border-tint-border',
 };
 
-const ICON_MAP = {
-    amber: 'bg-amber-50   dark:bg-amber-500/15  text-amber-600  dark:text-amber-400  border-amber-200  dark:border-amber-500/25',
-    blue: 'bg-blue-50    dark:bg-blue-500/15   text-blue-600   dark:text-blue-400   border-blue-200   dark:border-blue-500/25',
-    emerald: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/25',
-    indigo: 'bg-indigo-50  dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-200  dark:border-indigo-500/25',
+const VALUE_COLOR_MAP = {
+    amber: 'text-warning-text',
+    blue: 'text-tint-text',
+    emerald: 'text-success-text',
+    indigo: 'text-tint-text',
+};
+
+const BAR_COLOR_MAP = {
+    amber: 'bg-warning',
+    blue: 'bg-primary',
+    emerald: 'bg-success',
+    indigo: 'bg-primary',
+    'amber-500': 'bg-warning',
+    'blue-500': 'bg-primary',
 };
 
 const InvoiceCard = React.memo(({ label, amount, accent = 'blue', subtext, icon: Icon }) => (
@@ -53,7 +62,7 @@ const InvoiceCard = React.memo(({ label, amount, accent = 'blue', subtext, icon:
 
         {/* Amount */}
         <span
-            className={`text-2xl md:text-3xl font-black tabular-nums bg-clip-text text-transparent bg-gradient-to-r ${GRADIENT_MAP[accent]}`}
+            className={`text-2xl md:text-3xl font-bold tabular-nums ${VALUE_COLOR_MAP[accent] || 'text-foreground'}`}
         >
             {typeof amount === 'number' ? `₹\u202F${fmt(amount)}` : amount}
         </span>
@@ -66,8 +75,8 @@ const InvoiceCard = React.memo(({ label, amount, accent = 'blue', subtext, icon:
 
         {/* Hover accent bar */}
         <div
-            className={`absolute bottom-0 left-0 h-[3px] w-full bg-gradient-to-r ${GRADIENT_MAP[accent]}
-                        opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
+            className={`absolute bottom-0 left-0 h-[2px] w-full ${BAR_COLOR_MAP[accent] || 'bg-primary'}
+                        opacity-0 group-hover:opacity-100 transition-opacity duration-200`}
         />
     </div>
 ));
@@ -119,8 +128,8 @@ MiniMetric.displayName = 'MiniMetric';
 ───────────────────────────────────────────── */
 const SectionHeading = React.memo(({ color = 'blue-500', children }) => (
     <div className="flex items-center gap-3 mb-5">
-        <div className={`w-1 h-5 rounded-full bg-${color}`} />
-        <h4 className="text-base font-black text-foreground tracking-tight leading-none">
+        <div className={`w-1 h-5 rounded-full ${BAR_COLOR_MAP[color] || 'bg-primary'}`} />
+        <h4 className="text-base font-bold text-foreground tracking-tight leading-none">
             {children}
         </h4>
     </div>
@@ -142,7 +151,7 @@ const MemberInvoiceDetails = React.memo(({ user }) => {
     const formattedGuestRate = useMemo(() => fmt(user?.chargePerGuestMeal ?? 0), [user?.chargePerGuestMeal]);
 
     return (
-        <div className="w-full animate-[expandIn_0.35s_cubic-bezier(0.22,1,0.36,1)_both]">
+        <div className="w-full animate-fade-in">
 
             <div className="flex flex-col gap-5">
 
@@ -217,13 +226,6 @@ const MemberInvoiceDetails = React.memo(({ user }) => {
                 {!hasLateFees && <PaymentStatusBanner user={user} />}
 
             </div>
-
-            <style>{`
-                @keyframes expandIn {
-                    from { opacity: 0; transform: scale(0.985) translateY(6px); }
-                    to   { opacity: 1; transform: scale(1)     translateY(0);   }
-                }
-            `}</style>
         </div>
     );
 });
@@ -237,54 +239,54 @@ MemberInvoiceDetails.displayName = 'MemberInvoiceDetails';
 const PAYMENT_CONFIG = {
     paid: {
         container: 'bg-success-bg border-success-border',
-        text:      'text-success',
-        badge:     'bg-success-bg text-success border-success-border',
-        iconBox:   'bg-success-bg border-success-border text-success',
+        text:      'text-success-text',
+        badge:     'bg-success-bg text-success-text border-success-border',
+        iconBox:   'bg-surface border-success-border text-success-text',
         icon:      CheckCircle2,
         label:     'Paid',
         message:   (a) => `Payment of ₹\u202F${a} completed successfully`,
     },
     due: {
         container: 'bg-warning-bg border-warning-border',
-        text:      'text-warning',
-        badge:     'bg-warning-bg text-warning border-warning-border',
-        iconBox:   'bg-warning-bg border-warning-border text-warning',
+        text:      'text-warning-text',
+        badge:     'bg-warning-bg text-warning-text border-warning-border',
+        iconBox:   'bg-surface border-warning-border text-warning-text',
         icon:      Clock,
         label:     'Due',
         message:   (a) => `You have to pay ₹\u202F${a}`,
     },
     failed: {
         container: 'bg-danger-bg border-danger-border',
-        text:      'text-danger',
-        badge:     'bg-danger-bg text-danger border-danger-border',
-        iconBox:   'bg-danger-bg border-danger-border text-danger',
+        text:      'text-danger-text',
+        badge:     'bg-danger-bg text-danger-text border-danger-border',
+        iconBox:   'bg-surface border-danger-border text-danger-text',
         icon:      XCircle,
         label:     'Failed',
         message:   (a) => `Payment failed — ₹\u202F${a} is due immediately`,
     },
     settled: {
         container: 'bg-muted border-border',
-        text:      'text-muted-foreground',
-        badge:     'bg-muted text-muted-foreground border-border',
-        iconBox:   'bg-muted border-border text-muted-foreground',
+        text:      'text-[var(--text-secondary)]',
+        badge:     'bg-muted text-[var(--text-secondary)] border-border',
+        iconBox:   'bg-surface border-border text-muted-foreground',
         icon:      CheckCircle2,
         label:     'Settled',
         message:   () => 'Already settled — no balance outstanding',
     },
     credit: {
         container: 'bg-success-bg border-success-border',
-        text:      'text-success',
-        badge:     'bg-success-bg text-success border-success-border',
-        iconBox:   'bg-success-bg border-success-border text-success',
+        text:      'text-success-text',
+        badge:     'bg-success-bg text-success-text border-success-border',
+        iconBox:   'bg-surface border-success-border text-success-text',
         icon:      ArrowDownToLine,
         label:     'Credit',
         message:   (a) => `You will get a refund of ₹\u202F${a}`,
     },
     refunded: {
-        container: 'bg-violet-500/10 border-violet-500/30',
-        text:      'text-violet-600 dark:text-violet-400',
-        badge:     'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/30',
-        iconBox:   'bg-violet-500/15 border-violet-500/30 text-violet-600 dark:text-violet-400',
+        container: 'bg-refund-bg border-refund-border',
+        text:      'text-refund-text',
+        badge:     'bg-refund-bg text-refund-text border-refund-border',
+        iconBox:   'bg-surface border-refund-border text-refund-text',
         icon:      RotateCcw,
         label:     'Refunded',
         message:   (a) => `Refund of ₹\u202F${a} received — settled`,

@@ -75,14 +75,6 @@ const Pill = memo(({ children }) => (
 ));
 Pill.displayName = 'Pill';
 
-const LiveDot = memo(() => (
-  <span className="relative flex h-2 w-2">
-    <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-success/80" />
-    <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
-  </span>
-));
-LiveDot.displayName = 'LiveDot';
-
 const stats = [
   { value: 12500, label: 'Active members', prefix: '', suffix: '+' },
   { value: 840, label: 'Messes managed', prefix: '', suffix: '+' },
@@ -130,12 +122,12 @@ const features = [
 ];
 
 const toneMap = {
-  blue:    { iconBg: 'from-blue-500 to-blue-600', border: 'hover:border-blue-500/20', shadow: 'hover:shadow-blue-500/5', overlay: 'from-blue-500/10 via-transparent to-transparent' },
-  violet:  { iconBg: 'from-violet-500 to-purple-600', border: 'hover:border-violet-500/20', shadow: 'hover:shadow-violet-500/5', overlay: 'from-violet-500/10 via-transparent to-transparent' },
-  emerald: { iconBg: 'from-emerald-500 to-teal-600', border: 'hover:border-emerald-500/20', shadow: 'hover:shadow-emerald-500/5', overlay: 'from-emerald-500/10 via-transparent to-transparent' },
-  amber:   { iconBg: 'from-amber-500 to-orange-600', border: 'hover:border-amber-500/20', shadow: 'hover:shadow-amber-500/5', overlay: 'from-amber-500/10 via-transparent to-transparent' },
-  rose:    { iconBg: 'from-rose-500 to-pink-600', border: 'hover:border-rose-500/20', shadow: 'hover:shadow-rose-500/5', overlay: 'from-rose-500/10 via-transparent to-transparent' },
-  sky:     { iconBg: 'from-sky-500 to-cyan-600', border: 'hover:border-sky-500/20', shadow: 'hover:shadow-sky-500/5', overlay: 'from-sky-500/10 via-transparent to-transparent' },
+  blue:    { iconBg: 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-label)]', border: 'hover:border-border-strong' },
+  violet:  { iconBg: 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-label)]', border: 'hover:border-border-strong' },
+  emerald: { iconBg: 'bg-success text-white', border: 'hover:border-success-border' },
+  amber:   { iconBg: 'bg-warning text-white', border: 'hover:border-warning-border' },
+  rose:    { iconBg: 'bg-danger text-white', border: 'hover:border-danger-border' },
+  sky:     { iconBg: 'bg-info text-white', border: 'hover:border-info-border' },
 };
 
 const steps = [
@@ -165,42 +157,42 @@ const testimonials = [
     name: 'Avijit Roy',
     role: '.NET Developer, Accenture',
     avatar: 'AR',
-    gradient: 'from-primary to-secondary',
+    avatarBg: 'bg-primary',
   },
   {
     quote: 'We moved away from spreadsheet chaos in one afternoon. The flow is clean, responsive, and extremely easy to explain to new members every semester.',
     name: 'Hafizur Rahaman',
     role: 'UI/UX Designer, TCS',
     avatar: 'HR',
-    gradient: 'from-primary to-secondary',
+    avatarBg: 'bg-primary',
   },
   {
     quote: 'The analytics are sharp and the dark mode is excellent. Settlement used to take 3 hours — now it takes 10 minutes with full audit clarity.',
     name: 'Nayan Islam',
     role: 'Mess Secretary, United Mess',
     avatar: 'NI',
-    gradient: 'from-success to-success/97',
+    avatarBg: 'bg-success',
   },
   {
     quote: 'Every member in our hostel trusts the numbers now. The transparency engine removed every dispute we used to have about billing.',
     name: 'Iptikar Ahamed',
     role: 'DevOps Engineer, Tiger Analytics',
     avatar: 'IA',
-    gradient: 'from-destructive to-destructive/80',
+    avatarBg: 'bg-danger',
   },
   {
     quote: 'Switching was the best decision we made. The onboarding took 15 minutes and the whole mess was migrated without a single complaint.',
     name: 'Sahabaj Ahammed',
     role: 'QA Engineer, Weavers Solution',
     avatar: 'SA',
-    gradient: 'from-warning to-warning/80',
+    avatarBg: 'bg-warning',
   },
   {
     quote: 'The notification system alone saved us — no more chasing members for deposits. The automated reminders work perfectly.',
     name: 'Sk Sajahan',
     role: 'SAP-MM, TCS',
     avatar: 'SS',
-    gradient: 'from-info to-info/80',
+    avatarBg: 'bg-info',
   },
 ];
 
@@ -249,27 +241,26 @@ CrossIcon.displayName = 'CrossIcon';
 const FAQItem = memo(({ q, a }) => {
   const [open, setOpen] = useState(false);
   return (
-    <div
-      className="rounded-xl card-base motion-safe:transition-colors motion-safe:duration-200 hover:border-border overflow-hidden lg:backdrop-blur-sm"
-      onClick={() => setOpen((v) => !v)}
-      role="button"
-      aria-expanded={open}
-      tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && setOpen((v) => !v)}
-    >
-      <div className="flex items-center justify-between px-5 py-4 sm:px-6 sm:py-5">
+    <div className="rounded-xl card-base motion-safe:transition-colors motion-safe:duration-150 hover:border-border-strong overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between px-5 py-4 text-left sm:px-6 sm:py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
         <span className="text-sm font-semibold text-foreground pr-4">{q}</span>
         <span
+          aria-hidden="true"
           className={`ml-2 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200 ${open ? 'rotate-45' : 'rotate-0'}`}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m-7-7h14" />
           </svg>
         </span>
-      </div>
+      </button>
       <div className={`faq-collapse ${open ? 'open' : ''}`}>
         <div className="min-w-0">
-          <div className="border-t border-border/50 px-5 py-4 text-sm leading-7 text-muted-foreground sm:px-6 sm:py-5">{a}</div>
+          <div className="border-t border-border px-5 py-4 text-sm leading-7 text-muted-foreground sm:px-6 sm:py-5">{a}</div>
         </div>
       </div>
     </div>
@@ -281,11 +272,10 @@ const FeatureCard = memo(({ item, index }) => {
   const t = toneMap[item.tone];
   return (
     <InView delay={0.05 * index}>
-      <div className={`group relative h-full overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 backdrop-blur-sm motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:-translate-y-1 motion-safe:hover:shadow-lg ${t.border} ${t.shadow} sm:p-6`}>
-        <div className={`absolute inset-0 opacity-0 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:group-hover:opacity-100 bg-gradient-to-b ${t.overlay}`} />
+      <div className={`relative h-full overflow-hidden rounded-2xl border border-border bg-card p-5 motion-safe:transition-colors motion-safe:duration-200 ${t.border} sm:p-6`}>
         <div className="relative z-10">
-          <div className={`mb-4 inline-flex rounded-xl bg-gradient-to-br ${t.iconBg} p-3.5 shadow-md`}>
-            <span className="text-white">{item.icon}</span>
+          <div className={`mb-4 inline-flex rounded-xl ${t.iconBg} p-3.5 shadow-sm`}>
+            <span>{item.icon}</span>
           </div>
           <h3 className="mt-3 text-body-lg font-bold tracking-tight text-foreground">{item.title}</h3>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-body">{item.description}</p>
@@ -307,10 +297,8 @@ const HeroCard = memo(() => {
 
   return (
     <div className="relative">
-      <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/20 via-transparent to-secondary/20 blur-3xl sm:-inset-6 sm:rounded-[3rem]" />
       <div
-        className={`relative overflow-hidden card-elevated depth-lg lg:backdrop-blur-2xl sm:rounded-[2.25rem] ${mounted ? 'animate-hero-card' : 'opacity-0'}`}
-        style={{ animationDelay: '0.15s' }}
+        className={`relative overflow-hidden card-elevated depth-lg rounded-2xl ${mounted ? 'animate-hero-card' : 'opacity-0'}`}
       >
         <div className="flex items-center border-b border-border/50 px-3.5 py-2.5 sm:px-5 sm:py-3">
           <div className="flex items-center gap-2" aria-hidden="true">
@@ -322,48 +310,48 @@ const HeroCard = memo(() => {
 
         <div className="space-y-2 p-3 sm:space-y-3 sm:p-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-5 sm:gap-4">
-            <div className="overflow-hidden rounded-xl sm:col-span-3 sm:rounded-2xl">
+            <div className="relative h-48 overflow-hidden rounded-xl border border-border bg-surface sm:col-span-3 sm:h-auto sm:rounded-2xl">
               <img
                 src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=80"
-                alt="Mess dining"
+                alt="Fresh vegetables and bowls prepared for mess dining"
                 width={800}
-                height={320}
-                className="h-40 w-full object-cover sm:h-44"
+                height={533}
+                className="h-full w-full object-cover object-center sm:absolute sm:inset-0"
                 loading="eager"
                 decoding="async"
               />
             </div>
             <div className="flex flex-col gap-2 sm:col-span-2 sm:gap-3">
-              <div className="flex-1 rounded-xl glass p-3 sm:rounded-2xl sm:p-4">
+              <div className="flex-1 rounded-xl border border-border bg-surface p-3 sm:rounded-2xl sm:p-4">
                 <p className="text-caption font-semibold uppercase tracking-widest text-muted-foreground">Monthly total</p>
-                <p className="mt-1 text-xl font-bold tracking-tight text-foreground sm:mt-2 sm:text-2xl">₹18,420</p>
+                <p className="mt-1 text-xl font-bold tracking-tight text-foreground sm:mt-2 sm:text-2xl tabular-nums">₹18,420</p>
                 <div className="mt-1 flex items-center gap-1 sm:mt-2">
                   <span className="rounded-full bg-success-bg px-2 py-0.5 text-caption font-bold text-success-text">↑ 12.4%</span>
                 </div>
               </div>
-              <div className="flex-1 rounded-xl glass p-3 sm:rounded-2xl sm:p-4">
+              <div className="flex-1 rounded-xl border border-border bg-surface p-3 sm:rounded-2xl sm:p-4">
                 <p className="text-caption font-semibold uppercase tracking-widest text-muted-foreground">Meal rate</p>
-                <p className="mt-1 text-xl font-bold tracking-tight text-foreground sm:mt-2 sm:text-2xl">94%</p>
+                <p className="mt-1 text-xl font-bold tracking-tight text-foreground sm:mt-2 sm:text-2xl tabular-nums">94%</p>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted sm:mt-2">
-                  <div className="h-full w-[94%] rounded-full bg-gradient-to-r from-primary to-secondary" />
+                  <div className="h-full w-[94%] rounded-full bg-primary" />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl glass p-3 sm:rounded-2xl sm:p-4">
+          <div className="rounded-xl border border-border bg-surface p-3 sm:rounded-2xl sm:p-4">
             <div className="mb-2 flex items-center justify-between sm:mb-3">
               <span className="text-caption font-semibold text-muted-foreground">Weekly expense trend</span>
               <span className="text-caption font-semibold text-foreground">Apr 2025</span>
             </div>
             <div className="flex h-16 items-end gap-1.5 sm:gap-2">
               {[55, 72, 48, 88, 65, 91, 78].map((h, i) => (
-                <div key={i} className="flex-1 h-full rounded-t-md bg-muted/80 overflow-hidden">
+                <div key={i} className="flex-1 h-full rounded-t-md bg-muted overflow-hidden">
                   <div
                     className={`h-full w-full rounded-t-md origin-bottom ${mounted ? 'bar-grow loaded' : 'bar-grow'}`}
-                    style={{ '--bar-h': h / 100, transitionDelay: `${0.3 + i * 0.05}s` }}
+                    style={{ '--bar-h': h / 100 }}
                   >
-                    <div className={`h-full w-full rounded-t-md ${i === todayIndex ? 'bg-gradient-to-t from-blue-600 to-violet-500' : 'bg-muted-foreground/20'}`} />
+                    <div className={`h-full w-full rounded-t-md ${i === todayIndex ? 'bg-primary' : 'bg-muted-foreground/25'}`} />
                   </div>
                 </div>
               ))}
@@ -373,7 +361,7 @@ const HeroCard = memo(() => {
                 <span key={i} className={`relative ${i === todayIndex ? 'text-foreground font-bold' : ''}`}>
                   {d}
                   {i === todayIndex && (
-                    <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-gradient-to-r from-primary to-secondary" />
+                    <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-primary" />
                   )}
                 </span>
               ))}
@@ -386,42 +374,38 @@ const HeroCard = memo(() => {
               { label: 'Members', value: '34' },
               { label: 'Pending', value: '6 dues' },
             ].map(({ label, value }) => (
-              <div key={label} className="rounded-lg glass p-2.5 text-center sm:rounded-xl sm:p-3">
+              <div key={label} className="rounded-lg border border-border bg-surface p-2.5 text-center sm:rounded-xl sm:p-3">
                 <p className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
-                <p className="mt-1 text-xs font-bold text-foreground sm:text-sm">{value}</p>
+                <p className="mt-1 text-xs font-bold text-foreground sm:text-sm tabular-nums">{value}</p>
               </div>
             ))}
           </div>
-        </div>
-      </div>
 
-      <div className={`absolute -right-2 top-16 hidden xl:block ${mounted ? 'animate-fade-in-right' : 'opacity-0'}`} style={{ animationDelay: '0.7s' }}>
-        <div className="w-48 card-elevated depth-lg rounded-2xl p-3 lg:backdrop-blur-xl sm:w-52 sm:p-4">
-          <div className="mb-2 flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-success to-success/80">
-              <svg viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="2" className="h-3 w-3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2 8l4 4 8-8" />
-              </svg>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success">
+                <svg viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2 8l4 4 8-8" />
+                </svg>
+              </div>
+              <div className="min-w-0">
+                <p className="text-label font-semibold text-foreground leading-tight">Deposit confirmed</p>
+                <p className="text-caption text-muted-foreground truncate">Rahul deposited <span className="font-semibold text-foreground">₹2,500</span> · 2 min ago</p>
+              </div>
             </div>
-            <span className="text-label font-semibold text-foreground">Deposit confirmed</span>
-          </div>
-          <p className="text-caption text-muted-foreground">Rahul deposited <span className="font-semibold text-foreground">₹2,500</span></p>
-          <p className="mt-1 text-caption text-muted-foreground/60">2 min ago</p>
-        </div>
-      </div>
 
-      <div className={`absolute -left-2 bottom-20 hidden xl:block ${mounted ? 'animate-fade-in-left' : 'opacity-0'}`} style={{ animationDelay: '0.9s' }}>
-        <div className="w-48 card-elevated depth-lg rounded-2xl p-3 lg:backdrop-blur-xl sm:w-52 sm:p-4">
-          <div className="mb-2 flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/80">
-              <svg viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="2" className="h-3 w-3">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8 2v4l3 3" /><circle cx="8" cy="8" r="6" />
-              </svg>
+            <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary">
+                <svg viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 2v4l3 3" /><circle cx="8" cy="8" r="6" />
+                </svg>
+              </div>
+              <div className="min-w-0">
+                <p className="text-label font-semibold text-foreground leading-tight">Settlement ready</p>
+                <p className="text-caption text-muted-foreground truncate">March report available · Just now</p>
+              </div>
             </div>
-            <span className="text-label font-semibold text-foreground">Settlement ready</span>
           </div>
-          <p className="text-caption text-muted-foreground">March report available</p>
-          <p className="mt-1 text-caption text-muted-foreground/60">Just now</p>
         </div>
       </div>
     </div>
@@ -459,18 +443,11 @@ const HomePage = () => {
   return (
     <div className="relative min-h-screen overflow-x-clip bg-background text-foreground selection:bg-primary/20">
 
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
-        <div className="absolute -left-32 top-0 h-[24rem] w-[24rem] rounded-full bg-primary/10 blur-[100px] dark:bg-primary/10 sm:h-[36rem] sm:w-[36rem] sm:blur-[120px]" />
-        <div className="absolute right-[-8rem] top-16 h-[28rem] w-[28rem] rounded-full bg-secondary/10 blur-[100px] dark:bg-secondary/10 sm:right-[-12rem] sm:h-[42rem] sm:w-[42rem] sm:blur-[140px]" />
-        <div className="absolute bottom-[-10rem] left-1/3 h-[24rem] w-[24rem] rounded-full bg-accent/10 blur-[100px] dark:bg-accent/10 sm:bottom-[-16rem] sm:h-[38rem] sm:w-[38rem] sm:blur-[120px]" />
-      </div>
-
       <section className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-8 pt-8 sm:gap-8 sm:px-6 sm:pb-12 sm:pt-12 lg:grid-cols-[1fr_1.05fr] lg:px-8 lg:pb-16 lg:pt-12 xl:gap-10">
 
         <div className="min-w-0">
-          <div className="mb-4 flex flex-wrap items-center gap-2 sm:gap-3 animate-fade-up" style={{ animationDelay: '0s' }}>
+          <div className="mb-4 flex flex-wrap items-center gap-2 sm:gap-3 animate-fade-up">
             <Pill>
-              <LiveDot />
               Built for modern India
             </Pill>
             <Pill>
@@ -481,20 +458,20 @@ const HomePage = () => {
             </Pill>
           </div>
 
-          <h1 className="max-w-2xl text-display font-bold leading-[1.06] tracking-tight animate-fade-up" style={{ animationDelay: '0.08s' }}>
-            Mess operations,
+          <h1 className="max-w-2xl text-display font-bold leading-[1.06] tracking-tight animate-fade-up">
+            Shared living.
             <br />
-            <span className="text-gradient">
-              reimagined.
+            <span className="text-primary">
+              Engineered for simplicity.
             </span>
           </h1>
 
-          <p className="mt-4 max-w-xl text-body-lg leading-[1.75] text-muted-foreground sm:mt-5 animate-fade-up" style={{ animationDelay: '0.16s' }}>
+          <p className="mt-4 max-w-xl text-body-lg leading-[1.75] text-muted-foreground sm:mt-5 animate-fade-up">
             United Mess brings a finance-grade experience to meal tracking, contributions, member management,
             and expense control. The clarity of a top fintech product — built for India&apos;s communities.
           </p>
 
-          <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:items-center animate-fade-up" style={{ animationDelay: '0.24s' }}>
+          <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:items-center animate-fade-up">
             <Button variant="primary" size="lg" className="max-w-full whitespace-normal px-4 sm:px-6 text-center" asChild>
               <Link to="/register">
                 Start free — no card needed
@@ -513,7 +490,7 @@ const HomePage = () => {
             </Button>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-8 sm:gap-3 animate-fade-up" style={{ animationDelay: '0.35s' }}>
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-8 sm:gap-3 animate-fade-up">
             {stats.map((s) => (
               <div key={s.label} className="rounded-xl card-base px-3 py-3 sm:rounded-2xl sm:px-4 sm:py-4 contain-content">
                 <div className="text-xl font-bold tabular-nums tracking-tight text-foreground sm:text-[1.6rem]">
@@ -531,7 +508,7 @@ const HomePage = () => {
       <Ticker />
 
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 content-visibility-auto">
-        <div className="rounded-xl glass px-5 py-4 sm:rounded-[2rem] sm:px-6 sm:py-6">
+        <div className="rounded-xl card-base px-5 py-4 sm:rounded-2xl sm:px-6 sm:py-6">
           <p className="mb-4 text-center text-caption font-bold uppercase tracking-[0.28em] text-muted-foreground sm:mb-6">Security & compliance</p>
           <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-10">
             {trustLogos.map(({ label, sub }) => (
@@ -570,9 +547,8 @@ const HomePage = () => {
               { src: 'https://images.unsplash.com/photo-1567521464027-f127ff144326?auto=format&fit=crop&w=900&q=80', label: 'Community meals' },
             ].map(({ src, label }) => (
               <div key={label} className="group relative overflow-hidden rounded-xl sm:rounded-2xl contain-content">
-                <img src={src} alt={label} width={900} height={400} className="h-56 w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105 sm:h-72" loading="lazy" decoding="async" />
-                <div className="absolute inset-0 bg-gradient-to-t from-overlay via-transparent" />
-                <span className="absolute bottom-4 left-4 rounded-lg bg-foreground/10 px-3 py-1.5 text-label font-semibold text-white lg:backdrop-blur-md border border-foreground/20 sm:bottom-5 sm:left-5 sm:rounded-xl sm:px-4 sm:py-2">
+                <img src={src} alt={label} width={900} height={400} className="h-56 w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 sm:h-72" loading="lazy" decoding="async" />
+                <span className="absolute bottom-4 left-4 rounded-lg bg-black/80 px-3 py-1.5 text-label font-semibold text-white border border-white/15 sm:bottom-5 sm:left-5 sm:rounded-xl sm:px-4 sm:py-2">
                   {label}
                 </span>
               </div>
@@ -598,18 +574,18 @@ const HomePage = () => {
               <button
                 key={step.num}
                 onClick={() => setActiveTab(idx)}
-                className={`w-full rounded-xl border p-3 text-left motion-safe:transition-all motion-safe:duration-200 sm:rounded-2xl sm:p-4 motion-safe:hover:translate-x-1 active:translate-x-0 ${
+                className={`w-full rounded-xl border p-3 text-left motion-safe:transition-colors motion-safe:duration-150 sm:rounded-2xl sm:p-4 ${
                   activeTab === idx
-                    ? 'border-primary/50 bg-primary/10'
-                    : 'border-border/60 glass hover:border-border'
+                    ? 'border-tint-border bg-tint'
+                    : 'border-border bg-card hover:border-border-strong'
                 }`}
               >
                 <div className="flex items-start gap-3 sm:gap-4">
                   <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white motion-safe:transition-all motion-safe:duration-200 sm:h-10 sm:w-10 sm:rounded-xl ${
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 sm:h-10 sm:w-10 sm:rounded-xl ${
                       activeTab === idx
-                        ? 'bg-gradient-primary shadow-md'
-                        : 'bg-muted dark:opacity-60'
+                        ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-label)] shadow-sm'
+                        : 'bg-muted text-[var(--text-secondary)]'
                     }`}
                   >
                     {step.num}
@@ -638,7 +614,7 @@ const HomePage = () => {
               decoding="async"
             />
             <div className="p-3 sm:p-4">
-              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-caption font-bold text-white bg-gradient-primary">
+              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-caption font-bold text-[var(--btn-primary-label)] bg-[var(--btn-primary-bg)]">
                 Step {steps[activeTab].num}
               </span>
               <h3 className="mt-1.5 text-body-lg font-bold text-foreground">{steps[activeTab].title}</h3>
@@ -761,7 +737,7 @@ const HomePage = () => {
                 </div>
                 <p className="text-body leading-[1.85] text-muted-foreground sm:leading-[1.9]">&quot;{item.quote}&quot;</p>
                 <div className="mt-4 flex items-center gap-3">
-                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${item.gradient} text-caption font-bold text-white sm:h-10 sm:w-10`}>
+                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.avatarBg} text-caption font-bold text-white sm:h-10 sm:w-10`}>
                     {item.avatar}
                   </div>
                   <div className="min-w-0">
@@ -777,8 +753,7 @@ const HomePage = () => {
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16 content-visibility-auto">
         <InView>
-          <div className="relative overflow-hidden rounded-xl border border-border/60 bg-gradient-to-br from-primary/[0.08] via-card/70 to-secondary/[0.08] p-5 sm:rounded-[2rem] sm:p-8 lg:p-10">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,hsl(var(--secondary)/0.15),transparent_50%)]" />
+          <div className="relative overflow-hidden rounded-xl border border-border bg-card p-5 sm:rounded-2xl sm:p-8 lg:p-10 shadow-sm">
             <div className="relative grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-10">
               <div className="min-w-0">
                 <Pill>Cross-platform</Pill>
@@ -796,7 +771,7 @@ const HomePage = () => {
                     { label: 'Push alerts', desc: 'Real-time notifications' },
                     { label: 'Biometric auth', desc: 'Face ID / fingerprint' },
                   ].map(({ label, desc }) => (
-                    <div key={label} className="rounded-xl glass p-2.5 sm:rounded-xl sm:p-3 contain-content">
+                    <div key={label} className="rounded-xl border border-border bg-surface p-2.5 sm:rounded-xl sm:p-3 contain-content">
                       <p className="text-label font-bold text-foreground">{label}</p>
                       <p className="text-caption text-muted-foreground">{desc}</p>
                     </div>
@@ -805,7 +780,7 @@ const HomePage = () => {
               </div>
               <div className="relative flex justify-center lg:justify-end">
                 <div className="relative w-52 sm:w-64">
-                  <div className="overflow-hidden rounded-[2rem] border-[3px] border-border/60 bg-card shadow-2xl sm:rounded-[2.5rem] sm:border-4">
+                  <div className="overflow-hidden rounded-2xl border-[3px] border-border bg-card shadow-xl sm:border-4">
                     <img
                       src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=600&q=80"
                       alt="Mobile app preview"
@@ -856,8 +831,7 @@ const HomePage = () => {
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16 content-visibility-auto">
         <InView>
-          <div className="relative overflow-hidden rounded-xl border border-border/60 p-6 text-center bg-gradient-to-br from-primary/10 via-secondary/10 to-transparent sm:rounded-[2rem] sm:p-10 lg:p-12">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.2),transparent_50%),radial-gradient(ellipse_at_bottom,hsl(var(--secondary)/0.16),transparent_50%)]" />
+          <div className="relative overflow-hidden rounded-xl border border-border bg-card p-6 text-center shadow-sm sm:rounded-2xl sm:p-10 lg:p-12">
             <div
               className="pointer-events-none absolute inset-0 flex items-center justify-center select-none overflow-hidden"
               aria-hidden

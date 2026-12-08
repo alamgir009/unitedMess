@@ -47,7 +47,7 @@ const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
     <nav aria-label="Pagination" className="mt-6 space-y-2.5">
 
       {/* ═══════════ MOBILE: single compact row ═══════════ */}
-      <div className="sm:hidden flex items-center gap-2 rounded-xl bg-card depth-top px-3 py-2.5">
+      <div className="sm:hidden flex items-center gap-2 rounded-xl bg-card border border-border depth-top px-3 py-2.5">
         {/* Prev */}
         <Button
           variant="ghost"
@@ -92,7 +92,7 @@ const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
 
       {/* Mobile: rows per page — compact inline */}
       <div className="sm:hidden flex items-center justify-center gap-2">
-        <span className="text-[11px] font-medium text-muted-foreground/70 select-none">Rows</span>
+        <span className="text-xs font-medium text-muted-foreground select-none">Rows</span>
         <div className="w-20">
           <Select
             size="sm"
@@ -110,7 +110,7 @@ const Pagination = ({ pagination, onPageChange, onLimitChange }) => {
       </div>
 
       {/* ═══════════ DESKTOP: full layout (unchanged) ═══════════ */}
-      <div className="hidden sm:flex items-center justify-between gap-4 py-3 px-5 rounded-xl bg-card depth-top">
+      <div className="hidden sm:flex items-center justify-between gap-4 py-3 px-5 rounded-xl bg-card border border-border depth-top">
         {/* Left: Rows per page */}
         <div className="flex items-center gap-2.5">
           <span className="text-xs font-medium text-muted-foreground select-none">Rows per page</span>

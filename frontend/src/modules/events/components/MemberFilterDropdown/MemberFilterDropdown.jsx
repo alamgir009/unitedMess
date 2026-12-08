@@ -221,12 +221,9 @@ const MemberFilterDropdown = ({ selectedMemberId, onSelect, disabled = false }) 
 
       {open && (
         <div
-          className="absolute z-dropdown top-full mt-1 right-0 w-full min-w-[200px] sm:min-w-[240px] rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-popover text-popover-foreground border border-[color:var(--popover-border)] shadow-elevation-3 overflow-hidden"
+          className="absolute z-dropdown top-full mt-1 right-0 w-full min-w-[200px] sm:min-w-[240px] rounded-[calc(var(--btn-radius-sm)_+_var(--space-1))] bg-popover text-popover-foreground border border-[color:var(--popover-border)] shadow-elevation-3 overflow-hidden animate-fade-up"
           style={{
             maxWidth: 'calc(100vw - 16px)',
-            animation: 'fade-up-fast 0.12s ease-out both',
-            willChange: 'transform, opacity',
-            transform: 'translateZ(0)',
           }}
         >
           <div className="p-2 pb-1">

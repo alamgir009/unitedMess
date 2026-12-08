@@ -1,6 +1,5 @@
 import { forwardRef, cloneElement, isValidElement, Children } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useReducedMotion } from 'framer-motion';
 import { cn } from '@/core/utils/helpers/string.helper';
 
 const btnVariantClass = {
@@ -18,17 +17,16 @@ const btnVariantClass = {
   subtle: 'btn-brand-subtle',
   premium: 'btn-premium',
   inverse: 'btn-inverse',
-  glass: 'btn-glass',
   link: 'btn-link',
   icon: 'btn-icon',
   loading: 'btn-loading',
 };
 
 const sizeStyles = {
-  sm: 'h-8 px-3 text-xs gap-1.5',
+  sm: 'h-9 px-3 text-xs gap-1.5',
   md: 'h-10 px-4 text-sm gap-2',
-  lg: 'h-12 px-6 text-base gap-2.5',
-  xl: 'h-14 px-8 text-base gap-3',
+  lg: 'h-12 px-5 text-base gap-2.5',
+  xl: 'h-14 px-7 text-base gap-3',
 };
 
 const linkSizeStyles = {
@@ -39,7 +37,7 @@ const linkSizeStyles = {
 };
 
 const iconSizeStyles = {
-  sm: 'h-8 w-8 p-0',
+  sm: 'h-9 w-9 p-0',
   md: 'h-10 w-10 p-0',
   lg: 'h-12 w-12 p-0',
   xl: 'h-14 w-14 p-0',
@@ -67,14 +65,12 @@ const Button = forwardRef(({
   type = 'button',
   ...props
 }, ref) => {
-  const shouldReduceMotion = useReducedMotion();
   const isLink = variant === 'link';
   const isDestructive = variant === 'destructive' || variant === 'danger';
 
   const btnClasses = cn(
     'font-semibold select-none whitespace-nowrap',
-    'transition-[background-image,background-color,border-color,box-shadow,opacity,color,transform] motion-reduce:transition-none duration-[180ms] ease-out',
-    '-webkit-tap-highlight-color-transparent',
+    'transition-[background-color,border-color,box-shadow,opacity,color,transform] motion-reduce:transition-none duration-[120ms] ease-out',
 
     isLink && [
       'btn-link',
@@ -88,16 +84,13 @@ const Button = forwardRef(({
     !isLink && [
       'btn',
       'relative inline-flex items-center justify-center',
-      /* Touch guarantee on mobile only — restores the size scale on desktop
-         (previously min-h-[44px] silently overrode h-8/h-10 everywhere). */
       'min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0',
       'disabled:opacity-45 disabled:cursor-not-allowed disabled:pointer-events-none disabled:shadow-none',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
       isDestructive ? 'focus-visible:ring-destructive' : 'focus-visible:ring-ring',
-      !shouldReduceMotion && 'active:scale-[0.98] transform-gpu',
+      'active:scale-[0.98] motion-reduce:active:scale-100',
     ],
 
-    // Always keep the variant styling so buttons retain visual identity even during loading
     btnVariantClass[variant] || 'btn-primary',
 
     isLoading && 'cursor-wait pointer-events-none',

@@ -317,8 +317,7 @@ const NotificationsPage = () => {
                                     <div key={groupKey}>
                                         <div className={cn(
                                             'px-4 py-1.5 sticky top-0 z-[1]',
-                                            'bg-muted/95',
-                                            'backdrop-blur-sm',
+                                            'bg-muted border-y border-border',
                                         )}>
                                             <span className="text-overline font-mono text-muted-foreground">
                                                 {groupKey}

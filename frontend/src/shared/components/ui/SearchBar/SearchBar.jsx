@@ -14,7 +14,7 @@ const SearchBar = ({
   children,
 }) => {
   return (
-  <div className="group relative flex flex-col rounded-lg surface-elevated depth-top overflow-hidden transition-shadow duration-150">
+  <div className="group relative flex flex-col rounded-lg surface-elevated border border-border depth-top overflow-hidden transition-shadow duration-150">
     <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5">
       <div className="flex-1 min-w-0">
         <Input
@@ -51,8 +51,8 @@ const SearchBar = ({
           aria-expanded={showFilters}
           className={`touch-target relative h-10 px-3.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 ${
             showFilters || hasActive
-              ? 'bg-primary/10 text-[var(--brand-hover)] outline outline-2 outline-offset-0 outline-[color:var(--focus)] focus-visible:outline-offset-2'
-              : 'bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-muted/50'
+              ? 'bg-tint text-tint-text outline outline-2 outline-offset-0 outline-[color:var(--focus)] focus-visible:outline-offset-2'
+              : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-secondary'
           }`}
         >
           <SlidersHorizontal className="w-4 h-4" />

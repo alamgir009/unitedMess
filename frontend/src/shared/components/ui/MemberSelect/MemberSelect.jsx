@@ -45,7 +45,7 @@ const inputBase =
     'bg-[var(--input-bg)] ' +
     'focus-visible:border-[var(--input-border-focus)] transition-colors duration-150 ' +
     'text-[16px] sm:text-sm sm:leading-5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] ' +
-    'shadow-[var(--inset-inner)] [@media(hover:hover)]:hover:border-[var(--input-border-hover)]';
+    '[@media(hover:hover)]:hover:border-[var(--input-border-hover)]';
 
 const MemberSelect = ({
     users = [],

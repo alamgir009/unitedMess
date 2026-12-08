@@ -62,21 +62,15 @@ const RegisterPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-background flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-            {/* Background Decorations */}
-            <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden opacity-10">
-                <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-primary/20 blur-[60px] rounded-full" />
-                <div className="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-primary/10 blur-[60px] rounded-full" />
-            </div>
-
+        <div className="min-h-screen bg-background flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative">
             {/* Back button */}
-            <div className="absolute top-6 left-6 sm:top-8 sm:left-8 z-50">
+            <div className="absolute top-6 left-4 sm:top-8 sm:left-8 z-10">
                 <Link
                     to="/"
                     aria-label="Back to Home"
-                    className="group flex min-h-11 items-center gap-2 rounded-full border border-black/5 dark:border-white/10 bg-white/50 dark:bg-slate-900/50 px-4 py-2 text-sm font-semibold text-foreground/80 backdrop-blur-md transition-all hover:bg-white/80 dark:hover:bg-slate-900/80 hover:text-foreground shadow-sm hover:shadow-md"
+                    className="group inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted shadow-xs"
                 >
-                    <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+                    <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
                     <span className="hidden sm:inline">Back to Home</span>
                 </Link>
             </div>
@@ -91,7 +85,7 @@ const RegisterPage = () => {
                         <img 
                             src="/assets/icons/unitedmess-icon-1024.png" 
                             alt="UnitedMess Logo" 
-                            className="h-16 w-auto border-2 border-primary/20 shadow-lg rounded-2xl bg-card" 
+                            className="h-14 w-14 border border-border shadow-sm rounded-xl bg-card" 
                         />
                     </motion.div>
                 </div>
@@ -115,7 +109,7 @@ const RegisterPage = () => {
                                 </p>
                             </div>
 
-                            <div className="bg-card border border-border/60 py-8 px-4 shadow-lg rounded-2xl sm:px-10">
+                            <div className="card-elevated py-8 px-4 sm:px-8">
                                 <RegisterForm />
                                 
                                 <div className="mt-6 text-center">
@@ -140,22 +134,11 @@ const RegisterPage = () => {
                             transition={{ type: "spring", stiffness: 100, damping: 15 }}
                             className="mt-8 sm:mx-auto sm:w-full sm:max-w-md"
                         >
-                            <div className="bg-card border-2 border-primary/10 py-10 px-6 shadow-lg rounded-3xl text-center overflow-hidden relative group">
-                                {/* Success Gradient Overlay */}
-                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
-                                
-                                <div className="mb-6 relative">
-                                    <div className="mx-auto w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center animate-pulse">
-                                        <Mail className="h-10 w-10 text-primary" />
+                            <div className="card-elevated py-10 px-6 text-center sm:px-10">
+                                <div className="mb-6">
+                                    <div className="mx-auto w-16 h-16 bg-tint text-tint-text rounded-xl border border-primary/20 flex items-center justify-center">
+                                        <Mail className="h-8 w-8" />
                                     </div>
-                                    {/* <motion.div 
-                                        initial={{ scale: 0 }}
-                                        animate={{ scale: 1 }}
-                                        transition={{ delay: 0.3, type: "spring" }}
-                                        className="absolute -bottom-2 -right-2 bg-background rounded-full p-1 shadow-lg"
-                                    >
-                                        <CheckCircle2 className="h-8 w-8 text-green-500 fill-green-500/10" />
-                                    </motion.div> */}
                                 </div>
 
                                 <h2 className="text-2xl font-bold text-foreground mb-3">

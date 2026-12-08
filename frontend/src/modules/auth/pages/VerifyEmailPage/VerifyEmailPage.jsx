@@ -44,9 +44,9 @@ const VerifyEmailPage = () => {
     }, [token, navigate]);
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-background">
-            <div className="p-8 bg-card rounded-lg shadow-lg max-w-md w-full text-center border border-border">
-                <h1 className="text-2xl font-bold mb-4 text-primary">Email Verification</h1>
+        <div className="flex flex-col items-center justify-center min-h-screen bg-background px-4">
+            <div className="card-elevated p-8 max-w-md w-full text-center">
+                <h1 className="text-2xl font-bold mb-4 text-foreground">Email Verification</h1>
 
                 {status === 'verifying' && (
                     <div className="flex flex-col items-center">
@@ -56,7 +56,7 @@ const VerifyEmailPage = () => {
                 )}
 
                 {status === 'success' && (
-                    <div className="text-green-600">
+                    <div className="text-success-text">
                         <svg className="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
                         </svg>
@@ -66,7 +66,7 @@ const VerifyEmailPage = () => {
                 )}
 
                 {status === 'error' && (
-                    <div className="text-destructive">
+                    <div className="text-danger-text">
                         <svg className="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>

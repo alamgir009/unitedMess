@@ -29,29 +29,7 @@ const FoodGalleryPage = () => {
     const handleClose = useCallback(() => setSelectedFood(null), []);
 
     return (
-        <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden isolate">
-
-            <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-                <div
-                    className="absolute -top-20 -left-16 w-[300px] h-[300px] rounded-full sm:w-[580px] sm:h-[580px] sm:-top-40 sm:-left-32"
-                    style={{
-                        background: 'var(--blob-1)',
-                        opacity: 0.2,
-                        filter: 'blur(60px)',
-                        transform: 'translate3d(0,0,0)',
-                    }}
-                />
-                <div
-                    className="absolute top-[30%] -right-16 w-[320px] h-[320px] rounded-full sm:w-[640px] sm:h-[640px] sm:-right-48"
-                    style={{
-                        background: 'var(--blob-2)',
-                        opacity: 0.15,
-                        filter: 'blur(80px)',
-                        transform: 'translate3d(0,0,0)',
-                    }}
-                />
-            </div>
-
+        <div className="relative min-h-screen bg-background text-foreground overflow-x-hidden">
             <div className="relative z-10">
                 <Hero
                     totalCount={FOODS.length}

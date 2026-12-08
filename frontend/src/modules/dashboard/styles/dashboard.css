@@ -40,7 +40,7 @@
 .dashboard .dashboard-member-table :is(th, td) { font-size: 13px; }
 .dashboard .dashboard-member-table [class*="text-[10px]"], .dashboard .dashboard-member-table [class*="text-[11px]"] { font-size: 12px; }
 .dashboard .dashboard-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; margin-top: 16px; padding: 8px; border: 1px solid var(--border-muted); border-radius: 12px; background: var(--bg-subtle); }
-.dashboard .dashboard-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 100%; aspect-ratio: 1; align-self: start; min-width: 0; min-height: 0; padding: 1px 2px; border: 1px solid var(--border-default); border-radius: 8px; background: hsl(var(--card)); color: var(--text-primary); box-shadow: var(--control-top-highlight), var(--control-raised-shadow); cursor: pointer; user-select: none; transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
+.dashboard .dashboard-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 100%; aspect-ratio: 1; align-self: start; min-width: 0; min-height: 0; padding: 1px 2px; border: 1px solid var(--border-default); border-radius: 8px; background: hsl(var(--card)); color: var(--text-primary); box-shadow: var(--elevation-1); cursor: pointer; user-select: none; transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
 .dashboard .dashboard-day-weekday { font-size: 10px; font-weight: 600; line-height: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); }
 .dashboard .dashboard-day-date { font-size: 18px; font-weight: 600; line-height: 20px; font-variant-numeric: tabular-nums; }
 .dashboard .dashboard-day-marker { display: flex; align-items: center; justify-content: center; height: 12px; flex-shrink: 0; font-size: 10px; font-weight: 600; line-height: 12px; }
@@ -52,9 +52,9 @@
 .dashboard .dashboard-day[aria-current="date"] { background: var(--brand-subtle); border-color: var(--brand-hover); color: var(--brand-hover); }
 .dashboard .dashboard-day[aria-current="date"] .dashboard-day-weekday { color: var(--brand-hover); }
 @media (hover: hover) {
-    .dashboard .dashboard-day:hover { border-color: var(--brand-hover); transform: translateY(-1px); }
+    .dashboard .dashboard-day:hover { border-color: var(--brand-hover); background: var(--bg-surface-hover); }
 }
-.dashboard .dashboard-day:active { transform: translateY(0); box-shadow: var(--control-top-highlight), var(--shadow-xs); }
+.dashboard .dashboard-day:active { box-shadow: none; }
 .dashboard :is(.animate-fade-in, .animate-fade-in-up) { animation: none; }
 .dashboard :is(button, a):focus-visible { outline: 2px solid var(--brand-hover); outline-offset: 3px; }
 .dashboard .dashboard-day:focus-visible { outline: 2px solid var(--brand-hover); outline-offset: 3px; }

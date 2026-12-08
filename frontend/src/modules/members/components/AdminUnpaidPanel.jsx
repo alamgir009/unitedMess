@@ -120,7 +120,7 @@ const OverduePill = React.memo(({ invoice }) => {
             'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-widest border',
             waivedFully
                 ? 'bg-muted text-muted-foreground border-border'
-                : 'bg-danger-bg text-danger-text border-danger-border animate-pulse'
+                : 'bg-danger-bg text-danger-text border-danger-border'
         )}>
             <AlertTriangle size={9} />
             {waivedFully ? 'Waived' : 'Overdue'}
@@ -177,7 +177,7 @@ const ResolveModal = React.memo(({ invoice, onClose, onResolve, isSaving }) => {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay" onClick={onClose}>
-            <div className="w-full max-w-md bg-card rounded-3xl shadow-2xl border border-border overflow-hidden" onClick={e => e.stopPropagation()}>
+            <div className="w-full max-w-md bg-card rounded-2xl shadow-xl border border-border overflow-hidden" onClick={e => e.stopPropagation()}>
                 <div className="px-6 py-5 border-b border-border bg-muted dark:bg-muted/40">
                     <div className="flex items-center gap-3">
                         <div className={cn(
@@ -703,7 +703,7 @@ const AdminUnpaidPanel = React.memo(() => {
             )}
 
             {/* Table Card */}
-            <div className="w-full bg-card md:rounded-3xl border-y md:border border-border md:shadow-sm overflow-hidden">
+            <div className="w-full bg-card md:rounded-2xl border-y md:border border-border md:shadow-sm overflow-hidden">
                 {/* Desktop Header */}
                 <div className="hidden md:grid grid-cols-12 gap-3 items-center px-6 py-3.5 bg-muted/40 border-b border-border">
                     <div className="col-span-3 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Invoice</div>

@@ -73,12 +73,20 @@ const RecordDeleteDialog = ({
       isStacked={isStacked}
       error={error}
       itemSummary={(record || rangeLabel) && (
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-xl bg-[var(--bg-surface)] px-3.5 py-3">
+        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-3">
           <div className="min-w-0 flex-1">
-            <p className="break-words text-sm font-semibold text-foreground">{recordLabel}</p>
-            {detail && <p className="mt-1 break-words text-xs leading-relaxed text-[var(--text-secondary)]">{detail}</p>}
+            <p className="break-words text-sm font-semibold leading-snug text-foreground">{recordLabel}</p>
+            {detail && (
+              <p className="mt-0.5 break-words text-xs leading-relaxed text-[var(--text-secondary)]">
+                {detail}
+              </p>
+            )}
           </div>
-          {amount && <p className="text-sm font-semibold tabular-nums text-foreground">{amount}</p>}
+          {amount && (
+            <span className="shrink-0 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2.5 py-1 text-sm font-semibold tabular-nums text-foreground">
+              {amount}
+            </span>
+          )}
         </div>
       )}
     />

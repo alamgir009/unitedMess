@@ -1088,7 +1088,6 @@ const AdminDashboard = memo(function AdminDashboard() {
                     <section
                         aria-labelledby="dining-vote-heading"
                         className={cn(PANEL_CLS, 'dashboard-vote flex flex-col min-[768px]:col-span-1 min-[1280px]:col-span-4 p-4')}
-                        style={{ animationDelay: '0.05s' }}
                     >
                         <CardHead
                             id="dining-vote-heading"
@@ -1230,7 +1229,6 @@ const AdminDashboard = memo(function AdminDashboard() {
                     <section
                         aria-labelledby="market-schedule-heading"
                         className={cn(PANEL_CLS, 'dashboard-duty flex flex-col min-[768px]:col-span-1 min-[1280px]:col-span-4 p-4')}
-                        style={{ animationDelay: '0.1s' }}
                     >
                         <CardHead
                             icon={CalendarDays}
@@ -1374,7 +1372,6 @@ const AdminDashboard = memo(function AdminDashboard() {
                     <section
                         aria-label="Quick links and guide"
                         className={cn(PANEL_CLS, 'dashboard-links dashboard-panel p-5')}
-                        style={{ animationDelay: '0.15s' }}
                     >
                         <div className="grid grid-cols-1 md:grid-cols-2">
                             {/* Quick links */}

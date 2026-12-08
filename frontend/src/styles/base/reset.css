@@ -1,0 +1,223 @@
+/* =============================================================================
+   BASE RESET, TYPOGRAPHY & ACCESSIBILITY DEFAULTS
+   ============================================================================= */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    font-feature-settings: 'cv11', 'ss01';
+    font-size: var(--fs-body);
+    line-height: var(--leading-normal);
+  }
+
+  /* ─── Typography Scale ─────────────────────────────────────────────────── */
+  .text-display,
+  .type-display {
+    font-family: var(--font-heading);
+    font-size: var(--fs-display);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  h1, .text-h1, .type-h1 {
+    font-family: var(--font-heading);
+    font-size: var(--fs-h1);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .dashboard-header h1 {
+    font-family: var(--font-heading);
+    font-size: var(--fs-h2);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  h2, .text-h2, .type-h2 {
+    font-family: var(--font-heading);
+    font-size: var(--fs-h2);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  h3, .text-h3, .type-h3 {
+    font-family: var(--font-heading);
+    font-size: var(--fs-h3);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-snug);
+  }
+
+  h4, .text-h4, .type-h4 {
+    font-family: var(--font-heading);
+    font-size: var(--fs-h4);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-snug);
+  }
+
+  h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-normal);
+  }
+
+  .text-body-lg { font-size: var(--fs-body-lg); line-height: var(--leading-relaxed); }
+  .text-body    { font-size: var(--fs-body); line-height: var(--leading-normal); }
+  .text-label   { font-size: var(--fs-label); color: var(--text-secondary); }
+  .text-caption { font-size: var(--fs-caption); color: var(--text-tertiary); }
+
+  .text-overline {
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+
+  p {
+    line-height: var(--leading-relaxed);
+  }
+
+  .prose-measure {
+    max-width: 68ch;
+  }
+
+  /* ─── Numeric & Tabular Alignment ──────────────────────────────────────── */
+  .tabular-nums,
+  .text-numeric,
+  .financial-value {
+    font-family: var(--font-numeric);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum' 1, 'lnum' 1, 'ss01' 1;
+  }
+
+  .financial-value {
+    text-align: right;
+  }
+
+  .financial-positive { color: var(--profit-text); }
+  .financial-negative { color: var(--loss-text); }
+  .financial-neutral  { color: var(--neutral-text); }
+
+  code, .text-mono {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--bg-muted);
+    padding: 1px 6px;
+    border-radius: var(--radius-xs);
+    color: var(--text-link);
+  }
+
+  /* ─── Links & Focus Rings ──────────────────────────────────────────────── */
+  :where(a) {
+    color: var(--text-link);
+    text-decoration: none;
+    text-underline-offset: 3px;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  :where(a:hover) {
+    color: var(--brand-active);
+  }
+
+  :focus-visible,
+  .peer:focus-visible ~ .control-focus-indicator,
+  .control-focus-indicator:is(:has(> input:focus-visible)) {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* ─── Skip Navigation ──────────────────────────────────────────────────── */
+  .skip-nav {
+    position: absolute;
+    top: -100%;
+    left: var(--space-4);
+    z-index: var(--z-tooltip);
+    padding: var(--space-2) var(--space-4);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-label);
+    font-weight: var(--weight-semibold);
+    box-shadow: var(--shadow-md);
+    transition: top var(--duration-fast) var(--ease-out);
+  }
+
+  .skip-nav:focus {
+    top: var(--space-2);
+  }
+
+  /* ─── Media ────────────────────────────────────────────────────────────── */
+  img, video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* ─── Browser Chrome Alignment (Scrollbar, Selection, Caret) ────────────── */
+  * {
+    caret-color: var(--brand);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--text-tertiary) 35%, transparent);
+    border-radius: var(--radius-full);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--text-tertiary) 55%, transparent);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 22%, transparent);
+    color: var(--text-primary);
+  }
+
+  /* ─── High Contrast & Forced Colors ────────────────────────────────────── */
+  @media (prefers-contrast: high) {
+    :root,
+    html.light {
+      --border-default: hsl(215 20% 35%);
+      --border-strong: hsl(222 47% 11%);
+    }
+    html.dark {
+      --border-default: hsl(215 18% 70%);
+      --border-strong: hsl(214 32% 95%);
+    }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+  }
+}

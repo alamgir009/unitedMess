@@ -34,7 +34,7 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="surface-raised mt-auto" role="contentinfo">
+    <footer className="surface-raised border-t border-border mt-auto" role="contentinfo">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="py-12 md:py-16">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12">
@@ -51,7 +51,7 @@ const Footer = () => {
                   className="w-8 h-8 object-contain shrink-0"
                 />
                 <span className="font-bold text-base tracking-tight text-foreground">
-                  United<span className="text-gradient">Mess</span>
+                  United<span className="text-[var(--brand)]">Mess</span>
                 </span>
               </Link>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">

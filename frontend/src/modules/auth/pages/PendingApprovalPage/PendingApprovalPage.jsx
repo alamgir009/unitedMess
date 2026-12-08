@@ -19,36 +19,30 @@ const PendingApprovalPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-background flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-            {/* Background Decorations */}
-            <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden opacity-20">
-                <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] bg-primary/20 blur-[120px] rounded-full" />
-                <div className="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full" />
-            </div>
-
+        <div className="min-h-screen bg-background flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative">
             <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
                 <div className="flex flex-col items-center mb-8">
                     <motion.div
-                        initial={{ scale: 0.5, opacity: 0 }}
+                        initial={{ scale: 0.92, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
-                        transition={{ duration: 0.5 }}
+                        transition={{ duration: 0.25 }}
                     >
                         <img 
                             src="/assets/icons/unitedmess-icon-1024.png" 
                             alt="UnitedMess Logo" 
-                            className="h-16 w-auto border-2 border-primary/20 shadow-xl rounded-2xl bg-card mb-4" 
+                            className="h-14 w-14 border border-border shadow-sm rounded-xl bg-card mb-4" 
                         />
                     </motion.div>
                 </div>
 
                 <motion.div
-                    initial={{ y: 20, opacity: 0 }}
+                    initial={{ y: 12, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
-                    className="bg-card/50 backdrop-blur-xl border border-border/50 py-10 px-6 shadow-2xl rounded-3xl text-center sm:px-10"
+                    className="card-elevated py-10 px-6 text-center sm:px-10"
                 >
-                    <div className="mb-6 relative">
-                        <div className="mx-auto w-20 h-20 bg-amber-500/10 rounded-full flex items-center justify-center">
-                            <Clock className="h-10 w-10 text-amber-500 animate-pulse" />
+                    <div className="mb-6">
+                        <div className="mx-auto w-16 h-16 bg-warning-bg border border-warning-border rounded-xl flex items-center justify-center">
+                            <Clock className="h-8 w-8 text-warning-text" />
                         </div>
                     </div>
 

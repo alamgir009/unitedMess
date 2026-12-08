@@ -1,0 +1,190 @@
+/* =============================================================================
+   UNITEDMESS DESIGN SYSTEM — PRIMITIVE & SCALE TOKENS
+   4px sub-grid / 8px primary rhythm · Modular fluid typography (ratio ~1.22)
+   Fluid interpolation: V(w) = Vmin + (Vmax - Vmin) * (w - 320) / (1280 - 320)
+   ============================================================================= */
+
+:root {
+  /* ─── Typography Families ───────────────────────────────────────────────── */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-numeric: var(--font-sans);
+  --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Monaco, Consolas, monospace;
+
+  /* ─── Font Weights ──────────────────────────────────────────────────────── */
+  --weight-regular: 400;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Dark-mode optical tracking adjustment (0 in light, +0.01em in dark) */
+  --tracking-optical-shift: 0em;
+
+  /* ─── Modular Fluid Typography Scale (320px → 1280px) ──────────────────── */
+  --fs-caption:   0.75rem;                                              /* 12px floor (WCAG readable) */
+  --fs-label:     clamp(0.8125rem, 0.7917rem + 0.1042vw, 0.875rem);     /* 13px → 14px */
+  --fs-body-sm:   clamp(0.8125rem, 0.7917rem + 0.1042vw, 0.875rem);     /* 13px → 14px */
+  --fs-body:      clamp(0.9375rem, 0.9167rem + 0.1042vw, 1rem);         /* 15px → 16px */
+  --fs-body-lg:   clamp(1rem,      0.9583rem + 0.2083vw, 1.125rem);     /* 16px → 18px */
+  --fs-h4:        clamp(1.0625rem, 1rem      + 0.3125vw, 1.25rem);      /* 17px → 20px */
+  --fs-h3:        clamp(1.1875rem, 1.0833rem + 0.5208vw, 1.5rem);       /* 19px → 24px */
+  --fs-h2:        clamp(1.375rem,  1.2083rem + 0.8333vw, 1.875rem);     /* 22px → 30px */
+  --fs-h1:        clamp(1.625rem,  1.3333rem + 1.4583vw, 2.5rem);       /* 26px → 40px */
+  --fs-display:   clamp(2rem,      1.5833rem + 2.0833vw, 3.25rem);      /* 32px → 52px */
+
+  --fs-numeric-lg: clamp(1.75rem,  1.5rem    + 1.25vw,   2.5rem);       /* 28px → 40px */
+  --fs-numeric-md: clamp(1.125rem, 1.0417rem + 0.4167vw, 1.375rem);     /* 18px → 22px */
+
+  /* Compatibility aliases consumed across components & utilities */
+  --text-caption: var(--fs-caption);
+  --text-label: var(--fs-label);
+  --text-body: var(--fs-body);
+  --text-body-lg: var(--fs-body-lg);
+  --text-h4: var(--fs-h4);
+  --text-h3: var(--fs-h3);
+  --text-h2: var(--fs-h2);
+  --text-h1: var(--fs-h1);
+  --text-display: var(--fs-display);
+
+  /* Invoice header fluid scale */
+  --um-fs-brand: clamp(1rem, 0.9583rem + 0.2083vw, 1.125rem);
+  --um-fs-meta: clamp(0.8125rem, 0.7917rem + 0.1042vw, 0.875rem);
+  --um-fs-caption: 0.75rem;
+
+  /* ─── Line Heights ──────────────────────────────────────────────────────── */
+  --leading-tight: 1.18;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+
+  /* ─── Tracking ──────────────────────────────────────────────────────────── */
+  --tracking-tight: calc(-0.02em + var(--tracking-optical-shift));
+  --tracking-snug: calc(-0.01em + var(--tracking-optical-shift));
+  --tracking-normal: calc(0em + var(--tracking-optical-shift));
+  --tracking-wide: 0.02em;
+  --tracking-wider: 0.06em;
+
+  /* ─── 4px Sub-Grid / 8px Primary Rhythm Spacing Scale ─────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Fluid layout rhythm (320px → 1280px) */
+  --um-space-1: clamp(4px,  0.15vw + 3.4px, 6px);
+  --um-space-2: clamp(8px,  0.2vw  + 7.2px, 10px);
+  --um-space-3: clamp(12px, 0.4vw  + 10.7px, 16px);
+  --um-space-4: clamp(16px, 1.25vw + 12px, 28px);
+  --um-space-5: clamp(16px, 0.8vw  + 13.4px, 24px);
+  --container-px: clamp(16px, 2.5vw + 8px, 32px);
+  --section-py: clamp(32px, 4vw + 16px, 72px);
+
+  /* ─── Disciplined Radius Scale (No oversized radii) ──────────────────────── */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-surface: 14px;
+  --radius-segmented: 10px;
+  --radius-full: 9999px;
+
+  /* Button radii mapped to shared scale */
+  --btn-radius-sm: var(--radius-sm);
+  --btn-radius-md: var(--radius-md);
+  --btn-radius-lg: var(--radius-lg);
+  --btn-radius-xl: var(--radius-lg);
+
+  /* ─── Z-Index Scale ─────────────────────────────────────────────────────── */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* ─── Motion Tokens (transform / opacity only, low-end friendly) ─────────── */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 260ms;
+  --ease-default: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ─── Component Dimensions & Interactive Targets ────────────────────────── */
+  --touch-target-min: 44px;
+  --input-height-sm: 36px;
+  --input-height-md: 44px;
+  --input-height-lg: 48px;
+  --btn-height-sm: 36px;
+  --btn-height-md: 44px;
+  --btn-height-lg: 48px;
+  --btn-height-xl: 52px;
+
+  --control-height-sm: clamp(36px, 3.5vw, 40px);
+  --control-height-md: 44px;
+  --control-height-lg: 48px;
+  --control-border-width: 1px;
+  --control-padding-sm: 6px 10px;
+  --control-padding-md: 10px 14px;
+  --control-padding-lg: 12px 16px;
+  --control-padding: var(--control-padding-md);
+  --control-font-size: var(--fs-body);
+  --control-font-size-sm: var(--fs-body-sm);
+  --control-font-size-lg: var(--fs-body-lg);
+
+  /* Checkbox & selection toolbar tokens */
+  --checkbox-size-sm: 18px;
+  --checkbox-size-md: 20px;
+  --checkbox-icon-sm: 12px;
+  --checkbox-icon-md: 14px;
+  --checkbox-border-width: 1.5px;
+  --checkbox-radius: var(--radius-xs);
+  --checkbox-gap-sm: var(--space-2);
+  --checkbox-gap-md: var(--space-3);
+
+  --selection-bar-min-height: var(--touch-target-min);
+  --selection-bar-padding-x: var(--space-4);
+  --selection-bar-padding-y: var(--space-1);
+  --selection-bar-gap: var(--space-3);
+  --selection-bar-radius: var(--radius-lg);
+
+  /* Shell layout dimensions */
+  --sidebar-width: 256px;
+  --sidebar-width-collapsed: 64px;
+  --navbar-height: 64px;
+  --content-max-width: 1280px;
+
+  /* Focus ring contract */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* Form & modal layout */
+  --field-gap: clamp(12px, 1.5vw, 16px);
+  --form-gap: clamp(16px, 2vw, 24px);
+  --label-gap: 6px;
+  --modal-width: 520px;
+  --modal-padding: clamp(16px, 2.5vw, 24px);
+
+  /* Brand marks (third-party UPI/NPCI vector colors) */
+  --payment-mark-green: #008b43;
+  --upi-mark-orange: #e97208;
+  --npci-mark-orange: #f47921;
+  --media-caption-scrim: linear-gradient(to top, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.36) 50%, transparent 100%);
+}
+
+html.dark {
+  --tracking-optical-shift: 0.01em;
+}

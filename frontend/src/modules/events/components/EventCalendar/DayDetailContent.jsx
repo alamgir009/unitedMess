@@ -39,7 +39,7 @@ const VOTE_VALUE_BADGE_COLORS = {
   off: 'bg-[var(--bg-muted)] text-[var(--text-secondary)]',
 };
 
-const ROW_HEIGHT = 44;
+const ROW_HEIGHT = 54;
 const OVERSCAN = 4;
 
 const DayDetailContent = ({ entries = [], category, totalMealsCount = 0, scheduleData = null, onEntryClick, onScheduleDelete, selection }) => {
@@ -170,7 +170,10 @@ const DayDetailContent = ({ entries = [], category, totalMealsCount = 0, schedul
         </div>
       )}
       <div style={{ height: totalHeight, position: 'relative' }}>
-        <div style={{ position: 'absolute', top: startIdx * ROW_HEIGHT, left: 0, right: 0 }}>
+        <div
+          className={cn('flex flex-col', isSelecting && 'gap-1.5 px-0.5')}
+          style={{ position: 'absolute', top: startIdx * ROW_HEIGHT, left: 0, right: 0 }}
+        >
           {visibleRows.map((entry, i) => {
             const idx = startIdx + i;
             const isUnpopulated = entry.user && typeof entry.user === 'string';
@@ -188,7 +191,7 @@ const DayDetailContent = ({ entries = [], category, totalMealsCount = 0, schedul
               return (
                 <div
                   key={entry._id || idx}
-                  className="flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-2 rounded-lg transition-all duration-100 hover:bg-[var(--bg-muted)] hover:shadow-xs"
+                  className="flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-2 rounded-lg transition-colors duration-100 hover:bg-[var(--bg-muted)]"
                   style={{ height: ROW_HEIGHT }}
                 >
                   <Avatar src={avatarSrc} name={name} size="sm" className="shrink-0" />
@@ -251,14 +254,23 @@ const DayDetailContent = ({ entries = [], category, totalMealsCount = 0, schedul
                 aria-pressed={selection ? isSelected : undefined}
                 aria-describedby={isInteractive && descriptionIds ? descriptionIds : undefined}
                 className={cn(
-                  'flex w-full items-center gap-3 px-3 text-left rounded-lg transition-colors duration-100',
-                  category === 'markets' ? 'py-1.5' : 'py-2',
-                  isInteractive && 'cursor-pointer hover:bg-[var(--bg-muted)]',
-                  isSelected && 'bg-[var(--accent-subtle)] [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0 focus-visible:outline-offset-2',
-                  isFailed && 'bg-[var(--danger-bg)]/40',
-                  isRefundEntry && !isFailed && 'bg-violet-500/[0.03]',
+                  'flex w-full items-center gap-3 px-3 text-left rounded-[var(--radius-md)] border transition-colors duration-[var(--duration-fast)]',
+                  selection
+                    ? 'h-12'
+                    : category === 'markets' ? 'py-1.5 border-transparent' : 'py-2 border-transparent',
+                  isInteractive && 'cursor-pointer',
+                  isSelected
+                    ? 'bg-[var(--tint-bg)] border-[var(--tint-border)]'
+                    : selection
+                      ? 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] hover:bg-[var(--bg-raised)] hover:border-[var(--border-strong)]'
+                      : isInteractive
+                        ? 'hover:bg-[var(--bg-muted)]'
+                        : '',
+                  isInteractive && 'focus-visible:[outline:var(--focus-width)_solid_var(--focus)] focus-visible:outline-offset-1',
+                  !isSelected && isFailed && 'bg-[var(--danger-bg)]/40',
+                  !isSelected && isRefundEntry && !isFailed && 'bg-violet-500/[0.03]',
                 )}
-                style={{ height: ROW_HEIGHT }}
+                style={selection ? undefined : { height: ROW_HEIGHT }}
               >
                 {selection && (
                   <span aria-hidden="true" className={cn(

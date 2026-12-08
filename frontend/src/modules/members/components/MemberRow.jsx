@@ -156,21 +156,23 @@ const MemberRow = React.memo(({ user, index, isLast, isAdmin }) => {
             {/* ── Collapsible invoice panel ── */}
             <div
                 className={[
-                    'overflow-hidden transition-opacity duration-300',
-                    isExpanded ? 'opacity-100' : 'max-h-0 opacity-0',
+                    'grid transition-[grid-template-rows,opacity] duration-200',
+                    isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
                 ].join(' ')}
                 aria-hidden={!isExpanded}
             >
-                <div
-                    className={[
-                        'px-5 pt-4 pb-6 md:px-8 md:py-6',
-                        'bg-muted/30',
-                        'border border-t-0 border-border',
-                        'rounded-b-2xl md:rounded-b-none',
-                        isLast ? 'md:rounded-b-[1.5rem]' : '',
-                    ].join(' ')}
-                >
-                    {isExpanded && <MemberInvoiceDetails user={user} />}
+                <div className="overflow-hidden">
+                    <div
+                        className={[
+                            'px-5 pt-4 pb-6 md:px-8 md:py-6',
+                            'bg-muted/40',
+                            'border border-t-0 border-border',
+                            'rounded-b-xl md:rounded-b-none',
+                            isLast ? 'md:rounded-b-xl' : '',
+                        ].join(' ')}
+                    >
+                        {isExpanded && <MemberInvoiceDetails user={user} />}
+                    </div>
                 </div>
             </div>
         </div>

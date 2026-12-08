@@ -121,13 +121,13 @@ export const RecordRowShell = React.memo(React.forwardRef(({
     <div
         ref={ref}
         className={cn(
-            'group relative flex items-center gap-3 px-3.5 py-3 rounded-[var(--radius-lg)] bg-card text-card-foreground border',
-            '[box-shadow:var(--elevation-1)] hover:bg-[var(--bg-raised)]',
+            'group relative flex items-center gap-3 px-3.5 py-3 rounded-[var(--radius-lg)] text-card-foreground border',
+            '[box-shadow:var(--elevation-1)]',
             'transition-[box-shadow,border-color,background-color] duration-[var(--duration-fast)] ease-out motion-reduce:transition-none',
             'overflow-hidden min-w-0 contain-content',
             selected
-                ? 'border-[var(--brand)] [outline:var(--focus-width)_solid_var(--focus)] outline-offset-0'
-                : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]',
+                ? 'bg-[var(--tint-bg)] border-[var(--tint-border)]'
+                : 'bg-card border-[var(--border-subtle)] hover:bg-[var(--bg-raised)] hover:border-[var(--border-strong)]',
             className,
         )}
     >

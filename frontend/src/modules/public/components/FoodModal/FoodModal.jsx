@@ -47,7 +47,7 @@ const FoodModal = memo(({ food, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 p-2 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white z-10"
+            className="absolute top-3 right-3 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-black/75 hover:bg-black/90 text-white border border-white/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white z-10"
             aria-label="Close dialog"
           >
             <HiOutlineXMark className="w-4 h-4" />

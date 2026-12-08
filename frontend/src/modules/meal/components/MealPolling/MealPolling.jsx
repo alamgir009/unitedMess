@@ -23,13 +23,13 @@ const POLL_OPTIONS = [
         label: 'Both',
         icon: HiOutlineSparkles,
         description: 'Full-day meals',
-        gradientClass: 'bg-gradient-to-br from-violet-500/15 to-pink-500/15',
+        activeSurface: 'bg-tint border-tint-border',
         accent: {
-            text: 'text-violet-600 dark:text-violet-400',
-            bg: 'bg-violet-500/10',
-            ring: 'ring-violet-500/30',
-            border: 'border-violet-500/25',
-            fill: 'bg-violet-500',
+            text: 'text-tint-text',
+            bg: 'bg-tint',
+            ring: 'ring-primary/40',
+            border: 'border-tint-border',
+            fill: 'bg-primary',
         },
     },
     {
@@ -37,13 +37,13 @@ const POLL_OPTIONS = [
         label: 'Day',
         icon: HiOutlineSun,
         description: 'Lunch only',
-        gradientClass: 'bg-gradient-to-br from-amber-400/15 to-rose-500/15',
+        activeSurface: 'bg-[var(--slot-day-bg)] border-[var(--slot-day-border)]',
         accent: {
-            text: 'text-amber-600 dark:text-amber-400',
-            bg: 'bg-amber-500/10',
-            ring: 'ring-amber-500/30',
-            border: 'border-amber-500/25',
-            fill: 'bg-amber-500',
+            text: 'text-[var(--slot-day-text)]',
+            bg: 'bg-[var(--slot-day-bg)]',
+            ring: 'ring-warning/40',
+            border: 'border-[var(--slot-day-border)]',
+            fill: 'bg-[var(--slot-day-text)]',
         },
     },
     {
@@ -51,13 +51,13 @@ const POLL_OPTIONS = [
         label: 'Night',
         icon: HiOutlineMoon,
         description: 'Dinner only',
-        gradientClass: 'bg-gradient-to-br from-indigo-500/15 to-cyan-500/15',
+        activeSurface: 'bg-[var(--slot-night-bg)] border-[var(--slot-night-border)]',
         accent: {
-            text: 'text-indigo-600 dark:text-indigo-400',
-            bg: 'bg-indigo-500/10',
-            ring: 'ring-indigo-500/30',
-            border: 'border-indigo-500/25',
-            fill: 'bg-indigo-500',
+            text: 'text-[var(--slot-night-text)]',
+            bg: 'bg-[var(--slot-night-bg)]',
+            ring: 'ring-info/40',
+            border: 'border-[var(--slot-night-border)]',
+            fill: 'bg-[var(--slot-night-text)]',
         },
     },
     {
@@ -65,13 +65,13 @@ const POLL_OPTIONS = [
         label: 'Off',
         icon: HiOutlineNoSymbol,
         description: 'No meals today',
-        gradientClass: 'bg-gradient-to-br from-slate-400/15 to-zinc-600/15',
+        activeSurface: 'bg-[var(--slot-off-bg)] border-[var(--slot-off-border)]',
         accent: {
-            text: 'text-slate-600 dark:text-slate-400',
-            bg: 'bg-slate-500/10',
-            ring: 'ring-slate-500/30',
-            border: 'border-slate-500/25',
-            fill: 'bg-slate-500',
+            text: 'text-[var(--slot-off-text)]',
+            bg: 'bg-[var(--slot-off-bg)]',
+            ring: 'ring-[var(--slot-off-border)]',
+            border: 'border-[var(--slot-off-border)]',
+            fill: 'bg-[var(--slot-off)]',
         },
     },
 ];
@@ -299,24 +299,14 @@ const MealPolling = ({ selectedDate = new Date().toISOString() }) => {
                                 aria-label={`Vote for ${option.label}`}
                                 className={cn(
                                     'group relative overflow-hidden rounded-xl border p-3.5 text-left',
-                                    'transition-all duration-150',
+                                    'transition-colors duration-150',
                                     'min-h-[130px] sm:min-h-[140px] sm:p-4',
-                                    'hover:scale-[1.01] active:scale-[0.98]',
                                     isActive
-                                        ? `border-transparent bg-card ring-1 ${option.accent.ring}`
-                                        : 'border-border/50 bg-muted/20 hover:bg-muted/30 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]',
+                                        ? option.activeSurface
+                                        : 'border-border bg-surface hover:bg-surface-hover',
                                     disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
                                 )}
                             >
-                                {/* gradient overlay */}
-                                <div
-                                    className={cn(
-                                        'pointer-events-none absolute inset-0 transition-opacity duration-150',
-                                        option.gradientClass,
-                                        isActive ? 'opacity-100' : 'opacity-0'
-                                    )}
-                                />
-
                                 <div className="relative z-10 flex h-full flex-col justify-between gap-3">
                                     <div className="flex items-start justify-between gap-2">
                                         <div className="flex items-center gap-2.5">
@@ -324,13 +314,13 @@ const MealPolling = ({ selectedDate = new Date().toISOString() }) => {
                                                 className={cn(
                                                     'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
                                                     'transition-colors duration-150',
-                                                    isActive ? option.accent.bg : 'bg-muted/50 dark:bg-white/10'
+                                                    isActive ? option.accent.bg : 'bg-muted'
                                                 )}
                                             >
                                                 <Icon
                                                     className={cn(
                                                         'h-4 w-4 sm:h-5 sm:w-5',
-                                                        isActive ? option.accent.text : 'text-foreground/65'
+                                                        isActive ? option.accent.text : 'text-[var(--text-secondary)]'
                                                     )}
                                                 />
                                             </div>
@@ -365,7 +355,7 @@ const MealPolling = ({ selectedDate = new Date().toISOString() }) => {
                                             <span className="tabular-nums text-foreground/60">{count}v</span>
                                         </div>
 
-                                        <div className="h-1 w-full overflow-hidden rounded-full bg-muted/40 dark:bg-white/10">
+                                        <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
                                             <div
                                                 className="h-full rounded-full transition-all duration-500 ease-out"
                                                 style={{
@@ -376,7 +366,7 @@ const MealPolling = ({ selectedDate = new Date().toISOString() }) => {
                                                 <div
                                                     className={cn(
                                                         'h-full rounded-full',
-                                                        isActive ? option.accent.fill : 'bg-foreground/30'
+                                                        isActive ? option.accent.fill : 'bg-[var(--border-strong)]'
                                                     )}
                                                     style={{ width: '100%' }}
                                                 />
@@ -390,9 +380,9 @@ const MealPolling = ({ selectedDate = new Date().toISOString() }) => {
                 </div>
 
                 {/* STANDINGS SECTION */}
-                <div className="relative mt-5 overflow-hidden rounded-xl border border-border/40 bg-muted/20 p-0.5 dark:border-white/10 dark:bg-card/80 sm:mt-6">
+                <div className="relative mt-5 overflow-hidden rounded-xl border border-border bg-surface p-0.5 sm:mt-6">
                     <div className="overflow-hidden rounded-lg bg-transparent p-3.5 sm:p-4">
-                        <div className="mb-3 flex items-center justify-between border-b border-border/40 pb-2.5 dark:border-white/10">
+                        <div className="mb-3 flex items-center justify-between border-b border-border pb-2.5">
                             <div className="flex items-center gap-2">
                                 <HiOutlineUserGroup className="h-3.5 w-3.5 text-muted-foreground" />
                                 <h4 className="text-[10px] font-bold uppercase tracking-[0.18em] text-foreground">
@@ -414,7 +404,7 @@ const MealPolling = ({ selectedDate = new Date().toISOString() }) => {
                                 return (
                                     <div
                                         key={option.id}
-                                        className="flex flex-col gap-2.5 rounded-xl border border-border/30 bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.04] dark:bg-white/[0.03]"
+                                        className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between"
                                     >
                                         <div className="flex items-center gap-2.5">
                                             <div

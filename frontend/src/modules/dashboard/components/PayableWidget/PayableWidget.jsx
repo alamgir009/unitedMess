@@ -72,7 +72,7 @@ const PayableWidget = ({
     const allCleared = !hasPendingRefund && !hasOutstanding && mealPaid && gasPaid;
 
     return (
-        <div className="rounded-2xl relative overflow-hidden shadow-sm bg-card border border-border/50 flex flex-col justify-between animate-fade-up" style={{ animationDelay: '0.1s' }}>
+        <div className="rounded-2xl relative overflow-hidden shadow-sm bg-card border border-border flex flex-col justify-between animate-fade-up">
             <div className="p-4 sm:p-5 lg:p-6">
 
                 {/* ── Hero Number ── */}

@@ -508,7 +508,6 @@ const UserDashboard = memo(function UserDashboard() {
             <section
                 aria-labelledby="dining-vote-heading"
                 className={cn(CARD_CLS, 'dashboard-vote min-[700px]:col-span-2 min-[1100px]:col-span-5 min-[1100px]:row-span-2')}
-                style={{ animationDelay: '0.05s' }}
             >
                 <SectionHead
                     id="dining-vote-heading"
@@ -677,7 +676,6 @@ const UserDashboard = memo(function UserDashboard() {
             <section
                 aria-labelledby="market-schedule-heading"
                 className={cn(CARD_CLS, 'dashboard-duty min-[700px]:col-span-2 min-[1100px]:col-span-7')}
-                style={{ animationDelay: '0.1s' }}
             >
                 <SectionHead
                     id="market-schedule-heading"
@@ -827,7 +825,6 @@ const UserDashboard = memo(function UserDashboard() {
             <section
                 aria-labelledby="view-markets-heading"
                 className={cn(CARD_CLS, 'dashboard-links min-[1100px]:col-span-6')}
-                style={{ animationDelay: '0.15s' }}
             >
                 <SectionHead
                     id="view-markets-heading"
@@ -884,7 +881,6 @@ const UserDashboard = memo(function UserDashboard() {
             <section
                 aria-labelledby="how-to-use-heading"
                 className={cn(CARD_CLS, 'dashboard-guide min-[1100px]:col-span-6')}
-                style={{ animationDelay: '0.2s' }}
             >
                 <SectionHead
                     id="how-to-use-heading"

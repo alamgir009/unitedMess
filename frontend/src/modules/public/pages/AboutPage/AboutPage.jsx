@@ -43,7 +43,7 @@ Reveal.displayName = 'Reveal';
 
 const StatCard = memo(({ value, label, Icon, delay }) => (
     <Reveal delay={delay}>
-        <div className="flex flex-col items-center justify-center p-5 card-base motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1 contain-content">
+        <div className="flex flex-col items-center justify-center p-5 card-base transition-colors duration-150 contain-content">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 mb-3 shrink-0">
                 <Icon className="h-5 w-5 text-primary" />
             </div>
@@ -58,8 +58,8 @@ const TeamCard = memo(({ name, role, bio, avatar, delay }) => {
     const [imgError, setImgError] = useState(false);
     return (
         <Reveal delay={delay}>
-            <div className="group flex flex-col h-full card-base p-5 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1 contain-content">
-                <div className="w-24 h-24 rounded-full mx-auto mb-4 flex items-center justify-center bg-gradient-primary border border-border/80 shadow-sm shrink-0 text-white text-2xl font-bold overflow-hidden">
+            <div className="group flex flex-col h-full card-base p-5 transition-colors duration-150 contain-content">
+                <div className="w-24 h-24 rounded-full mx-auto mb-4 flex items-center justify-center bg-[var(--btn-primary-bg)] border border-border shadow-sm shrink-0 text-[var(--btn-primary-label)] text-2xl font-bold overflow-hidden">
                     {!imgError ? (
                         <img src={avatar} alt={name} loading="lazy" decoding="async" className="w-full h-full object-cover" onError={() => setImgError(true)} />
                     ) : (
@@ -79,7 +79,7 @@ TeamCard.displayName = 'TeamCard';
 
 const ValueCard = memo(({ Icon, title, desc, iconColor, delay }) => (
     <Reveal delay={delay}>
-        <div className="flex gap-4 card-base p-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 contain-content">
+        <div className="flex gap-4 card-base p-4 transition-colors duration-150 contain-content">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 border border-primary/20">
                 <Icon className={`h-5 w-5 ${iconColor}`} />
             </div>
@@ -163,8 +163,8 @@ const milestones = [
     },
     {
         year: '2026',
-        title: 'Premium Glass Redesign',
-        desc: 'Redesigned from the ground up for a liquid-glass fintech user interface, featuring ultra-fast sub-100ms interactions.',
+        title: 'Modern Fintech Architecture',
+        desc: 'Redesigned from the ground up with crisp layered surfaces, high-contrast typography, and sub-100ms interactions.',
         metric: '85,000+ Meals Logged',
         Icon: HiOutlineSparkles
     }
@@ -173,11 +173,6 @@ const milestones = [
 const AboutPage = () => {
     return (
         <div className="relative w-full bg-background text-foreground overflow-x-hidden flex flex-col items-center">
-
-            <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-                <div className="absolute -top-40 -left-32 w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] rounded-full opacity-20 dark:opacity-10 blur-[80px] bg-[var(--blob-1)]" />
-                <div className="absolute top-[35%] -right-32 w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] rounded-full opacity-15 dark:opacity-5 blur-[100px] bg-[var(--blob-2)]" />
-            </div>
 
             {/* ── HERO ── */}
             <section className="relative z-10 w-full max-w-[1280px] pt-6 md:pt-8 pb-8 md:pb-10 px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
@@ -191,7 +186,7 @@ const AboutPage = () => {
                     <Reveal delay={0.06}>
                         <h1 className="max-w-2xl text-display font-bold leading-[1.06] tracking-tight">
                             <span className="text-foreground">Built for</span>{' '}
-                            <span className="text-gradient">Real People</span>
+                            <span className="text-primary">Real People</span>
                         </h1>
                     </Reveal>
                     <Reveal delay={0.12}>
@@ -276,7 +271,7 @@ const AboutPage = () => {
                                             <m.Icon className="w-4 h-4 text-primary" />
                                         </div>
                                         <div className={`pl-10 md:pl-0 ${isEven ? 'md:pr-12 md:text-right md:col-start-1' : 'md:pl-12 md:col-start-2'}`}>
-                                            <div className="p-4 card-base motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 contain-content">
+                                            <div className="p-4 card-base transition-colors duration-200 contain-content">
                                                 <span className="text-caption font-bold text-primary tracking-wider uppercase">{m.year}</span>
                                                 <h3 className="text-body-lg font-bold text-foreground leading-tight">{m.title}</h3>
                                                 <p className="text-label text-muted-foreground leading-relaxed">{m.desc}</p>
@@ -299,10 +294,10 @@ const AboutPage = () => {
                     <Reveal>
                         <RiDoubleQuotesL className="w-8 h-8 text-primary/40 mx-auto mb-2 shrink-0" />
                         <blockquote className="text-body-lg md:text-h3 font-semibold text-foreground leading-relaxed italic mb-3 max-w-2xl">
-                            &quot;UnitedMess transformed how we manage our dorm. The glass UI is stunning — I show it to friends just to show off.&quot;
+                            &quot;UnitedMess transformed how we manage our dorm. Everything from daily meal polls to monthly bills is effortless and transparent.&quot;
                         </blockquote>
                         <div className="inline-flex items-center justify-center gap-3">
-                            <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold bg-gradient-primary shadow-sm shrink-0">
+                            <div className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--btn-primary-label)] text-sm font-bold bg-[var(--btn-primary-bg)] shadow-sm shrink-0">
                                 A
                             </div>
                             <div className="text-left leading-tight">
@@ -319,7 +314,6 @@ const AboutPage = () => {
                 <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
                     <Reveal className="w-full">
                         <div className="relative card-base p-6 md:p-10 overflow-hidden flex flex-col items-center">
-                            <div className="absolute top-0 inset-x-0 h-1/2 bg-foreground/5 blur-2xl rounded-t-3xl pointer-events-none" aria-hidden="true" />
                             <div className="relative z-10 flex flex-col items-center max-w-xl">
                                 <Pill>
                                     <HiOutlineSparkles className="w-3.5 h-3.5 text-primary" />
@@ -327,19 +321,19 @@ const AboutPage = () => {
                                 </Pill>
                                 <h2 className="mx-auto mt-4 max-w-xl text-h1 sm:text-display font-bold leading-[1.08] tracking-tight text-foreground">
                                     <span className="text-foreground">Ready to </span>
-                                    <span className="text-gradient">join us?</span>
+                                    <span className="text-primary">join us?</span>
                                 </h2>
                                 <p className="mx-auto mt-3 max-w-lg text-body leading-7 text-muted-foreground sm:leading-8 mb-6 sm:mb-8 text-center">
                                     Start managing your mess better today — free forever for small communities.
                                 </p>
                                 <div className="flex flex-col sm:flex-row gap-3 justify-center items-center w-full">
-                                    <Button asChild variant="primary" size="lg" className="w-full sm:w-auto motion-safe:hover:scale-[1.02] transform-gpu motion-safe:transition-all">
+                                    <Button asChild variant="primary" size="lg" className="w-full sm:w-auto">
                                         <Link to="/register">
                                             Create Free Account
                                             <HiOutlineArrowRight className="w-4 h-4" />
                                         </Link>
                                     </Button>
-                                    <Button asChild variant="ghost" size="lg" className="w-full sm:w-auto motion-safe:hover:scale-[1.02] transform-gpu motion-safe:transition-all">
+                                    <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto">
                                         <Link to="/food-gallery">
                                             Browse Food Gallery
                                             <HiOutlineArrowRight className="w-4 h-4" />

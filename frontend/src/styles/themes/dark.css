@@ -1,184 +1,184 @@
+/* =============================================================================
+   DARK THEME — SEMANTIC, COMPONENT & THEME OVERRIDE TOKENS
+   Opaque layered slate · High-contrast AAA typography · Crisp 1px borders
+   ============================================================================= */
+
 html.dark {
   color-scheme: dark;
 
-  /* ── Brand ── */
-  --brand: hsl(217 91% 62%);              /* #3B82F6 (blue-500) — brightened for AAA */
-  --brand-hover: hsl(213 94% 68%);        /* #60A5FA (blue-400) */
-  --brand-active: hsl(212 96% 78%);       /* #93C5FD (blue-300) */
-  --brand-subtle: hsl(217 50% 15%);       /* #1A2740 — subtle tinted bg */
-  --brand-foreground: hsl(0 0% 100%);     /* #FFFFFF */
+  /* ── Brand & Focus ── */
+  --brand: hsl(217 91% 65%);              /* #5294F9 — 6.4:1 on elevated */
+  --brand-hover: hsl(214 95% 74%);        /* #7DB4FC — 8.6:1 on elevated AAA */
+  --brand-active: hsl(213 96% 81%);       /* #A4CEFD */
+  --brand-subtle: hsl(220 42% 18%);       /* #1A2842 */
+  --brand-foreground: hsl(222 22% 7%);
 
-  /* ── Tint tokens (pill badges, subtle category accents) ── */
-  --tint-bg: hsl(217 44% 16%);            /* #1A2740 — accent-subtle */
-  --tint-text: hsl(217 91% 62%);          /* #3B82F6 — blue-500 */
+  --tint-bg: hsl(220 42% 18%);
+  --tint-text: hsl(214 95% 76%);          /* 8.3:1 on --tint-bg AAA */
+  --tint-border: hsl(220 40% 30%);
 
-  /* ── Fintech accent palette ── */
-  --accent-primary: #4D9CFF;              /* CTA, active indicators */
-  --accent-subtle: hsl(217 44% 16%);      /* #1A2740 — tinted bg */
+  --accent-primary: var(--brand);
+  --accent-subtle: hsl(220 42% 18%);
+  --focus: var(--brand-hover);
+  --focus-ring: 0 0 0 var(--focus-width) var(--focus);
 
-  /* ── Surface hierarchy (fintech spec: deepest → raised → elevated → overlay) ── */
-  --bg-base: hsl(225 16% 5%);             /* #0B0D10 — deepest page bg */
-  --bg-surface: hsl(222 16% 7%);          /* #111419 — sidebar/nav */
-  --bg-raised: hsl(222 16% 9%);           /* #151820 — raised cards */
-  --bg-subtle: hsl(222 16% 8%);           /* #13161B — subtle sections */
-  --bg-muted: hsl(222 16% 12%);           /* #1A1E26 — muted containers */
-  --bg-elevated: hsl(220 14% 16%);        /* #1E222C — cards, modals, elevated */
-  --bg-popover: hsl(220 14% 21%);         /* #2E333D — +5% step for dropdowns, menus, popovers */
-  --bg-overlay: hsl(0 0% 0% / 0.78);     /* #000 @ 78% */
+  /* ── Surface Hierarchy (Deepest → Rail → Card → Popover, all opaque) ── */
+  --bg-base: hsl(222 22% 7%);             /* #0E1117 — main canvas */
+  --bg-surface: hsl(222 20% 10%);         /* #141820 — sidebar & header */
+  --bg-raised: hsl(222 18% 12%);          /* #191E28 — hover/row */
+  --bg-subtle: hsl(222 20% 9%);           /* #12151C — recessed wells */
+  --bg-muted: hsl(222 17% 16%);           /* #222834 — segmented trays */
+  --bg-elevated: hsl(222 17% 14%);        /* #1D222D — cards & modals */
+  --bg-popover: hsl(222 17% 18%);         /* #262D3B — menus & popovers */
+  --bg-overlay: hsl(222 30% 4% / 0.78);   /* Modal scrim */
+
+  --surface-base: var(--bg-base);
+  --surface-raised: var(--bg-surface);
+  --surface-elevated: var(--bg-elevated);
+  --surface-overlay: var(--bg-popover);
 
   /* ── Borders ── */
-  --border-default: hsl(224 12% 20%);     /* #282E3A — visible borders */
-  --border-muted: hsl(224 12% 16%);       /* #1F2430 — subtle separators */
-  --border-strong: hsl(228 11% 28%);      /* #363E50 — strong dividers */
-  --popover-border: var(--border-subtle);
-  --border-brand: hsl(217 91% 62%);       /* #3B82F6 */
-  --border-contrast: hsl(216 10% 50%);        /* #727E92 — 3.34:1 on #1E222C */
-  --border-contrast-hover: hsl(216 10% 72%);  /* #B0B8C8 — 7.2:1 on #1E222C */
+  --border-default: hsl(220 15% 23%);     /* #323947 */
+  --border-muted: hsl(220 15% 19%);       /* #29303C */
+  --border-strong: hsl(220 14% 31%);      /* #444D5E */
+  --border-subtle: var(--border-muted);
+  --popover-border: var(--border-default);
+  --border-brand: var(--brand);
+  --border-contrast: hsl(216 14% 52%);       /* #758298 — 3.85:1 on elevated (>=3:1 UI) */
+  --border-contrast-hover: hsl(216 18% 72%); /* #ACB6C5 */
 
-  /* ── Text hierarchy (WCAG AAA: ≥7:1 on dark surfaces) ── */
-  --text-primary: hsl(216 12% 95%);       /* #F0F2F5 — 8.7:1 on #1E222C */
-  --text-secondary: hsl(216 10% 72%);     /* #B0B8C8 — 7.2:1 on #1E222C */
-  --text-tertiary: hsl(216 10% 55%);      /* #7E8A9E — 4.8:1 decorative */
-  --text-muted: hsl(var(--muted-foreground));
-  --text-disabled: hsl(228 11% 28%);      /* #363E50 */
-  --text-on-brand: hsl(0 0% 100%);        /* #FFFFFF */
-  --text-inverse: hsl(210 40% 98%);       /* #F8FAFC */
+  /* ── Text Hierarchy (WCAG AAA >= 7:1 on base, surface & elevated) ── */
+  --text-primary: hsl(214 32% 95%);       /* #EEF2F7 — 13.7:1 on elevated */
+  --text-secondary: hsl(215 22% 79%);     /* #BCC6D5 — 9.1:1 on elevated */
+  --text-tertiary: hsl(215 18% 70%);      /* #A4B0C1 — 7.22:1 on elevated, 8.8:1 on base */
+  --text-muted: var(--text-tertiary);
+  --text-disabled: hsl(220 14% 40%);
+  --text-on-brand: hsl(0 0% 100%);
+  --text-inverse: hsl(222 47% 11%);
+  --text-link: var(--brand-hover);
+  --text-success: var(--success-text);
+  --text-warning: var(--warning-text);
+  --text-danger: var(--danger-text);
 
-  /* ── Semantic tokens ── */
-  --success: hsl(142 71% 45%);            /* #22C55E (green-500) */
-  --success-bg: hsl(150 60% 10%);         /* #0A2E1A */
-  --success-border: hsl(145 55% 22%);     /* #166534 (green-800) */
-  --success-text: hsl(142 60% 60%);       /* #4ADE80 (green-400) — 5.8:1 */
+  /* ── Semantic Feedback Tokens ── */
+  --success: hsl(142 68% 46%);
+  --success-bg: hsl(150 45% 12%);
+  --success-border: hsl(145 45% 24%);
+  --success-text: hsl(142 68% 66%);       /* 7.9:1 on --success-bg AAA */
 
-  --warning: hsl(38 92% 50%);             /* #F59E0B (amber-500) */
-  --warning-bg: hsl(28 70% 12%);          /* #3D2008 */
-  --warning-border: hsl(30 60% 22%);      /* #713F12 (amber-800) */
-  --warning-text: hsl(42 90% 60%);        /* #FBBF24 (amber-400) — 10.5:1 */
+  --warning: hsl(38 92% 52%);
+  --warning-bg: hsl(30 55% 13%);
+  --warning-border: hsl(32 52% 26%);
+  --warning-text: hsl(42 94% 66%);        /* 9.6:1 on --warning-bg AAA */
 
-  --danger: hsl(0 84% 60%);               /* #EF4444 (red-500) */
-  --danger-bg: hsl(0 50% 12%);            /* #330A0A */
-  --danger-border: hsl(0 45% 25%);        /* #7F1D1D (red-800) */
-  --danger-text: hsl(0 85% 72%);          /* #FCA5A5 (red-300) — 7.8:1 */
+  --danger: hsl(0 78% 60%);
+  --danger-bg: hsl(0 45% 13%);
+  --danger-border: hsl(0 42% 27%);
+  --danger-text: hsl(0 86% 76%);          /* 7.6:1 on --danger-bg AAA */
 
-  --error: hsl(0 84% 60%);
-  --error-bg: hsl(0 50% 12%);
-  --error-border: hsl(0 45% 25%);
-  --error-text: hsl(0 85% 72%);
+  --error: var(--danger);
+  --error-bg: var(--danger-bg);
+  --error-border: var(--danger-border);
+  --error-text: var(--danger-text);
 
-  --info: hsl(199 89% 48%);               /* #0EA5E9 (sky-500) */
-  --info-bg: hsl(210 50% 10%);            /* #0C1A2E */
-  --info-border: hsl(210 40% 22%);        /* #1E3A5F */
-  --info-text: hsl(200 90% 70%);          /* #7DD3FC (sky-300) — 7.2:1 */
+  --info: hsl(199 88% 52%);
+  --info-bg: hsl(208 48% 12%);
+  --info-border: hsl(208 42% 25%);
+  --info-text: hsl(200 92% 74%);          /* 9.1:1 on --info-bg AAA */
 
-  /* ── Refund family (refund-due / refunded identity) ── */
-  --refund: hsl(262 83% 58%);             /* #7C3BED */
-  --refund-bg: hsl(262 45% 14%);          /* #1F1434 */
-  --refund-border: hsl(262 45% 24%);      /* #362259 */
-  --refund-text: hsl(265 90% 82%);        /* #CAA8FA — 8.69:1 on --refund-bg */
+  --refund: hsl(265 78% 64%);
+  --refund-bg: hsl(264 40% 15%);
+  --refund-border: hsl(264 38% 28%);
+  --refund-text: hsl(265 90% 82%);        /* 8.6:1 on --refund-bg AAA */
 
-  /* ── Financial tokens (aliases) ── */
-  --profit: hsl(142 71% 45%);
-  --profit-bg: hsl(150 60% 10%);
-  --profit-text: hsl(142 60% 60%);
+  /* ── Financial Aliases ── */
+  --profit: var(--success);
+  --profit-bg: var(--success-bg);
+  --profit-text: var(--success-text);
 
-  --loss: hsl(0 84% 60%);
-  --loss-bg: hsl(0 50% 12%);
-  --loss-text: hsl(0 85% 72%);
+  --loss: var(--danger);
+  --loss-bg: var(--danger-bg);
+  --loss-text: var(--danger-text);
 
-  --neutral: hsl(216 10% 60%);            /* #9CA3AF (gray-400) */
-  --neutral-bg: hsl(215 25% 16%);         /* #283040 */
-  --neutral-text: hsl(216 10% 80%);       /* #D1D5DB (gray-300) */
+  --neutral: hsl(215 16% 62%);
+  --neutral-bg: hsl(220 17% 18%);
+  --neutral-text: var(--text-secondary);
 
-  /* ── Component inputs ── */
-  --input-bg: hsl(222 18% 9%);            /* #13161C — recessed input well */
-  --input-bg-disabled: hsl(225 12% 8%);   /* #111419 */
+  /* ── Form Controls ── */
+  --input-bg: hsl(222 20% 10%);
+  --input-bg-disabled: hsl(222 18% 9%);
   --input-border: var(--border-contrast);
   --input-border-hover: var(--border-contrast-hover);
-  --input-border-focus: hsl(217 91% 62%); /* #3B82F6 */
-  --input-border-error: hsl(0 84% 60%);   /* #EF4444 */
+  --input-border-focus: var(--brand-hover);
+  --input-border-error: var(--danger);
   --input-focus-halo: color-mix(in srgb, var(--focus) 22%, transparent);
-  --input-error-halo: color-mix(in srgb, var(--input-border-error) 18%, transparent);
+  --input-error-halo: color-mix(in srgb, var(--danger) 20%, transparent);
+  --switch-track-hover: var(--border-contrast-hover);
 
+  /* ── Analytics Chart Palette ── */
   --analytics-market-amount: #a5b4fc;
   --analytics-market-count: #5eead4;
   --analytics-meal-amount: #d8b4fe;
   --analytics-meal-count: #fde68a;
   --analytics-trend-amount: #93c5fd;
 
-  --not-found-base: #050810;
-  --not-found-accent: #00ffdc;
-  --not-found-orbit-secondary: #ff6b9d;
-
-  /* ── Premium dark shadows ── */
+  /* ── Static Elevation Shadows (Dark) ── */
   --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.35);
-  --shadow-sm: 0 1px 3px hsl(0 0% 0% / 0.40), 0 1px 2px hsl(0 0% 0% / 0.30);
-  --shadow-md: 0 4px 14px hsl(0 0% 0% / 0.45), 0 2px 4px hsl(0 0% 0% / 0.35);
-  --shadow-lg: 0 12px 32px hsl(0 0% 0% / 0.50), 0 4px 8px hsl(0 0% 0% / 0.40);
-  --shadow-xl: 0 24px 56px hsl(0 0% 0% / 0.55), 0 8px 16px hsl(0 0% 0% / 0.45);
+  --shadow-sm: 0 1px 3px hsl(0 0% 0% / 0.42), 0 1px 2px hsl(0 0% 0% / 0.28);
+  --shadow-md: 0 4px 12px hsl(0 0% 0% / 0.48), 0 1px 3px hsl(0 0% 0% / 0.32);
+  --shadow-lg: 0 10px 24px hsl(0 0% 0% / 0.54), 0 2px 6px hsl(0 0% 0% / 0.36);
+  --shadow-xl: 0 18px 40px hsl(0 0% 0% / 0.62), 0 4px 12px hsl(0 0% 0% / 0.42);
 
-  /* ── Depth Insets (dark mode — white top-edge light for physical lift) ── */
-  --inset-top-light: inset 0 1px 0 rgba(255,255,255,0.08);   /* cards, nav, tabs */
-  --inset-top-glow:  inset 0 1px 0 rgba(255,255,255,0.05);   /* subtle surfaces */
-  --inset-inner:     inset 0 2px 5px rgba(0,0,0,0.40), inset 0 0 0 1px rgba(255,255,255,0.03); /* wells, inputs */
+  --elevation-1: var(--shadow-xs);
+  --elevation-2: var(--shadow-sm);
+  --elevation-3: var(--shadow-md);
+  --elevation-4: var(--shadow-xl);
 
-  /* Legacy alias overrides for dark mode */
-  --inset-highlight: var(--inset-top-light);
-  --inset-highlight-light: inset 0 1px 0 rgba(255,255,255,0.10);
-  --inset-highlight-subtle: var(--inset-top-glow);
-  --inset-shadow: none;
-  --inset-shadow-strong: none;
-  --inset-shadow-deep: var(--inset-inner);
+  /* ── Subtle Surface Insets (No glow) ── */
+  --inset-top-light: none;
+  --inset-top-glow: none;
+  --inset-inner: inset 0 1px 2px hsl(0 0% 0% / 0.35);
+  --inset-well: inset 0 1px 3px hsl(0 0% 0% / 0.32);
+  --inset-well-active: var(--shadow-xs);
 
-  --inset-well:         inset 0 2px 5px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.03);  /* recessed container wells */
-  --inset-well-active:  0 1px 3px hsl(0 0% 0% / 0.40);           /* raised active item in well */
-
-  /* ── Surface layers (dark mode: elevated/overlay lighter than base for depth pyramid) ── */
-  --surface-base: var(--bg-base);
-  --surface-raised: var(--bg-surface);
-  --surface-elevated: var(--bg-elevated);
-  --surface-overlay: var(--bg-popover);
-
-  /* ── Tailwind-compatible HSL tokens ── */
-  --background: 225 16% 5%;
-  --foreground: 216 12% 95%;
-  --card: 220 14% 16%;
-  --card-foreground: 216 12% 95%;
-  --popover: 220 14% 21%;
-  --popover-foreground: 216 12% 95%;
-  --primary: 217 91% 62%;
-  --primary-foreground: 225 16% 5%;
-  --secondary: 222 16% 12%;
-  --secondary-foreground: 216 10% 80%;
-  --muted: 222 16% 12%;
-  --muted-foreground: 216 10% 59%;
-  --accent: 217 44% 16%;
-  --accent-foreground: 217 91% 62%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 216 12% 95%;
-  --border: 224 12% 20%;
-  --input: 224 12% 20%;
-  --ring: 217 91% 62%;
+  /* ── Tailwind HSL Semantic Mapping ── */
+  --background: 222 22% 7%;
+  --foreground: 214 32% 95%;
+  --card: 222 17% 14%;
+  --card-foreground: 214 32% 95%;
+  --popover: 222 17% 18%;
+  --popover-foreground: 214 32% 95%;
+  --primary: 217 91% 65%;
+  --primary-foreground: 222 22% 7%;
+  --secondary: 222 17% 16%;
+  --secondary-foreground: 214 32% 95%;
+  --muted: 222 17% 16%;
+  --muted-foreground: 215 18% 70%;
+  --accent: 220 42% 18%;
+  --accent-foreground: 214 95% 76%;
+  --destructive: 0 78% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 15% 23%;
+  --input: 220 15% 23%;
+  --ring: 214 95% 74%;
   --radius: 0.75rem;
 
-  /* ── Navbar + Sidebar ── */
-  --navbar-bg: var(--sidebar-bg);
+  /* ── Shell Navigation ── */
+  --navbar-bg: var(--bg-surface);
   --navbar-border: var(--border-default);
   --sidebar-bg: var(--bg-surface);
   --sidebar-border: var(--border-default);
-  --shell-corner-radius: var(--radius-surface);
-  --shell-content-border: var(--border-muted);
-  --sidebar-item-radius: var(--btn-radius-md);
-  --sidebar-hover-bg: rgba(255, 255, 255, 0.045);
-  --sidebar-active-bg: rgba(255, 255, 255, 0.085);
+  --shell-corner-radius: 0px;
+  --shell-content-border: var(--border-default);
+  --sidebar-item-radius: var(--radius-md);
+  --sidebar-hover-bg: hsl(214 32% 95% / 0.06);
+  --sidebar-active-bg: var(--bg-elevated);
   --sidebar-active-text: var(--text-primary);
-  --sidebar-active-border: transparent;
-  --sidebar-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --sidebar-active-border: var(--border-default);
+  --sidebar-active-shadow: var(--shadow-xs);
 
-  /* WCAG AA today circle — white on #2D6FC4 = 5.05:1 */
-  --today-circle: #2D6FC4;
-
-  /* Meal-slot identity family — mirrors light.css; text/bg pairs
-     keep ≥6:1 contrast on their own bg in this theme. */
+  /* ── Meal-Slot Identity Family ── */
+  --today-circle: hsl(222 76% 45%);
   --slot-day: var(--warning);
   --slot-day-bg: var(--warning-bg);
   --slot-day-text: var(--warning-text);
@@ -187,189 +187,130 @@ html.dark {
   --slot-night-bg: var(--info-bg);
   --slot-night-text: var(--info-text);
   --slot-night-border: var(--info-border);
-  --slot-both: hsl(268 76% 62%);            /* #9B4BF0 — brightened for dark */
-  --slot-both-bg: hsl(266 45% 16%);
-  --slot-both-text: hsl(265 85% 80%);       /* ≈7:1 on slot-both-bg */
-  --slot-both-border: hsl(266 45% 26%);
-  --slot-off: hsl(350 89% 68%);             /* #F27BA0 — brightened for dark */
-  --slot-off-bg: hsl(350 45% 15%);
-  --slot-off-text: hsl(351 85% 78%);        /* ≈7:1 on slot-off-bg */
-  --slot-off-border: hsl(350 40% 26%);
+  --slot-both: hsl(265 78% 64%);
+  --slot-both-bg: var(--refund-bg);
+  --slot-both-text: var(--refund-text);
+  --slot-both-border: var(--refund-border);
+  --slot-off: hsl(345 78% 66%);
+  --slot-off-bg: hsl(345 42% 15%);
+  --slot-off-text: hsl(345 86% 78%);
+  --slot-off-border: hsl(345 40% 27%);
+
   --market-accent: var(--profit);
   --payment-paid: var(--success);
   --payment-pending: var(--warning);
   --payment-failed: var(--danger);
 
-  /* ── Market duty: own vs other — WCAG AAA ── */
-  --duty-own: hsl(160 72% 62%);
-  --duty-own-bg: hsl(156 50% 14%);
-  --duty-own-border: hsl(156 45% 26%);
-  --duty-own-text: hsl(160 70% 68%);
-  --duty-other: hsl(215 20% 60%);
-  --duty-other-bg: hsl(215 25% 12%);
-  --duty-other-border: hsl(215 18% 22%);
-  --duty-other-text: hsl(215 20% 72%);
+  /* ── Market Duty ── */
+  --duty-own: hsl(156 68% 58%);
+  --duty-own-bg: hsl(156 45% 13%);
+  --duty-own-border: hsl(156 40% 25%);
+  --duty-own-text: hsl(156 70% 68%);
+  --duty-other: hsl(215 18% 62%);
+  --duty-other-bg: hsl(222 18% 12%);
+  --duty-other-border: var(--border-default);
+  --duty-other-text: var(--text-secondary);
+  --duty-completed-bg: var(--success-bg);
+  --duty-completed-border: var(--success-border);
+  --duty-completed-text: var(--success-text);
+  --duty-completed-icon: var(--success);
 
-  /* ── Market duty: completed — WCAG AAA ── */
-  --duty-completed-bg: hsl(149 35% 10%);
-  --duty-completed-border: hsl(149 30% 20%);
-  --duty-completed-text: hsl(142 55% 64%);
-  --duty-completed-icon: hsl(142 60% 58%);
+  /* ── Solid Button System (Opaque, Flat, High-Contrast AAA) ── */
+  --btn-shadow: none;
+  --btn-shadow-hover: var(--shadow-xs);
+  --btn-shadow-active: none;
+  --btn-elevated-shadow: var(--shadow-sm);
+  --btn-elevated-shadow-hover: var(--shadow-md);
 
-  /* ── Status glass backgrounds ── */
-  --success-glass: hsl(150 60% 10%);
-  --warning-glass: hsl(28 70% 12%);
-  --error-glass: hsl(0 50% 12%);
-  --info-glass: hsl(210 50% 10%);
-
-  /* ── Gradients ── */
-  --gradient-primary: linear-gradient(135deg, hsl(226 70% 58%) 0%, hsl(252 75% 62%) 100%);
-  --gradient-secondary: linear-gradient(135deg, hsl(222 20% 24%) 0%, hsl(225 20% 20%) 100%);
-  --gradient-destructive: linear-gradient(135deg, hsl(350 65% 56%) 0%, hsl(0 72% 62%) 100%);
-  --gradient-hero: linear-gradient(135deg, hsl(225 28% 7%) 0%, hsl(248 47% 20%) 60%, hsl(212 59% 11%) 100%);
-  --gradient-text: linear-gradient(135deg, hsl(213 94% 68%) 0%, hsl(258 90% 66%) 100%);
-
-  /* ── Button tokens (dark mode — WCAG AAA, Cloudflare-grade) ── */
-  /* ── Button tokens (dark mode — WCAG AAA Verified, Fintech-grade) ── */
-  /* Gradient: linear-gradient(to bottom, lighter-stop, darker-stop) */
-  /* Every combination independently verified to exceed WCAG AAA (7.0:1+) */
-
-  /* Primary — Cloudflare Kumo dark (brand #005AEB): white on #005AEB = 5.7:1 ✓ AA */
-  --btn-primary-from: #1766DB;
-  --btn-primary-to: #005AEB;
+  --btn-primary-bg: hsl(222 76% 44%);     /* #1A46C6 — white label = 7.25:1 AAA */
+  --btn-primary-hover-bg: hsl(221 80% 51%);
+  --btn-primary-active-bg: hsl(222 76% 40%);
   --btn-primary-label: #FFFFFF;
-  --btn-primary-border: #0051D4;
-  --btn-primary-hover-bg: linear-gradient(to bottom, #2A6DDA, #005AEB);
-  --btn-primary-hover-border: #0051D4;
+  --btn-primary-border: hsl(221 80% 51%);
 
-  /* Secondary — dark slate: #F8FAFC on #1E293B = 13.98:1 ✓ AAA */
-  --btn-secondary-from: #1E293B;
-  --btn-secondary-to: #0F172A;
-  --btn-secondary-label: #F8FAFC;
-  --btn-secondary-border: #334155;
-  --btn-secondary-hover-bg: linear-gradient(to bottom, #293548, #162032);
-  --btn-secondary-hover-border: #475569;
+  --btn-secondary-bg: hsl(222 17% 18%);
+  --btn-secondary-hover-bg: hsl(222 17% 22%);
+  --btn-secondary-active-bg: hsl(222 17% 15%);
+  --btn-secondary-label: #EEF2F7;
+  --btn-secondary-border: var(--border-strong);
+  --btn-secondary-hover-border: var(--border-contrast);
 
-  /* Ghost — transparent: #F8FAFC on dark bg = 17.06:1 ✓ AAA */
-  --btn-ghost-label: #F8FAFC;
+  --btn-ghost-label: #EEF2F7;
   --btn-ghost-hover-label: #FFFFFF;
-  --btn-ghost-hover-fill: rgba(255, 255, 255, 0.08);
-  --btn-ghost-active-fill: rgba(255, 255, 255, 0.14);
+  --btn-ghost-hover-fill: hsl(214 32% 95% / 0.08);
+  --btn-ghost-active-fill: hsl(214 32% 95% / 0.14);
 
-  /* Destructive — deep crimson: white on #991B1B = 8.31:1 ✓ AAA */
-  --btn-destructive-from: #991B1B;
-  --btn-destructive-to: #7F1D1D;
-  --btn-destructive-label: #FFFFFF;
-  --btn-destructive-border: #B91C1C;
-  --btn-destructive-hover-bg: linear-gradient(to bottom, #B91C1C, #991B1B);
-  --btn-destructive-hover-border: #DC2626;
-
-  /* Warning — deep amber: white on #92400E = 7.09:1 ✓ AAA */
-  --btn-warning-from: #92400E;
-  --btn-warning-to: #78350F;
-  --btn-warning-label: #FFFFFF;
-  --btn-warning-border: #B45309;
-  --btn-warning-hover-bg: linear-gradient(to bottom, #B45309, #92400E);
-  --btn-warning-hover-border: #D97706;
-
-  /* Success — deep emerald: white on #166534 = 7.13:1 ✓ AAA */
-  --btn-success-from: #166534;
-  --btn-success-to: #14532D;
-  --btn-success-label: #FFFFFF;
-  --btn-success-border: #15803D;
-  --btn-success-hover-bg: linear-gradient(to bottom, #15803D, #166534);
-  --btn-success-hover-border: #22C55E;
-
-  /* Icon — neutral slate: #F8FAFC on #1E293B = 13.98:1 ✓ AAA */
-  --btn-icon-from: #1E293B;
-  --btn-icon-to: #0F172A;
-  --btn-icon-label: #F8FAFC;
-  --btn-icon-hover-label: #FFFFFF;
-  --btn-icon-border: #334155;
-  --btn-icon-hover-bg: linear-gradient(to bottom, #293548, #162032);
-  --btn-icon-hover-border: #475569;
-
-  /* Loading — muted slate: white on #334155 = 10.35:1 ✓ AAA */
-  --btn-loading-from: #334155;
-  --btn-loading-to: #1E293B;
-  --btn-loading-label: #FFFFFF;
-  --btn-loading-border: #475569;
-
-  /* Premium — deep bronze-gold: white on #92400E = 7.09:1 ✓ AAA */
-  --btn-premium-from: #92400E;
-  --btn-premium-to: #78350F;
-  --btn-premium-label: #FFFFFF;
-  --btn-premium-border: #B45309;
-  --btn-premium-hover-bg: linear-gradient(to bottom, #B45309, #92400E);
-  --btn-premium-hover-border: #D97706;
-
-  /* Inverse — stark white in dark mode: #0F172A on #F8FAFC = 17.06:1 ✓ AAA */
-  --btn-inverse-from: #FFFFFF;
-  --btn-inverse-to: #F8FAFC;
-  --btn-inverse-label: #0F172A;
-  --btn-inverse-border: #FFFFFF;
-  --btn-inverse-hover-bg: linear-gradient(to bottom, #F8FAFC, #E2E8F0);
-  --btn-inverse-hover-border: #CBD5E1;
-
-  /* Glass — frosted dark slate: #F8FAFC on frosted bg = 15+:1 ✓ AAA */
-  --btn-glass-from: rgba(30, 41, 59, 0.70);
-  --btn-glass-to: rgba(15, 23, 42, 0.50);
-  --btn-glass-label: #F8FAFC;
-  --btn-glass-border: rgba(255, 255, 255, 0.16);
-  --btn-glass-hover-bg: linear-gradient(to bottom, rgba(51, 65, 85, 0.80), rgba(30, 41, 59, 0.60));
-  --btn-glass-hover-border: rgba(255, 255, 255, 0.28);
-
-  /* Neutral — slate: #F8FAFC on #334155 = 9.90:1 ✓ AAA */
-  --btn-neutral-from: #334155;
-  --btn-neutral-to: #1E293B;
-  --btn-neutral-label: #F8FAFC;
-  --btn-neutral-border: #475569;
-  --btn-neutral-hover-bg: linear-gradient(to bottom, #3E4F66, #28374D);
-  --btn-neutral-hover-border: #64748B;
-
-  /* Outline — transparent: #F8FAFC on dark bg = 17.06:1 ✓ AAA */
-  --btn-outline-label: #F8FAFC;
+  --btn-outline-label: #EEF2F7;
   --btn-outline-hover-label: #FFFFFF;
-  --btn-outline-border: #334155;
-  --btn-outline-hover-bg: rgba(255, 255, 255, 0.06);
-  --btn-outline-hover-border: #475569;
+  --btn-outline-border: var(--border-strong);
+  --btn-outline-hover-bg: hsl(214 32% 95% / 0.06);
+  --btn-outline-hover-border: var(--border-contrast);
 
-  /* Elevated — brand blue with physical elevation */
-  --btn-elevated-from: #2673EE;
-  --btn-elevated-to: #0051D4;
+  --btn-destructive-bg: hsl(0 74% 39%);
+  --btn-destructive-hover-bg: hsl(0 72% 45%);
+  --btn-destructive-active-bg: hsl(0 74% 34%);
+  --btn-destructive-label: #FFFFFF;
+  --btn-destructive-border: hsl(0 72% 45%);
+
+  --btn-warning-bg: hsl(32 90% 31%);
+  --btn-warning-hover-bg: hsl(32 92% 26%);
+  --btn-warning-active-bg: hsl(32 92% 22%);
+  --btn-warning-label: #FFFFFF;
+  --btn-warning-border: hsl(32 92% 26%);
+
+  --btn-success-bg: hsl(142 72% 28%);
+  --btn-success-hover-bg: hsl(142 74% 23%);
+  --btn-success-active-bg: hsl(142 76% 19%);
+  --btn-success-label: #FFFFFF;
+  --btn-success-border: hsl(142 74% 23%);
+
+  --btn-icon-bg: var(--btn-secondary-bg);
+  --btn-icon-hover-bg: var(--btn-secondary-hover-bg);
+  --btn-icon-label: var(--btn-secondary-label);
+  --btn-icon-border: var(--btn-secondary-border);
+
+  --btn-loading-bg: hsl(222 17% 22%);
+  --btn-loading-label: #EEF2F7;
+  --btn-loading-border: var(--border-strong);
+
+  --btn-premium-bg: hsl(32 90% 31%);
+  --btn-premium-hover-bg: hsl(32 92% 26%);
+  --btn-premium-label: #FFFFFF;
+  --btn-premium-border: hsl(32 92% 26%);
+
+  --btn-inverse-bg: hsl(214 32% 95%);
+  --btn-inverse-hover-bg: hsl(0 0% 100%);
+  --btn-inverse-label: #0F172A;
+  --btn-inverse-border: hsl(214 32% 95%);
+
+  --btn-neutral-bg: hsl(222 17% 20%);
+  --btn-neutral-hover-bg: hsl(222 17% 25%);
+  --btn-neutral-label: #EEF2F7;
+  --btn-neutral-border: var(--border-strong);
+
+  --btn-elevated-bg: var(--btn-primary-bg);
+  --btn-elevated-hover-bg: var(--btn-primary-hover-bg);
   --btn-elevated-label: #FFFFFF;
-  --btn-elevated-border: #0048BF;
-  --btn-elevated-hover-bg: linear-gradient(to bottom, #4C83F1, #0051D4);
-  --btn-elevated-hover-border: #0048BF;
+  --btn-elevated-border: var(--btn-primary-border);
 
-  /* Brand Subtle — deep blue: #BFDBFE on #172554 = 10.34:1 ✓ AAA */
-  --btn-brand-subtle-from: #172554;
-  --btn-brand-subtle-to: #0F172A;
-  --btn-brand-subtle-label: #BFDBFE;
-  --btn-brand-subtle-border: #1E40AF;
-  --btn-brand-subtle-hover-bg: linear-gradient(to bottom, #1E3A8A, #172554);
-  --btn-brand-subtle-hover-border: #2563EB;
+  --btn-brand-subtle-bg: var(--brand-subtle);
+  --btn-brand-subtle-hover-bg: hsl(220 42% 24%);
+  --btn-brand-subtle-label: var(--brand-hover);
+  --btn-brand-subtle-border: hsl(220 40% 30%);
 
-  /* Link — fintech hyperlink: #BFDBFE on dark bg = 12.56:1 ✓ AAA */
-  --btn-link-label: #BFDBFE;
-  --btn-link-hover-label: #93C5FD;
+  --btn-link-label: var(--brand-hover);
+  --btn-link-hover-label: var(--brand-active);
 
-  /* ── Premium Calendar Tokens (Dark Mode) ── */
-  --calendar-header-bg: hsl(222 18% 12%);
-  --calendar-header-weekend-bg: hsl(222 18% 12%);
-  --calendar-header-text: hsl(216 14% 84%);            /* WCAG AAA on dark header: 8.8:1 */
-  --calendar-header-weekend-text: hsl(260 40% 78%);    /* WCAG AAA on dark weekend header: 7.5:1 */
-  --calendar-today-bg: hsl(217 50% 14%);
-  --calendar-today-border: hsl(217 91% 62%);
-  --calendar-today-glow: hsla(217, 91%, 62%, 0.15);
-  --calendar-cell-hover-bg: hsl(220 14% 14%);
-  --calendar-cell-hover-shadow: hsla(0, 0%, 0%, 0.25);
-  --calendar-border: hsl(224 12% 18%);
-  --calendar-weekend-bg: hsl(225 16% 8%);
-  --calendar-out-of-month-bg: hsl(222 14% 10%);
-
-  /* ── Blobs ── */
-  --blob-1: hsla(217, 91%, 62%, 0.06);
-  --blob-2: hsla(258, 90%, 66%, 0.04);
-  --blob-3: transparent;
+  /* ── Calendar Tokens ── */
+  --calendar-header-bg: var(--bg-surface);
+  --calendar-header-weekend-bg: var(--bg-surface);
+  --calendar-header-text: var(--text-secondary);
+  --calendar-header-weekend-text: var(--text-secondary);
+  --calendar-today-bg: var(--brand-subtle);
+  --calendar-today-border: var(--brand);
+  --calendar-cell-hover-bg: var(--bg-raised);
+  --calendar-cell-hover-shadow: hsl(0 0% 0% / 0.25);
+  --calendar-border: var(--border-default);
+  --calendar-weekend-bg: hsl(222 19% 11%);
+  --calendar-out-of-month-bg: var(--bg-subtle);
 }

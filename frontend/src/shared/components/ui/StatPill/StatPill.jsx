@@ -16,9 +16,8 @@ const StatPill = React.memo(({ icon: Icon, label, value, color, trend, compact, 
     <div className="min-w-0 flex-1">
       <p
         className={cn(
-          'font-semibold uppercase tracking-wider text-muted-foreground leading-snug mb-0.5',
+          'font-semibold uppercase tracking-wider text-muted-foreground leading-snug mb-0.5 text-xs',
           wrapLabel ? 'line-clamp-2' : 'line-clamp-2 sm:line-clamp-1',
-          compact ? 'text-[10px]' : 'text-xs',
         )}
         title={typeof label === 'string' ? label : undefined}
       >

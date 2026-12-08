@@ -63,10 +63,10 @@ const Navbar = () => {
   return (
     <header
       className={cn(
-        'fixed top-0 inset-x-0 z-50 transition-all duration-300',
+        'fixed top-0 inset-x-0 z-50 transition-colors duration-200',
         scrolled || mobileOpen
-          ? 'bg-background/95 backdrop-blur-md navbar-depth'
-          : 'bg-transparent'
+          ? 'bg-card border-b border-border shadow-xs'
+          : 'bg-background border-b border-transparent'
       )}
     >
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -82,7 +82,7 @@ const Navbar = () => {
               className="w-8 h-8 object-contain shrink-0"
             />
             <span className="font-bold text-base tracking-tight text-foreground">
-              United<span className="text-gradient">Mess</span>
+              United<span className="text-[var(--brand)]">Mess</span>
             </span>
           </Link>
 
@@ -94,7 +94,7 @@ const Navbar = () => {
                 className={cn(
                   'px-3 py-2 rounded-md text-sm font-medium transition-colors',
                   location.pathname === link.href
-                    ? 'text-primary bg-primary/10'
+                    ? 'text-tint-text bg-tint font-semibold'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 )}
               >
@@ -147,9 +147,9 @@ const Navbar = () => {
                   key={link.href}
                   to={link.href}
                   className={cn(
-                    'flex items-center min-h-[48px] px-4 rounded-xl text-[15px] font-medium transition-colors',
+                    'flex items-center min-h-[48px] px-4 rounded-lg text-[15px] font-medium transition-colors',
                     location.pathname === link.href
-                      ? 'text-primary bg-primary/10'
+                      ? 'text-tint-text bg-tint font-semibold'
                       : 'text-foreground hover:bg-muted'
                   )}
                 >

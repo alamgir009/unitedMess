@@ -12,7 +12,6 @@ const Card = forwardRef(({
 }, ref) => {
   const variants = {
     default: 'card-base text-card-foreground',
-    glass: 'card-base bg-[var(--surface-elevated)]/80 text-foreground',
     elevated: 'card-elevated text-card-foreground',
     flat: 'card-flat text-foreground',
     bordered: 'card-base text-foreground',
@@ -40,7 +39,7 @@ const Card = forwardRef(({
       ref={ref}
       role={interactive ? 'button' : undefined}
       tabIndex={interactive ? 0 : undefined}
-      className={cn(variants[variant], paddings[padding], interactiveStyles, selectedStyle, className)}
+      className={cn(variants[variant] || variants.default, paddings[padding], interactiveStyles, selectedStyle, className)}
       {...props}
     >
       {children}

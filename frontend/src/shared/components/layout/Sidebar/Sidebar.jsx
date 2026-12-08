@@ -46,10 +46,10 @@ const Sidebar = ({ isOpen, onClose }) => {
 
   const linkClass = ({ isActive }) =>
     cn(
-      'group relative flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-sm rounded-[var(--sidebar-item-radius)] transition-colors duration-150',
+      'group relative flex items-center gap-3 px-3 py-2.5 min-h-[44px] text-sm rounded-[var(--sidebar-item-radius)] border transition-colors duration-150',
       isActive
-        ? 'bg-[var(--sidebar-active-bg)] text-[color:var(--sidebar-active-text)] [box-shadow:var(--sidebar-active-shadow)] font-semibold'
-        : 'text-muted-foreground hover:bg-[var(--sidebar-hover-bg)] hover:text-foreground font-medium',
+        ? 'bg-[var(--sidebar-active-bg)] border-[var(--sidebar-active-border)] text-[color:var(--sidebar-active-text)] [box-shadow:var(--sidebar-active-shadow)] font-semibold'
+        : 'border-transparent text-muted-foreground hover:bg-[var(--sidebar-hover-bg)] hover:text-foreground font-medium',
     );
 
   return (
@@ -79,7 +79,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                 className="w-8 h-8 object-contain shrink-0"
               />
               <span className="font-bold text-base tracking-tight text-foreground">
-                United<span className="text-gradient">Mess</span>
+                United<span className="text-[var(--brand)]">Mess</span>
               </span>
             </div>
           <Button
@@ -133,7 +133,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             variant="ghost"
             fullWidth
             onClick={handleLogout}
-            className="justify-start px-3 min-h-[44px] text-sm font-medium text-danger hover:bg-danger-bg hover:text-danger [&>span]:gap-3"
+            className="justify-start px-3 min-h-[44px] text-sm font-medium text-danger-text hover:bg-danger-bg hover:text-danger-text [&>span]:gap-3"
             aria-label="Logout"
           >
             <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />

@@ -1,17 +1,16 @@
 import { cn } from '@/core/utils/helpers/string.helper';
 
 const variants = {
-  default: 'bg-muted text-muted-foreground',
-  primary: 'bg-primary/10 text-[var(--brand-hover)]',
-  secondary: 'bg-secondary text-secondary-foreground',
-  success: 'bg-success-bg text-success-text',
-  warning: 'bg-warning-bg text-warning-text',
-  error: 'bg-danger-bg text-danger-text',
-  info: 'bg-info-bg text-info-text',
-  glass: 'bg-card text-foreground',
-  outline: 'bg-muted text-foreground',
-  profit: 'bg-profit-bg text-profit-text',
-  loss: 'bg-loss-bg text-loss-text',
+  default: 'bg-muted text-secondary-foreground border border-border',
+  primary: 'bg-tint text-tint-text border border-primary/20',
+  secondary: 'bg-secondary text-secondary-foreground border border-border',
+  success: 'bg-success-bg text-success-text border border-success-border',
+  warning: 'bg-warning-bg text-warning-text border border-warning-border',
+  error: 'bg-danger-bg text-danger-text border border-danger-border',
+  info: 'bg-info-bg text-info-text border border-info-border',
+  outline: 'bg-card text-foreground border border-border',
+  profit: 'bg-profit-bg text-profit-text border border-success-border',
+  loss: 'bg-loss-bg text-loss-text border border-danger-border',
 };
 
 const dotColors = {
@@ -22,7 +21,6 @@ const dotColors = {
   warning: 'bg-warning',
   error: 'bg-danger',
   info: 'bg-info',
-  glass: 'bg-foreground',
   outline: 'bg-foreground',
   profit: 'bg-profit',
   loss: 'bg-loss',
@@ -63,7 +61,7 @@ const Badge = ({
       {dot && (
         <span
           aria-hidden="true"
-          className={cn('inline-block w-1.5 h-1.5 rounded-full shrink-0', dotColors[variant])}
+          className={cn('inline-block w-1.5 h-1.5 rounded-full shrink-0', dotColors[variant] || dotColors.default)}
         />
       )}
       {children}

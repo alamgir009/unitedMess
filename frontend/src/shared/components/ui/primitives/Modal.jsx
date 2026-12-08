@@ -19,10 +19,10 @@ const sizeMap = {
 };
 
 const accentColors = {
-  blue: 'from-[var(--brand)] to-[var(--brand-hover)]',
-  emerald: 'from-[var(--success)] to-[var(--success-text)]',
-  red: 'from-[var(--danger)] to-[var(--danger-text)]',
-  amber: 'from-[var(--warning)] to-[var(--warning-text)]',
+  blue: 'bg-[var(--brand)]',
+  emerald: 'bg-[var(--success)]',
+  red: 'bg-[var(--danger)]',
+  amber: 'bg-[var(--warning)]',
   none: 'hidden',
 };
 
@@ -245,11 +245,11 @@ export const Modal = ({
       className={cn(
         'relative w-full modal-gpu',
         !useSheet && sizeMap[size],
-        'bg-[var(--bg-elevated)] dark:border dark:border-[color:var(--border-subtle)]',
-        'flex flex-col overflow-hidden',
+        'border border-[color:var(--border-default)] bg-[var(--bg-elevated)] dark:border-[color:var(--border-subtle)]',
+        'flex flex-col overflow-hidden [box-shadow:var(--elevation-3)]',
         useSheet
-          ? 'rounded-t-[var(--radius-surface)] shadow-xl animate-fade-in-up'
-          : 'rounded-[var(--radius-surface)] shadow-xl modal-animate',
+          ? 'rounded-t-[var(--radius-surface)] animate-fade-in-up'
+          : 'rounded-[var(--radius-surface)] modal-animate',
         exiting && !useSheet && 'modal-exit',
         !exiting && !useSheet && 'modal-enter',
         className,
@@ -279,7 +279,7 @@ export const Modal = ({
             {accentColor !== 'none' && (
               <div
                 className={cn(
-                  'w-1 h-6 rounded-full bg-gradient-to-b shrink-0',
+                  'w-1 h-6 rounded-full shrink-0',
                   accentBar,
                 )}
               />

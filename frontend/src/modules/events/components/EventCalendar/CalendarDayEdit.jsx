@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef, useLayoutEffect, useId } from 'react';
-import { Plus, Trash2, Check, Minus, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Check, Minus, Loader2, ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/core/utils/helpers/string.helper';
 import { fmt, isPositiveCurrencyAmount } from '@/core/utils/helpers/currency.helper';
@@ -29,7 +29,7 @@ const FintechCheckbox = React.memo(({ checked, indeterminate, onChange, disabled
   return (
     <label
       className={cn(
-        'relative inline-flex items-center justify-center w-6 h-6 min-h-[40px] sm:min-h-0 shrink-0 cursor-pointer select-none',
+        'relative inline-flex items-center justify-center w-4 h-4 shrink-0 cursor-pointer select-none',
         disabled && 'cursor-not-allowed opacity-50'
       )}
     >
@@ -68,14 +68,18 @@ const getEntryUserId = (entry) =>
 
 const SelectAllRow = ({ checked, indeterminate, onChange, count, total, disabled }) => {
   const checkboxId = useId();
+  const isAllSelected = total > 0 && checked;
   return (
     <div
       className={cn(
-        'flex items-center justify-between px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-[36px] h-10 sm:h-9 rounded-[8px] border border-[var(--border-muted)] bg-transparent transition-opacity',
+        'flex items-center justify-between px-3 min-h-[44px] rounded-[var(--radius-md)] border transition-colors duration-[var(--duration-fast)]',
+        isAllSelected
+          ? 'border-[var(--tint-border)] bg-[var(--tint-bg)]'
+          : 'border-[var(--border-default)] bg-[var(--bg-surface)]',
         disabled && 'opacity-50 cursor-not-allowed'
       )}
     >
-      <div className="flex items-center gap-2 min-h-[40px] sm:min-h-0">
+      <div className="flex items-center gap-3 min-w-0">
         <FintechCheckbox
           id={checkboxId}
           checked={checked}
@@ -85,15 +89,15 @@ const SelectAllRow = ({ checked, indeterminate, onChange, count, total, disabled
           ariaLabel={checked ? 'Deselect all entries' : 'Select all entries'}
         />
         <label htmlFor={checkboxId} className={cn(
-          'text-[13px] font-medium text-[var(--text-primary)] leading-none select-none',
+          'text-sm font-medium text-[var(--text-primary)] leading-none select-none truncate',
           disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         )}>
-          Select all <span className="font-normal text-[var(--text-muted)]">({count})</span>
+          Select all <span className="font-normal text-[var(--text-secondary)] tabular-nums">({total})</span>
         </label>
       </div>
 
       {count > 0 && total > 0 && (
-        <span className="text-xs font-medium text-[var(--text-muted)]">
+        <span className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-secondary)] tabular-nums shrink-0">
           {count} / {total} selected
         </span>
       )}
@@ -102,17 +106,32 @@ const SelectAllRow = ({ checked, indeterminate, onChange, count, total, disabled
 };
 
 export const DaySelectionControls = ({ scope, onScopeChange, onExit, count, total, onSelectAll, disabled }) => (
-  <div className="mb-3 flex flex-col gap-2">
-    <div className="flex flex-wrap items-center gap-2">
+  <div className="mb-3 flex flex-col gap-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <Button autoFocus variant="ghost" size="sm" onClick={onExit} disabled={disabled}>
-        Back to entries
+        <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>Back to entries</span>
       </Button>
-      <Button variant={scope === 'day' ? 'brand-subtle' : 'secondary'} size="sm" aria-pressed={scope === 'day'} onClick={() => onScopeChange('day')} disabled={disabled}>
-        This day
-      </Button>
-      <Button variant={scope === 'month' ? 'brand-subtle' : 'secondary'} size="sm" aria-pressed={scope === 'month'} onClick={() => onScopeChange('month')} disabled={disabled}>
-        This month
-      </Button>
+      <div className="segmented-control" role="group" aria-label="Selection scope">
+        <button
+          type="button"
+          className="segmented-control-button"
+          aria-pressed={scope === 'day'}
+          onClick={() => onScopeChange('day')}
+          disabled={disabled}
+        >
+          This day
+        </button>
+        <button
+          type="button"
+          className="segmented-control-button"
+          aria-pressed={scope === 'month'}
+          onClick={() => onScopeChange('month')}
+          disabled={disabled}
+        >
+          This month
+        </button>
+      </div>
     </div>
     {total > 0 && (
       <SelectAllRow

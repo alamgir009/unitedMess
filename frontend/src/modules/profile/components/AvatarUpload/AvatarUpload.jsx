@@ -152,7 +152,7 @@ export const AvatarUpload = memo(({ className = '' }) => {
 
                         {/* Desktop Hover Scrim */}
                         <div
-                            className={`absolute inset-0 bg-black/40 backdrop-blur-[1px] transition-opacity duration-200 flex flex-col items-center justify-center text-white ${
+                            className={`absolute inset-0 bg-black/55 transition-opacity duration-200 flex flex-col items-center justify-center text-white ${
                                 isLoading ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                             }`}
                         >

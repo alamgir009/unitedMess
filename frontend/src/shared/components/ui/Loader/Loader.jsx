@@ -39,16 +39,18 @@ export const DotsLoader = ({ size = 'md', className = '' }) => {
     xl: 'w-3 h-3',
   };
 
+  const delays = ['', '[animation-delay:120ms]', '[animation-delay:240ms]'];
+
   return (
     <div className={cn('flex items-center gap-1', className)} role="status" aria-label="Loading">
-      {[0, 1, 2].map((i) => (
+      {delays.map((delayCls, i) => (
         <div
           key={i}
           className={cn(
             dotSizes[size],
-            'rounded-full bg-current animate-bounce',
+            'rounded-full bg-current animate-pulse',
+            delayCls,
           )}
-          style={{ animationDelay: `${i * 0.1}s`, animationDuration: '0.6s' }}
         />
       ))}
     </div>
@@ -58,7 +60,7 @@ export const DotsLoader = ({ size = 'md', className = '' }) => {
 export const PulseLoader = ({ className = '' }) => (
   <div className={cn('flex items-center gap-2', className)} role="status" aria-label="Loading">
     <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-      <div className="h-full bg-primary rounded-full animate-shimmer w-2/5" />
+      <div className="h-full bg-primary rounded-full animate-pulse w-2/5" />
     </div>
   </div>
 );
@@ -69,11 +71,11 @@ export const Skeleton = ({ className = '', as: Component = 'div' }) => (
 
 export const FullPageLoader = ({ label = 'Loading…' }) => (
   <div
-    className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background"
+    className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background px-4"
     role="status"
     aria-label={label}
   >
-    <div className="relative flex flex-col items-center gap-4 px-10 py-8 rounded-[var(--radius-surface)] bg-card/60 backdrop-blur-xl shadow-2xl">
+    <div className="card-elevated flex flex-col items-center gap-4 px-8 py-7">
       <Spinner size="xl" color="primary" />
       <p className="text-sm font-semibold text-muted-foreground tracking-wide">
         {label}
@@ -83,17 +85,17 @@ export const FullPageLoader = ({ label = 'Loading…' }) => (
 );
 
 export const SkeletonCard = React.memo(() => (
-  <div className="rounded-[var(--radius-surface)] bg-card p-5 animate-pulse">
+  <div className="card-base p-5 animate-pulse motion-reduce:animate-none">
     <div className="flex justify-between mb-4">
       <div className="space-y-2">
-        <div className="h-7 w-14 bg-muted/60 rounded-md" />
-        <div className="h-3 w-28 bg-muted/40 rounded" />
+        <div className="h-7 w-14 bg-muted rounded-md" />
+        <div className="h-3 w-28 bg-muted rounded" />
       </div>
-      <div className="h-6 w-14 bg-muted/40 rounded-full" />
+      <div className="h-6 w-14 bg-muted rounded-full" />
     </div>
-    <div className="h-3 w-full bg-muted/30 rounded mb-1.5" />
-    <div className="h-3 w-2/3 bg-muted/20 rounded mb-5" />
-    <div className="h-8 w-full bg-muted/30 rounded-xl" />
+    <div className="h-3 w-full bg-muted rounded mb-1.5" />
+    <div className="h-3 w-2/3 bg-muted rounded mb-5" />
+    <div className="h-8 w-full bg-muted rounded-lg" />
   </div>
 ));
 

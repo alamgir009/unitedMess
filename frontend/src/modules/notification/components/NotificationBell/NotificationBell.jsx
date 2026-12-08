@@ -123,8 +123,7 @@ const NotificationBell = () => {
                 <AnimatePresence mode="wait">
                     {open && (
                         <div
-                            className="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center"
-                            style={{ isolation: 'isolate' }}
+                            className="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center isolate"
                         >
                             <motion.div
                                 key="backdrop"
@@ -147,10 +146,6 @@ const NotificationBell = () => {
                                 animate="visible"
                                 exit="exit"
                                 transition={PANEL_TRANSITION}
-                                style={{
-                                    willChange: 'transform, opacity',
-                                    transform: 'translateZ(0)',
-                                }}
                                 className={cn(
                                     'relative z-10 w-full sm:max-w-[480px] mx-auto',
                                     'rounded-t-2xl sm:rounded-2xl',

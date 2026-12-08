@@ -3,7 +3,7 @@
   <head>
     <!-- Basic Meta -->
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script>
       // Resolve before first paint so React never starts with the opposite theme.
       (() => {
@@ -19,13 +19,14 @@
       })();
     </script>
     <meta name="description" content="UnitedMess — A premium, beautifully designed mess management platform for dormitories and shared households." />
-    <meta name="theme-color" content="#0ea5e9" />
+    <meta name="theme-color" content="#F3F5F8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)" />
     <title>UnitedMess - Online Mess Management</title>
 
-    <!-- Google Fonts: Inter (optimised with preconnect) -->
+    <!-- Google Fonts: Inter (400-700 only for lean font payload) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     <!-- Razorpay Checkout CDN preconnect (prevents slow-network font fallback warnings) -->
     <link rel="preconnect" href="https://checkout.razorpay.com" />
