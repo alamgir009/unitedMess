@@ -24,7 +24,7 @@ const DashboardPage = () => {
 
     return (
         <MainLayout>
-            <div className="dashboard relative min-h-[80vh] max-w-[1600px] min-w-0 mx-auto">
+            <div className="dashboard relative min-h-[80vh] max-w-7xl min-w-0 mx-auto">
                 {/* Billing Cycle Reset Alert */}
                 <BillingCycleAlert />
 

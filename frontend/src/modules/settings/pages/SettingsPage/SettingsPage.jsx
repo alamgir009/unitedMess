@@ -303,7 +303,7 @@ const SettingsPage = () => {
 
     return (
         <MainLayout>
-            <div className="space-y-6">
+            <div className="max-w-7xl mx-auto min-w-0 space-y-6">
                 <header className="dashboard-header flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="space-y-1 min-w-0">
                         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">

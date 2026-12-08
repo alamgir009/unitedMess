@@ -59,7 +59,7 @@ export default function AnalyticsPage() {
     const members = useMemo(() => data?.members.filter((row) => row.month === month?.month) || [], [data, month?.month]);
     const isMarket = report === 'market';
     const countLabel = isMarket ? 'Markets completed' : 'Total meals';
-    return <MainLayout><div className="analytics mx-auto w-full max-w-[1600px] min-w-0 space-y-6">
+    return <MainLayout><div className="analytics mx-auto w-full max-w-7xl min-w-0 space-y-6">
         <header className="dashboard-header flex flex-wrap items-start justify-between gap-4">
             <div><Link to="/dashboard" className="analytics-back inline-flex items-center gap-2 text-sm analytics-secondary mb-3"><ArrowLeft size={15} aria-hidden="true" />Dashboard</Link>
                 <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Analytics</h1>

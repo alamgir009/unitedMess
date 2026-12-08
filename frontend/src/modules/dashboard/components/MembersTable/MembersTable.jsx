@@ -25,9 +25,9 @@ const ExemptBadge = React.memo(({ isExempt, reason }) => {
   return (
     <span
       title={reason || 'No meals or market purchases this billing period'}
-      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-widest bg-info-bg text-info border border-info-border"
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-caption font-semibold uppercase tracking-wider bg-info-bg text-info-text border border-info-border"
     >
-      <Shield size={10} strokeWidth={2.5} />
+      <Shield size={11} strokeWidth={2.5} aria-hidden="true" />
       Exempt
     </span>
   );
@@ -57,20 +57,20 @@ const SortIcon = ({ direction }) => {
 };
 
 const SkeletonRow = () => (
-  <tr className="animate-pulse">
+  <tr>
     <td className="px-5 py-4">
       <div className="flex items-center gap-3">
-        <div className="h-8 w-8 rounded-full skeleton" />
+        <div className="h-8 w-8 rounded-full bg-[var(--bg-muted)]" />
         <div className="space-y-2">
-          <div className="h-3 w-28 skeleton rounded" />
-          <div className="h-2.5 w-20 skeleton rounded" />
+          <div className="h-3 w-28 rounded bg-[var(--bg-muted)]" />
+          <div className="h-2.5 w-20 rounded bg-[var(--bg-surface)]" />
         </div>
       </div>
     </td>
-    <td className="px-5 py-4"><div className="h-6 w-20 rounded-full skeleton" /></td>
-    <td className="px-5 py-4"><div className="h-6 w-16 rounded-full skeleton" /></td>
-    <td className="px-5 py-4"><div className="h-6 w-16 rounded-full skeleton" /></td>
-    <td className="px-5 py-4 text-right"><div className="ml-auto h-8 w-20 rounded-lg skeleton" /></td>
+    <td className="px-5 py-4"><div className="h-6 w-20 rounded-full bg-[var(--bg-muted)]" /></td>
+    <td className="px-5 py-4"><div className="h-6 w-16 rounded-full bg-[var(--bg-muted)]" /></td>
+    <td className="px-5 py-4"><div className="h-6 w-16 rounded-full bg-[var(--bg-muted)]" /></td>
+    <td className="px-5 py-4 text-right"><div className="ml-auto h-8 w-20 rounded-lg bg-[var(--bg-muted)]" /></td>
   </tr>
 );
 
@@ -164,16 +164,16 @@ const MembersTable = ({ users = [], onSearch, isLoading }) => {
   return (
     <>
       <div className="flex flex-col">
-        <div className="flex flex-col gap-3 border-b border-border/60 px-5 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[var(--border-default)] px-5 pt-5 pb-4 sm:px-6 sm:pt-5 sm:pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 border border-primary/10">
-              <Users size={18} strokeWidth={2} className="text-primary" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-tint-border bg-tint text-tint-text">
+              <Users size={17} strokeWidth={2} aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-base font-bold tracking-tight text-foreground">
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
                 Member directory
               </h3>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-caption text-[var(--text-secondary)] tabular-nums">
                 {filteredUsers.length} of {users.length} members
               </p>
             </div>
@@ -181,35 +181,44 @@ const MembersTable = ({ users = [], onSearch, isLoading }) => {
 
           <div className="w-full sm:w-64">
             <Input
-              type="text"
+              type="search"
               size="sm"
+              clearable
               value={localSearch}
               placeholder="Search members..."
               onChange={handleSearchChange}
+              onClear={() => {
+                setLocalSearch('');
+                if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+                onSearch?.('');
+              }}
               aria-label="Search members"
-              leftIcon={<Search size={15} strokeWidth={2} className="text-muted-foreground" />}
+              leftIcon={<Search size={15} strokeWidth={2} className="text-[var(--text-tertiary)]" />}
             />
           </div>
         </div>
 
-        <div className="flex items-center gap-0.5 overflow-x-auto border-b border-border/60 sm:px-5 no-scrollbar">
+        <div className="flex items-center gap-1 overflow-x-auto border-b border-[var(--border-default)] sm:px-5 no-scrollbar">
           {FILTER_TABS.map((tab) => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveFilter(tab.id)}
               className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 border-b-2 px-4 py-3 text-xs font-semibold transition-all touch-target',
+                'inline-flex shrink-0 items-center gap-1.5 border-b-2 px-4 py-3 text-xs font-semibold motion-safe:transition-colors touch-target',
                 activeFilter === tab.id
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
+                  ? 'border-[var(--brand)] text-[var(--brand-hover)]'
+                  : 'border-transparent text-[var(--text-secondary)] hover:text-foreground',
               )}
               aria-pressed={activeFilter === tab.id}
             >
               {tab.label}
               {counts[tab.id] > 0 && (
                 <span className={cn(
-                  'rounded-full px-1.5 py-0.5 text-[10px] font-bold transition-colors',
-                  activeFilter === tab.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+                  'rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
+                  activeFilter === tab.id
+                    ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-label)]'
+                    : 'bg-[var(--bg-muted)] text-[var(--text-secondary)]',
                 )}>
                   {counts[tab.id]}
                 </span>
@@ -220,12 +229,12 @@ const MembersTable = ({ users = [], onSearch, isLoading }) => {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] table-auto text-left text-sm">
-            <thead className="bg-muted/40 text-caption font-semibold uppercase tracking-wider text-muted-foreground">
+            <thead className="bg-[var(--bg-surface)] text-caption font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               <tr>
                 {COLUMNS.map((col) => (
                   <th
                     key={col.id}
-                    className={cn('px-5 py-3', col.align === 'right' && 'text-right', col.sortKey && 'cursor-pointer select-none hover:text-foreground transition-colors')}
+                    className={cn('px-5 py-3', col.align === 'right' && 'text-right', col.sortKey && 'cursor-pointer select-none hover:text-foreground motion-safe:transition-colors')}
                     onClick={() => col.sortKey && handleSort(col.sortKey)}
                     aria-sort={sortKey === col.sortKey ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                     scope="col"
@@ -239,29 +248,29 @@ const MembersTable = ({ users = [], onSearch, isLoading }) => {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-border/20">
+            <tbody className="divide-y divide-[var(--border-subtle)]">
               {isLoading ? (
                 Array.from({ length: 5 }, (_, i) => <SkeletonRow key={i} />)
               ) : filteredUsers.length > 0 ? (
                 filteredUsers.map((user) => (
-                  <tr key={user._id} className="group transition-colors hover:bg-muted/40">
+                  <tr key={user._id} className="group motion-safe:transition-colors hover:bg-[var(--bg-raised)]">
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
                         <Avatar
                           src={user?.image || user?.avatar}
                           name={user?.name}
                           size="sm"
-                          className="shrink-0 shadow-sm"
+                          className="shrink-0"
                         />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold leading-snug text-foreground">
                             {user?.name}
                           </p>
-                          <p className="truncate text-xs text-muted-foreground">
+                          <p className="truncate text-caption text-[var(--text-secondary)]">
                             {user.email}
                           </p>
                           {user.phone && (
-                            <p className="text-caption text-muted-foreground/60">
+                            <p className="text-caption tabular-nums text-[var(--text-tertiary)]">
                               {user.phone}
                             </p>
                           )}
@@ -272,7 +281,7 @@ const MembersTable = ({ users = [], onSearch, isLoading }) => {
                     <td className="px-5 py-3.5">
                       <div className="flex flex-col items-start gap-1.5">
                         <StatusBadge status={user._displayStatus} />
-                        <span className="text-caption font-bold uppercase tracking-wider text-muted-foreground/60">
+                        <span className="text-caption font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
                           {user.role}
                         </span>
                       </div>
