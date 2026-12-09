@@ -104,6 +104,10 @@ const verifyUserExists = async (userId) => {
  */
 const sendPaymentEmail = async (user, payment, status) => {
     try {
+        if (status === 'completed') {
+            return await sendPaymentConfirmationWithInvoice(user, payment, status);
+        }
+
         if (!user || !user.email) {
             console.warn('[Email] Skipping email: user data or email missing.');
             return;
@@ -164,7 +168,7 @@ const sendPaymentConfirmationWithInvoice = async (user, payment, status) => {
                 const parsed = parseMonthString(payment.month);
                 if (parsed) {
                     invoicePdf = await buildInvoicePdfAttachment(
-                        payment.user || user._id,
+                        payment.user?._id || payment.user || user._id,
                         parsed.year,
                         parsed.month
                     );

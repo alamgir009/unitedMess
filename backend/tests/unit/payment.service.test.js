@@ -771,3 +771,119 @@ describe('determineInvoiceStatus — settlement tolerance', () => {
         expect(determineInvoiceStatus(0, 500)).toBe('unpaid');
     });
 });
+
+describe('manual admin confirmation attaches invoice PDF', () => {
+    const emailService = require('../../src/services/email.service');
+    const pdfService = require('../../src/services/pdf.service');
+    const penaltyService = require('../../src/services/penalty.service');
+    const userService = require('../../src/services/user.service');
+    const Meal = require('../../src/models/Meal.model');
+    const Market = require('../../src/models/Market.model');
+    const { createBulkPayments } = require('../../src/services/payment.service');
+    const uid = '507f1f77bcf86cd799439099';
+    const student = { _id: uid, name: 'Manual Member', email: 'member@test.com' };
+    const flushAsync = async () => {
+        for (let i = 0; i < 6; i += 1) await new Promise((resolve) => setImmediate(resolve));
+    };
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        const userByIdChain = {
+            select: jest.fn().mockReturnThis(),
+            lean: jest.fn().mockResolvedValue(student),
+            then: (onF, onR) => Promise.resolve(student).then(onF, onR),
+        };
+        User.findById.mockImplementation(() => userByIdChain);
+        const userFindChain = { select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([]) };
+        User.find.mockImplementation(() => userFindChain);
+        Invoice.findOne.mockImplementation(() => ({
+            toObject: () => ({
+                user: uid, month: 6, year: 2026, monthName: 'June 2026',
+                totalPayable: 500, paidAmount: 500, status: 'paid', isFinalized: true,
+            }),
+            isFinalized: true, user: uid, month: 6, year: 2026, monthName: 'June 2026',
+            totalPayable: 500, paidAmount: 500, status: 'paid', save: jest.fn().mockResolvedValue(undefined),
+        }));
+        Invoice.find.mockImplementation(() => ({ lean: jest.fn().mockResolvedValue([]) }));
+        Payment.find.mockResolvedValue([]);
+        Payment.findOne.mockImplementation(() => ({
+            sort: jest.fn().mockReturnThis(),
+            populate: jest.fn().mockReturnThis(),
+            lean: jest.fn().mockResolvedValue(null),
+        }));
+        Payment.updateOne.mockResolvedValue({ modifiedCount: 1 });
+        jest.spyOn(Meal, 'aggregate').mockResolvedValue([]);
+        jest.spyOn(Market, 'aggregate').mockResolvedValue([]);
+        jest.spyOn(penaltyService, 'annotatePenalties').mockResolvedValue(undefined);
+        jest.spyOn(userService, 'recalculatePayableForUser').mockResolvedValue(undefined);
+        jest.spyOn(pdfService, 'generateInvoicePDF').mockResolvedValue(Buffer.from('%PDF-manual'));
+        emailService.sendPaymentStatusEmail.mockResolvedValue(true);
+    });
+
+    it('attaches the invoice PDF when admin creates a completed payment manually', async () => {
+        Payment.create.mockResolvedValue([{ _id: 'pay_create_1', user: uid, month: 'June 2026', type: 'mess_bill', amount: 500, status: 'completed' }]);
+        await createPayment({ user: uid, month: 'June 2026', type: 'mess_bill', amount: 500, status: 'completed' });
+        await flushAsync();
+
+        expect(emailService.sendPaymentStatusEmail).toHaveBeenCalledWith(
+            student.email,
+            student.name,
+            expect.objectContaining({ _id: 'pay_create_1' }),
+            'completed',
+            expect.objectContaining({ buffer: expect.any(Buffer), fileName: 'UnitedMess_Invoice_June_2026.pdf' }),
+        );
+    });
+
+    it('attaches the invoice PDF when admin promotes a pending payment to completed via updatePaymentById', async () => {
+        Payment.findById.mockResolvedValue({
+            _id: 'pay_upd_1', user: uid, month: 'June 2026', type: 'mess_bill',
+            amount: 500, status: 'pending', statusHistory: [], save: jest.fn().mockResolvedValue(undefined),
+        });
+        await updatePaymentById('pay_upd_1', { status: 'completed' }, { id: 'admin1', role: 'admin' });
+        await flushAsync();
+
+        expect(emailService.sendPaymentStatusEmail).toHaveBeenCalledWith(
+            student.email,
+            student.name,
+            expect.objectContaining({ _id: 'pay_upd_1' }),
+            'completed',
+            expect.objectContaining({ buffer: expect.any(Buffer), fileName: 'UnitedMess_Invoice_June_2026.pdf' }),
+        );
+    });
+
+    it('attaches the invoice PDF on completed bulk manual payments', async () => {
+        const bulkFindChain = { select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([student]) };
+        User.find.mockImplementationOnce(() => bulkFindChain);
+        Payment.find.mockImplementationOnce(() => ({
+            populate: jest.fn().mockReturnValue({ lean: jest.fn().mockResolvedValue([]) }),
+        }));
+        Payment.create.mockResolvedValue([{ _id: 'pay_bulk_1', user: uid, month: 'June 2026', type: 'mess_bill', amount: 500, status: 'completed' }]);
+
+        await createBulkPayments({ userIds: [uid], month: 'June 2026', type: 'mess_bill', amount: 500, status: 'completed' });
+        await flushAsync();
+
+        expect(emailService.sendPaymentStatusEmail).toHaveBeenCalledWith(
+            student.email,
+            student.name,
+            expect.objectContaining({ _id: 'pay_bulk_1' }),
+            'completed',
+            expect.objectContaining({ buffer: expect.any(Buffer), fileName: 'UnitedMess_Invoice_June_2026.pdf' }),
+        );
+    });
+
+    it('sends plain notification without invoice attachment when manual update marks payment failed', async () => {
+        Payment.findById.mockResolvedValue({
+            _id: 'pay_fail_1', user: uid, month: 'June 2026', type: 'mess_bill',
+            amount: 500, status: 'pending', statusHistory: [], save: jest.fn().mockResolvedValue(undefined),
+        });
+        await updatePaymentById('pay_fail_1', { status: 'failed' }, { id: 'admin1', role: 'admin' });
+        await flushAsync();
+
+        expect(emailService.sendPaymentStatusEmail).toHaveBeenCalledWith(
+            student.email,
+            student.name,
+            expect.objectContaining({ _id: 'pay_fail_1' }),
+            'failed',
+        );
+    });
+});
